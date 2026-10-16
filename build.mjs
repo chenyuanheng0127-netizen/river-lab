@@ -8,6 +8,7 @@ const files = {
   'style.css': 'text/css; charset=utf-8',
   'app.mjs': 'text/javascript; charset=utf-8',
   'engine.mjs': 'text/javascript; charset=utf-8',
+  'strategy.mjs': 'text/javascript; charset=utf-8',
   'coach.mjs': 'text/javascript; charset=utf-8',
 };
 const assets = {};
@@ -22,4 +23,4 @@ await mkdir(path.join(root, 'dist', 'server'), { recursive: true });
 await mkdir(path.join(root, 'dist', '.openai'), { recursive: true });
 await writeFile(path.join(root, 'dist', 'server', 'index.js'), source.replace(marker, () => embedded));
 await copyFile(path.join(root, '.openai', 'hosting.json'), path.join(root, 'dist', '.openai', 'hosting.json'));
-console.log('Built Worker with 5 embedded assets.');
+console.log(`Built Worker with ${Object.keys(files).length} embedded assets.`);

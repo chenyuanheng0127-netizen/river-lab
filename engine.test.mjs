@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createGame, startHand, act, botAction, legalActions, evaluate, cardText, PROFILES } from './dist/engine.mjs';
+import { calculateEquity } from './dist/strategy.mjs';
 
 const suits = 'shdc';
 const card = text => suits.indexOf(text.at(-1)) * 13 + '23456789TJQKA'.indexOf(text[0]);
@@ -161,5 +162,19 @@ assert.ok(policyRate({ stack: 20000, bet: 200, pot: 230 }, folded) < .1, 'A 10 B
 assert.ok(policyRate({ stack: 2000, bet: 20000, pot: 20030 }, folded) > .9, 'Uncovered chips in a giant shove do not make TT a cheap call');
 assert.ok(policyRate({ stack: 100, bet: 100, ownTotal: 1900, otherTotal: 2000, pot: 3900, hole: '2h 2d' }, folded) < .25, 'A committed pair can call a small last increment at excellent odds');
 assert.equal(policyRate({ stack: 2000, bet: 1400, pot: 1800, board: 'Ts Js Qs Ks As', hole: '2h 3d' }, folded), 0, 'A shared royal flush cannot lose at showdown');
+
+let scoreCursor = 0, trialSeed = 73;
+const sideView = { seat: 0, hole: cards('Ks Kh'), board: cards('2s 3h 7d 8c 9s'), total: 0, stack: 500, legal: { toCall: 500 }, bigBlind: 20, history: [], players: [
+  { seat: 0, total: 0, folded: false, allIn: false },
+  { seat: 1, total: 100, folded: false, allIn: true },
+  { seat: 2, total: 500, folded: false, allIn: true },
+] };
+const sideEquity = calculateEquity(sideView, dealt => {
+  const isHero = sideView.hole.every(c => dealt.includes(c));
+  if (isHero) { scoreCursor = 0; return { score: 2 }; }
+  return { score: ++scoreCursor === 1 ? 3 : 1 };
+}, () => ((trialSeed = (Math.imul(trialSeed, 1664525) + 1013904223) >>> 0) / 4294967296), { uniform: true, samples: 20 });
+assert.equal(sideEquity.equity, 0, 'Hero always loses the main pot in this controlled score fixture');
+assert.ok(Math.abs(sideEquity.callEquity - 800 / 1100) < 1e-10, 'Winning the 800-chip side pot still contributes to the call value');
 
 console.log('Engine checks passed: hand ranking, betting rights, refunds, side pots, odd chips, runouts, contextual commitments, and 250 simulated hands.');

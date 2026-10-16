@@ -116,13 +116,15 @@ test('build embeds exact assets, copies hosting metadata and serves only allowli
   execFileSync(process.execPath, [path.join(root, 'build.mjs')]);
   const source = await readFile(path.join(root, 'dist/server/index.js'), 'utf8');
   const built = (await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)).default;
-  for (const [file, mime] of [['index.html', 'text/html'], ['style.css', 'text/css'], ['app.mjs', 'text/javascript'], ['engine.mjs', 'text/javascript'], ['coach.mjs', 'text/javascript']]) {
+  for (const [file, mime] of [['index.html', 'text/html'], ['style.css', 'text/css'], ['app.mjs', 'text/javascript'], ['engine.mjs', 'text/javascript'], ['strategy.mjs', 'text/javascript'], ['coach.mjs', 'text/javascript']]) {
     const response = await built.fetch(new Request(`https://poker.example/${file}`));
     assert.equal(response.status, 200);
-    assert.ok(response.headers.get('content-type').startsWith(mime));
+    assert.equal(response.headers.get('content-type'), `${mime}; charset=utf-8`);
+    assert.equal(response.headers.get('cache-control'), 'no-cache');
     assert.equal(await response.text(), await readFile(path.join(root, 'dist', file), 'utf8'));
   }
   assert.equal(await (await built.fetch(new Request('https://poker.example/'))).text(), await readFile(path.join(root, 'dist/index.html'), 'utf8'));
+  assert.equal(await (await built.fetch(new Request('https://poker.example/strategy.mjs?v=3'))).text(), await readFile(path.join(root, 'dist/strategy.mjs'), 'utf8'));
   const head = await built.fetch(new Request('https://poker.example/app.mjs', { method: 'HEAD' }));
   assert.equal(head.status, 200);
   assert.equal(await head.text(), '');
