@@ -232,37 +232,90 @@ function finish(g, showdown) {
 function recreationalStrength(g, p) {
   const ranks = p.hole.map(c => c % 13 + 2).sort((a, b) => b - a);
   const suited = Math.floor(p.hole[0] / 13) === Math.floor(p.hole[1] / 13);
-  if (!g.board.length) return Math.min(.97, ranks[0] === ranks[1] ? .48 + ranks[0] / 30 : .15 + ranks[0] / 36 + ranks[1] / 60 + (suited ? .07 : 0) + (ranks[0] - ranks[1] <= 2 ? .06 : 0));
+  if (!g.board.length) {
+    const pair = ranks[0] === ranks[1];
+    let strength = pair ? [.40, .43, .46, .49, .53, .57, .62, .68, .75, .81, .88, .95, .99][ranks[0] - 2] : .18 + ranks[0] * .023 + ranks[1] * .012 + (suited ? .055 : 0) + (ranks[0] - ranks[1] <= 2 ? .025 : 0);
+    if (!pair && ranks[0] === 14 && ranks[1] === 13) strength = suited ? .86 : .83;
+    return { strength, category: pair ? 1 : 0, pair, high: ranks[0], premium: pair && ranks[0] >= 13, ownMade: pair || strength >= .62 };
+  }
   const hand = evaluate([...p.hole, ...g.board]), boardHand = evaluate(g.board);
-  let value = [.16, .48, .68, .78, .86, .9, .96, .99, 1][hand.category];
-  if (hand.category === boardHand.category && hand.category <= 3 && hand.kickers[0] === boardHand.kickers[0]) value -= .22;
-  if (hand.category === 1 && ranks.includes(hand.kickers[0])) value += (hand.kickers[0] - 8) / 60;
-  if (hand.category === 0) value += ranks[0] / 120;
+  const boardRanks = g.board.map(c => c % 13 + 2), top = Math.max(...boardRanks);
+  const pairedRank = hand.kickers[0], overcards = new Set(boardRanks.filter(r => r > pairedRank)).size;
+  const pocketPair = ranks[0] === ranks[1], ownPair = ranks.includes(pairedRank);
+  let strength = [.16 + ranks[0] / 150, .3, .78, .9, .89, .92, .97, .995, 1][hand.category];
+  let ownMade = true;
+  if (hand.category === 1) {
+    ownMade = ownPair;
+    if (!ownPair) strength = .14 + ranks[0] / 160;
+    else if (pocketPair) strength = pairedRank > top ? .72 + Math.min(.06, (pairedRank - top) / 80) : .47 - overcards * .075;
+    else if (pairedRank === top) strength = .59 + (ranks.find(r => r !== pairedRank) || 2) / 85;
+    else strength = .45 - overcards * .045 + (ranks.find(r => r !== pairedRank) || 2) / 180;
+  } else if (hand.category === 2) {
+    const ownPairs = hand.kickers.slice(0, 2).filter(r => ranks.includes(r)).length;
+    ownMade = ownPairs > 0;
+    strength = !ownMade ? .22 : pocketPair && ownPairs === 1 ? .57 - overcards * .025 : .8;
+  } else if (hand.category === 3) {
+    ownMade = ownPair;
+    strength = !ownMade ? .2 + ranks[0] / 180 : pocketPair ? .93 : .82 + (hand.kickers[1] || 2) / 180;
+  }
+  if (g.board.length === 5 && hand.score === boardHand.score) { strength = .22; ownMade = false; }
+  const suitCounts = SUITS.map((_, s) => g.board.filter(c => Math.floor(c / 13) === s).length);
+  const boardFlush = Math.max(...suitCounts);
+  const boardUnique = [...new Set(boardRanks)]; if (boardUnique.includes(14)) boardUnique.push(1);
+  const straightTexture = Math.max(...Array.from({ length: 10 }, (_, i) => boardUnique.filter(r => r >= i + 1 && r <= i + 5).length));
+  if (hand.category < 5) strength -= boardFlush >= 4 ? .19 : boardFlush === 3 ? .045 : 0;
+  if (hand.category < 4) strength -= straightTexture >= 4 ? .14 : straightTexture === 3 ? .025 : 0;
   if (g.board.length < 5) {
     const cards = [...p.hole, ...g.board];
-    if (SUITS.some((_, s) => cards.filter(c => Math.floor(c / 13) === s).length === 4)) value += .14;
+    if (hand.category < 5 && SUITS.some((_, s) => cards.filter(c => Math.floor(c / 13) === s).length === 4 && p.hole.some(c => Math.floor(c / 13) === s))) strength += g.board.length === 3 ? .14 : .09;
     const unique = [...new Set(cards.map(c => c % 13 + 2))]; if (unique.includes(14)) unique.push(1);
-    if (Array.from({ length: 10 }, (_, i) => i + 1).some(lo => unique.filter(r => r >= lo && r <= lo + 4).length >= 4)) value += .1;
+    if (hand.category < 4 && Array.from({ length: 10 }, (_, i) => i + 1).some(lo => unique.filter(r => r >= lo && r <= lo + 4).length === 4 && ranks.some(r => r >= lo && r <= lo + 4 && !boardRanks.includes(r)))) strength += g.board.length === 3 ? .08 : .05;
   }
-  return Math.max(.05, Math.min(.99, value));
+  return { strength: Math.max(.05, Math.min(.995, strength)), category: hand.category, ownMade, pair: pocketPair, high: ranks[0], premium: (hand.category >= 6 && ownMade) || (boardHand.category === 8 && boardHand.kickers[0] === 14) };
 }
 
 export function botAction(g) {
   const p = g.players[g.actor], legal = legalActions(g);
   if (!p || g.street === 'complete') return null;
-  const profile = p.profile, risk = profile.risk ?? .5, looseness = profile.looseness ?? .5, aggression = profile.aggression ?? .4;
-  // Recreational opponents use only their own cards and public information, with intentional personality errors.
-  const strength = recreationalStrength(g, p) + (random(g) - .5) * (.18 + risk * .18);
-  const cost = Math.min(legal.toCall, p.stack), odds = cost / Math.max(1, g.pot + cost);
-  const pressure = cost / Math.max(1, p.stack);
-  const willing = strength + looseness * .16 + risk * .07 - (1 - risk) * pressure * .28;
-  if (legal.toCall && willing < .30 + odds * .72 && random(g) > looseness * .13) return { type: 'fold' };
-  const bluff = random(g) < aggression * .055 * (1 + risk);
-  const valueRaise = strength > .68 - aggression * .08 && random(g) < aggression * .47;
+  const profile = typeof p.profile === 'object' ? p.profile : PROFILES[g.actor - 1] || {};
+  const risk = profile.risk ?? .5, looseness = profile.looseness ?? .5, aggression = profile.aggression ?? .4;
+  const opponents = g.players.filter((q, i) => i !== g.actor && !q.folded);
+  const effective = Math.min(p.stack, Math.max(g.bigBlind, ...opponents.map(q => q.stack + Math.max(0, q.bet - p.bet))));
+  const cost = Math.min(legal.toCall, p.stack), costBB = cost / g.bigBlind, effectiveBB = effective / g.bigBlind;
+  // Uncovered side-pot chips are not a discount on the price of a short stack's call.
+  const eligiblePot = Math.max(0, g.pot - g.players.reduce((n, q) => n + Math.max(0, q.total - p.total - cost), 0));
+  const odds = cost / Math.max(1, eligiblePot + cost), beforeBet = Math.max(g.bigBlind, eligiblePot - cost);
+  const betRatio = cost / beforeBet, spr = effective / beforeBet, fraction = cost / Math.max(1, effective);
+  const raises = g.history.filter(h => h.street === g.street && h.type === 'raise').length;
+  const preflop = g.board.length === 0, hand = recreationalStrength(g, p);
+  const expensive = costBB >= 20 || (fraction >= .4 && spr > 2);
+  const style = (looseness - .5) * .10 + (risk - .5) * .055;
+  const strength = hand.strength + style + (random(g) - .5) * (expensive ? .06 : .12);
+  let required = preflop ? .30 + odds * .43 : .23 + odds * .50;
+  if (preflop) {
+    let sizeRequirement = costBB >= 60 ? .86 : costBB >= 35 ? .83 : costBB >= 20 ? .73 : costBB >= 10 ? .60 : costBB >= 5 ? .50 : 0;
+    if (spr <= 1 && odds <= .23) sizeRequirement = Math.min(sizeRequirement, .30 + odds * .7);
+    required = Math.max(required, sizeRequirement) + Math.max(0, raises - 1) * .035;
+  } else {
+    required += Math.min(.22, Math.max(0, betRatio - .7) * .065);
+    if (effectiveBB >= 25 && fraction >= .35 && spr > 2) required += .08 + .10 * Math.min(1, costBB / 50);
+    if (hand.category <= 1 && fraction >= .6 && effectiveBB >= 35 && spr > 2.5) required += .08;
+    required += Math.max(0, raises - 1) * .025;
+  }
+  required += Math.min(.12, Math.max(0, opponents.length - 1) * (hand.category >= 3 ? .008 : .022));
+  const cheapMistake = !expensive && costBB <= 3 && random(g) < looseness * .045;
+  if (cost && !hand.premium && strength < required && !cheapMistake) return { type: 'fold' };
+  const bluff = opponents.length <= 2 && raises <= 1 && cost <= effective * .1 && random(g) < aggression * .045;
+  const valueRaise = hand.ownMade && strength > .70 - aggression * .04 && random(g) < aggression * .52;
   if (legal.canRaise && (bluff || valueRaise)) {
-    const size = Math.round((g.pot + cost) * (.28 + risk * .42) / 10) * 10;
-    const target = Math.min(legal.maxRaiseTo, Math.max(legal.minRaiseTo, g.currentBet + Math.max(g.minRaise, size)));
-    return { type: 'raise', amount: target };
+    const shortValue = preflop && effectiveBB <= 12 && hand.strength >= .64;
+    const canCommit = preflop ? hand.premium || shortValue : hand.ownMade && (hand.strength >= .86 || (spr <= 1.5 && hand.strength >= .65));
+    let budget = canCommit ? effective : preflop ? Math.min(effective * .28, g.bigBlind * (hand.strength >= .8 ? 25 : hand.strength >= .65 ? 12 : 6)) : Math.min(effective * .32, eligiblePot * 1.5);
+    if (bluff && !valueRaise) budget = Math.min(effective * .12, Math.max(g.bigBlind * 3, eligiblePot * .65));
+    const desired = shortValue ? p.bet + effective : preflop ? Math.max(g.bigBlind * (2.5 + risk), g.currentBet * (2.3 + risk * .4)) : g.currentBet + (eligiblePot + cost) * (.38 + risk * .3);
+    const target = Math.min(legal.maxRaiseTo, Math.max(legal.minRaiseTo, Math.round(desired / 10) * 10));
+    const paid = target - p.bet;
+    if (paid <= budget && (canCommit || paid < effective * .8)) return { type: 'raise', amount: target };
   }
   return legal.canCheck ? { type: 'check' } : { type: 'call' };
 }

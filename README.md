@@ -17,6 +17,7 @@
 
 ```sh
 node engine.test.mjs
+node bot-behavior.test.mjs
 node coach.test.mjs
 node server.test.mjs
 node build.mjs

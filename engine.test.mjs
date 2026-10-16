@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createGame, startHand, act, botAction, legalActions, evaluate, cardText } from './dist/engine.mjs';
+import { createGame, startHand, act, botAction, legalActions, evaluate, cardText, PROFILES } from './dist/engine.mjs';
 
 const suits = 'shdc';
 const card = text => suits.indexOf(text.at(-1)) * 13 + '23456789TJQKA'.indexOf(text[0]);
@@ -137,4 +137,29 @@ startHand(restored);
 const restoredAction = botAction(restored);
 act(restored, restoredAction.type, restoredAction.amount);
 assert.ok(restored.handNo > 250);
-console.log('Engine checks passed: hand ranking, betting rights, refunds, side pots, odd chips, runouts, and 250 simulated hands.');
+
+function policyRate(spec, predicate) {
+  let matched = 0;
+  for (const profile of PROFILES) for (let sample = 1; sample <= 80; sample++) {
+    const g = fixture({ seats: [
+      { stack: spec.stack, bet: 0, total: spec.ownTotal || 0, hole: spec.hole || 'Ts Th' },
+      { stack: 0, bet: spec.bet, total: spec.otherTotal || spec.bet, hole: '4h 5h' },
+    ], currentBet: spec.bet, minRaise: spec.bet, actor: 0, pending: [0], board: spec.board || '2s 3h 7d 8c 9s' });
+    g.rngState = Math.imul(sample, 2654435761) >>> 0;
+    g.players[0].profile = profile;
+    g.street = spec.board ? 'river' : 'preflop';
+    g.board = spec.board ? cards(spec.board) : [];
+    g.pot = spec.pot;
+    g.history = Array.from({ length: spec.raises || 1 }, () => ({ street: g.street, type: 'raise' }));
+    if (predicate(botAction(g))) matched++;
+  }
+  return matched / (PROFILES.length * 80);
+}
+
+const folded = action => action.type === 'fold';
+assert.ok(policyRate({ stack: 20000, bet: 200, pot: 230 }, folded) < .1, 'A 10 BB villain does not put the covering 1,000 BB stack at risk');
+assert.ok(policyRate({ stack: 2000, bet: 20000, pot: 20030 }, folded) > .9, 'Uncovered chips in a giant shove do not make TT a cheap call');
+assert.ok(policyRate({ stack: 100, bet: 100, ownTotal: 1900, otherTotal: 2000, pot: 3900, hole: '2h 2d' }, folded) < .25, 'A committed pair can call a small last increment at excellent odds');
+assert.equal(policyRate({ stack: 2000, bet: 1400, pot: 1800, board: 'Ts Js Qs Ks As', hole: '2h 3d' }, folded), 0, 'A shared royal flush cannot lose at showdown');
+
+console.log('Engine checks passed: hand ranking, betting rights, refunds, side pots, odd chips, runouts, contextual commitments, and 250 simulated hands.');
