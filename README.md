@@ -9,7 +9,9 @@
 
 ## 本地运行
 
-用静态服务器提供 `dist` 文件夹，例如 `python3 -m http.server 8080 --directory dist`。本地静态预览可玩并使用本地教练；服务端 AI 复盘由部署的 Worker 提供。
+完整本机版本：运行 `node local-server.mjs`，在隐藏输入中提供 JSON 配置（键名为 `REVIEW_API_KEY`、`REVIEW_API_URL`、`REVIEW_MODEL`），然后打开 http://127.0.0.1:8081/。密钥只保留在服务进程内存中，停止后需要重新配置。
+
+只用本地教练：`node local-server.mjs --no-ai`。也可用静态服务器提供 `dist` 文件夹，例如 `python3 -m http.server 8080 --directory dist`。
 
 ## 检查与部署构建
 

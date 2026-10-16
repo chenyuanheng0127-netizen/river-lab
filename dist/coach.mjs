@@ -210,12 +210,13 @@ export function exportHand(g) {
 
 export function buildReviewPayload(g) {
   const publicPlayer = (p, seat) => ({ seat, name: p.name, startingStack: g.startingStacks?.[seat], folded: p.folded });
+  const readableCards = cards => (cards || []).map(cardText);
   return {
-    handNo: g.handNo, blinds: [g.smallBlind, g.bigBlind], button: g.button,
-    players: (g.players || []).map(publicPlayer), heroHole: [...(g.players?.[0]?.hole || [])], board: [...(g.board || [])],
-    history: (g.history || []).map(e => ({ seat: e.seat, name: e.name, street: e.street, type: e.type, amount: e.amount, raiseTo: e.raiseTo, pot: e.pot, board: [...(e.board || [])], allIn: e.allIn })),
-    decisions: (g.heroDecisions || []).map(d => ({ street: d.street, board: [...d.board], hole: [...d.hole], pot: d.pot, toCall: d.toCall, effectiveCall: effectiveCall(d), heroStack: d.heroStack, activePlayers: d.activePlayers, action: d.action, amount: d.amount, raiseTo: d.raiseTo, opponents: (d.opponents || []).map(p => ({ seat: p.seat, name: p.name, stack: p.stack, bet: p.bet, total: p.total, folded: p.folded, allIn: p.allIn })) })),
+    handNo: g.handNo, cardFormat: '每张牌为点数加花色：2–10、J、Q、K、A；♠ 黑桃、♥ 红桃、♦ 方块、♣ 梅花。', blinds: [g.smallBlind, g.bigBlind], button: g.button,
+    players: (g.players || []).map(publicPlayer), heroHole: readableCards(g.players?.[0]?.hole), board: readableCards(g.board),
+    history: (g.history || []).map(e => ({ seat: e.seat, name: e.name, street: e.street, type: e.type, amount: e.amount, raiseTo: e.raiseTo, pot: e.pot, board: readableCards(e.board), allIn: e.allIn })),
+    decisions: (g.heroDecisions || []).map(d => ({ street: d.street, board: readableCards(d.board), hole: readableCards(d.hole), pot: d.pot, toCall: d.toCall, effectiveCall: effectiveCall(d), heroStack: d.heroStack, activePlayers: d.activePlayers, action: d.action, amount: d.amount, raiseTo: d.raiseTo, opponents: (d.opponents || []).map(p => ({ seat: p.seat, name: p.name, stack: p.stack, bet: p.bet, total: p.total, folded: p.folded, allIn: p.allIn })) })),
     result: g.result ? { heroNet: g.result.heroNet, summary: g.result.summary, winners: g.result.winners, pots: g.result.pots, showdown: Boolean(g.result.showdown) } : null,
-    showdownHands: g.result?.showdown ? (g.players || []).flatMap((p, seat) => p.folded ? [] : [{ seat, name: p.name, hole: [...p.hole] }]) : [],
+    showdownHands: g.result?.showdown ? (g.players || []).flatMap((p, seat) => p.folded ? [] : [{ seat, name: p.name, hole: readableCards(p.hole) }]) : [],
   };
 }

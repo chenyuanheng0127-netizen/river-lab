@@ -60,6 +60,12 @@ publicState.players[1].hole = [4, 5];
 Object.defineProperty(publicState, 'deck', { get() { throw new Error('Must not inspect real deck'); } });
 assert.deepEqual(reviewHand(publicState), first);
 const payload = buildReviewPayload(publicState);
+assert.deepEqual(payload.heroHole, ['A♣', 'K♥']);
+assert.deepEqual(payload.board, ['A♠', 'A♥', 'A♦', 'K♠', '2♠']);
+assert.deepEqual(payload.history[0].board, ['A♠', 'A♥', 'A♦', 'K♠']);
+assert.deepEqual(payload.decisions[0].board, ['A♠', 'A♥', 'A♦', 'K♠']);
+assert.deepEqual(payload.decisions[0].hole, ['A♣', 'K♥']);
+assert.match(payload.cardFormat, /黑桃/);
 assert.equal(payload.players[1].hole, undefined);
 assert.equal(payload.decisions[0].opponents[0].hole, undefined);
 assert.deepEqual(payload.showdownHands, []);
@@ -69,6 +75,7 @@ assert.doesNotMatch(exportHand(publicState), /隐藏性格测试|秘密打法|�
 assert.doesNotMatch(exportHand(publicState), /6♠ 7♠/);
 publicState.result.showdown = true;
 assert.deepEqual(buildReviewPayload(publicState).showdownHands.map(p => p.name), ['你']);
+assert.deepEqual(buildReviewPayload(publicState).showdownHands[0].hole, ['A♣', 'K♥']);
 
 // Exercise the real engine-to-coach contract through a complete hand.
 const g = startHand(createGame({ seed: 42 }));
