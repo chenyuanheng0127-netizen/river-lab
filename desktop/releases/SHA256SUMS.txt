@@ -1,0 +1,2 @@
+7e30ce4a2adc58e133030281da4fb35cd28684bf10ab2dce09559f13991b3b64  River-Lab-v1.0.0-macOS-arm64.zip
+646f2b66c94ed500c56ad7ca76c158515b7bf3bbb615da181c3b1e3c72913eb4  River-Lab-v2.0.0-macOS-arm64.zip

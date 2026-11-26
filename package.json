@@ -1,0 +1,19 @@
+{
+  "name": "river-lab",
+  "version": "2.0.0",
+  "private": true,
+  "description": "8-max No-Limit Hold'em training table with range-reading bots, hand review and LAN play.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/local-server.mjs --no-ai",
+    "start:ai": "node server/local-server.mjs",
+    "lan": "node server/lan.mjs",
+    "test": "node tests/run.mjs",
+    "build": "node build.mjs",
+    "app": "./desktop/build-app.sh",
+    "arena": "node tools/arena.mjs 200",
+    "exploit": "node tools/exploit.mjs 1500 advanced && node tools/exploit2.mjs 4000 advanced",
+    "profile": "node tools/profile-stats.mjs 1200 normal"
+  }
+}
