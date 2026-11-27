@@ -3,58 +3,163 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080d0b">
+<meta name="theme-color" content="#0a0606">
 <title>加入牌桌 · River Lab</title>
 <style>
-  :root { color-scheme: dark; --gold: #e8c67c; --gold-2: #f6e2ad; --muted: #869489; --line: rgba(220,236,226,.13); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  /* The guest's way in: same room, same materials as the table (carpet, leather, brass), self-contained on purpose. */
+  :root {
+    color-scheme: dark;
+    --cream: #ede4d2; --cream-2: rgba(237, 228, 210, 0.7); --cream-3: rgba(237, 228, 210, 0.44);
+    --brass: #c8ab6e; --brass-hi: #e6d09b; --red-hi: #e58a86;
+    --f-ui: "PingFang SC", "Helvetica Neue", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --f-latin: "Avenir Next", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --f-num: "Avenir Next Condensed", "DIN Condensed", "Roboto Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
+    --spade: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 3C40 24 7 42 7 63c0 13 10 21 21 21 8 0 15-4 19-11-1 10-5 19-13 24h32c-8-5-12-14-13-24 4 7 11 11 19 11 11 0 21-8 21-21C93 42 60 24 50 3z'/></svg>");
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(900px 600px at 50% 20%, rgba(40, 110, 84, .35), transparent 70%), #080d0b; color: #edf2ec; padding: 24px; }
-  .card { width: min(420px, 100%); padding: 34px 30px 28px; border-radius: 24px; background: linear-gradient(180deg, #131d19, #0b110f); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
-  .mark { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 25px; color: var(--gold-2); background: radial-gradient(circle at 30% 25%, #2a7a5d, #0b3a2c 70%); box-shadow: inset 0 0 0 1px rgba(232,198,124,.45); }
-  .eyebrow { margin: 20px 0 6px; font-size: 11px; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; }
-  h1 { margin: 0; font-family: "Iowan Old Style", Palatino, "Songti SC", Georgia, serif; font-weight: 500; font-size: 30px; }
-  p { color: var(--muted); line-height: 1.7; font-size: 14px; }
-  label { display: block; font-size: 12px; color: var(--muted); margin: 18px 0 7px; }
-  input { width: 100%; height: 48px; border-radius: 13px; border: 1px solid var(--line); background: rgba(0,0,0,.35); color: inherit; font: inherit; font-size: 16px; padding: 0 14px; }
-  input:focus { outline: none; border-color: rgba(232,198,124,.55); box-shadow: 0 0 0 3px rgba(232,198,124,.12); }
-  #code { font-family: "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: .3em; text-transform: uppercase; font-size: 20px; text-align: center; }
-  button { width: 100%; height: 50px; margin-top: 24px; border: 0; border-radius: 14px; font: inherit; font-weight: 650; font-size: 16px; color: #22180a; background: linear-gradient(180deg, #f1d08a, #c99d48); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 24px rgba(0,0,0,.35); }
-  button:disabled { opacity: .55; cursor: wait; }
-  #error { color: #f4b4a7; min-height: 22px; margin: 14px 0 0; font-size: 13px; }
-  small { display: block; margin-top: 18px; color: #5b6961; font-size: 11.5px; line-height: 1.6; }
+  html { background: #090506; }
+  body {
+    position: relative; margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 20px;
+    font: 14px/1.6 var(--f-ui); color: var(--cream); -webkit-font-smoothing: antialiased;
+    background: radial-gradient(120% 70% at 50% 34%, #3b161c 0%, #1f0c10 48%, #090506 92%);
+  }
+  body::before { /* the carpet lattice, only where the lamp reaches */
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background:
+      repeating-linear-gradient(60deg, rgba(226, 190, 128, 0.1) 0 1.5px, transparent 1.5px 52px),
+      repeating-linear-gradient(-60deg, rgba(226, 190, 128, 0.1) 0 1.5px, transparent 1.5px 52px);
+    -webkit-mask-image: radial-gradient(90% 56% at 50% 36%, #000 20%, transparent 100%);
+    mask-image: radial-gradient(90% 56% at 50% 36%, #000 20%, transparent 100%);
+  }
+  .ticket {
+    position: relative; width: min(400px, 100%); padding: 26px 24px 22px; border-radius: 4px;
+    background: linear-gradient(180deg, #211a15 0%, #15100d 46%, #0d0a08 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 236, 204, 0.1), inset 0 0 0 1px rgba(200, 171, 110, 0.3), 0 5px 0 #070504, 0 26px 44px rgba(0, 0, 0, 0.66);
+  }
+  .ticket::before { /* stitched edge, like the rail */
+    content: ""; position: absolute; inset: 6px; border: 1px dashed rgba(228, 198, 152, 0.16); border-radius: 2px; pointer-events: none;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand i { width: 15px; height: 16px; background: var(--brass-hi); -webkit-mask: var(--spade) center / contain no-repeat; mask: var(--spade) center / contain no-repeat; }
+  .brand b { font: 600 14px/1 var(--f-latin); letter-spacing: 0.36em; color: var(--cream); }
+  .brand span { margin-left: auto; font: 600 11.5px/1 var(--f-ui); letter-spacing: 0.2em; color: var(--brass); }
+  h1 { margin: 26px 0 8px; font: 600 27px/1.25 var(--f-ui); letter-spacing: 0.03em; color: #fff6e4; }
+  p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--cream-2); }
+  label { display: block; margin: 20px 0 7px; font: 600 12px/1 var(--f-ui); letter-spacing: 0.08em; color: var(--cream-3); }
+  input {
+    width: 100%; height: 48px; padding: 0 14px; border: 0; border-radius: 3px; font: 500 16px/48px var(--f-ui); color: #fff6e4;
+    background: #070504; box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(200, 171, 110, 0.34), 0 1px 0 rgba(255, 236, 204, 0.07);
+  }
+  input::placeholder { color: rgba(237, 228, 210, 0.3); }
+  input:focus { outline: none; box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.9), inset 0 0 0 1.5px var(--brass-hi), 0 1px 0 rgba(255, 236, 204, 0.07); }
+  #code { height: 58px; padding: 0 0 0 0.3em; font: 600 31px/58px var(--f-num); letter-spacing: 0.3em; text-align: center; text-transform: uppercase; color: var(--brass-hi); }
+  #code::placeholder { letter-spacing: 0.3em; }
+  button { /* a brass key with real thickness, the same one that deals at the table */
+    position: relative; width: 100%; height: 56px; margin: 26px 0 6px; border: 0; border-radius: 5px; cursor: pointer;
+    font: 700 17px/1 var(--f-ui); letter-spacing: 0.14em; color: #1f1607;
+    background: linear-gradient(180deg, #f0dcac, #c3a566);
+    box-shadow: inset 0 1px 0 #fff3cf, inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 6px 0 #7b6434, 0 7px 0 rgba(0, 0, 0, 0.6), 0 16px 20px rgba(0, 0, 0, 0.55);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  button::before { content: ""; position: absolute; inset: 5px; border: 1px solid #1f1607; border-radius: 2px; opacity: 0.2; }
+  button:active { transform: translateY(4px); box-shadow: inset 0 1px 0 #fff3cf, inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 2px 0 #7b6434, 0 3px 0 rgba(0, 0, 0, 0.6), 0 8px 12px rgba(0, 0, 0, 0.5); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  #error { min-height: 22px; margin: 14px 0 0; font-size: 13px; color: var(--red-hi); }
+  small { display: block; margin-top: 8px; padding-top: 14px; border-top: 1px solid rgba(236, 224, 200, 0.1); font-size: 11.5px; line-height: 1.65; color: var(--cream-3); }
+  [hidden] { display: none !important; }
+  .ticket.wait { visibility: hidden; } /* until it is known whether this table asks for the code */
+  .who { margin: 0 0 6px; font: 600 14px/1.5 var(--f-ui); letter-spacing: 0.04em; color: var(--brass-hi); }
+  small a { display: block; margin-top: 10px; font-size: 12.5px; color: var(--brass-hi); text-decoration: none; cursor: pointer; }
+  small a:hover { color: #fff6e4; }
 </style>
 </head>
 <body>
-  <form class="card" id="join">
-    <div class="mark">♠</div>
-    <p class="eyebrow">River Lab · 朋友桌</p>
+  <form class="ticket wait" id="join">
+    <div class="brand"><i></i><b>RIVER LAB</b><span>局域网牌桌</span></div>
     <h1>坐下来，打一手。</h1>
-    <p>同一个 Wi‑Fi 下的朋友房间。你占一个座位，其余空位由电脑补齐。只用虚拟筹码。</p>
+    <p class="who" id="who" hidden></p>
+    <p>同一个局域网里的牌桌。你占一个座位，其余空位由电脑补齐。只用虚拟筹码。</p>
     <label for="name">昵称</label>
     <input id="name" maxlength="14" required autocomplete="nickname" placeholder="怎么称呼你">
-    <label for="code">房间码</label>
-    <input id="code" maxlength="6" required autocomplete="off" placeholder="······" autocapitalize="characters">
-    <button id="go">入座 →</button>
+    <div id="codeRow">
+      <label for="code">房间码</label>
+      <input id="code" maxlength="6" required autocomplete="off" placeholder="······" autocapitalize="characters">
+    </div>
+    <button id="go">入座</button>
     <p id="error" role="status"></p>
-    <small>中途加入会在下一手入座。断线后重新打开本页即可回到原座位。</small>
+    <small>中途加入会在下一手入座。断线后重新打开本页即可回到原座位。<a id="home" hidden>← 回到我的 River Lab</a></small>
   </form>
 <script>
+const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const code = document.getElementById('code'), name = document.getElementById('name');
-if (params.get('code')) code.value = params.get('code').toUpperCase();
-name.value = localStorage.getItem('river-lab-lan-name') || '';
-if (localStorage.getItem('river-lab-lan-token') && !params.get('code')) location.replace('/room?room=1');
-(name.value ? code.value ? document.getElementById('go') : code : name).focus();
-document.getElementById('join').onsubmit = async e => {
+const TOKEN = 'river-lab-lan-token', NAME = 'river-lab-lan-name', HOME = 'river-lab-home';
+const OWN = /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/;
+const form = $('join'), code = $('code'), name = $('name');
+setTimeout(() => form.classList.remove('wait'), 4500); // whatever happens below, the door opens
+
+// Whoever walked over from their own River Lab gets a way back to it. Only an address on this very machine counts.
+let home = '';
+try {
+  const from = params.get('home');
+  if (from && OWN.test(from)) sessionStorage.setItem(HOME, from);
+  home = sessionStorage.getItem(HOME) || '';
+} catch { /* storage is off: no way back, the door still works */ }
+if (!OWN.test(home)) home = '';
+if (home) { $('home').href = home + '/?view=lan'; $('home').hidden = false; }
+
+if (params.get('code')) code.value = params.get('code').toUpperCase().slice(0, 6);
+name.value = (params.get('name') || '').replace(/[\x00-\x1f<>]/g, '').trim().slice(0, 14) || localStorage.getItem(NAME) || '';
+
+const ask = (url, ms, headers) => {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
+  return fetch(url, { cache: 'no-store', headers, signal: stop.signal }).finally(() => clearTimeout(timer));
+};
+const showCode = on => { $('codeRow').hidden = !on; code.required = on; };
+
+let leaving = false;
+(async () => { try {
+  const token = !params.get('code') ? localStorage.getItem(TOKEN) : '';
+  // Whose table this is, whether a seat is already held here, and whether this device may sit down without the code.
+  let info = null;
+  try {
+    const r = await ask('/api/room/info', 2500, token ? { Authorization: 'Bearer ' + token } : undefined);
+    if (r.ok) info = await r.json();
+  } catch { /* an older or unreachable host */ }
+  if (token) {
+    if (info?.seated === true) { leaving = true; location.replace('/room?room=1'); return; }
+    if (info?.seated === false) localStorage.removeItem(TOKEN);
+    else {
+      let ok = false;
+      try { const r = await ask('/api/room/stream?token=' + encodeURIComponent(token), 1500); ok = r.status === 200; r.body?.cancel(); } catch { /* offline */ }
+      if (ok) { leaving = true; location.replace('/room?room=1'); return; }
+      if (info) localStorage.removeItem(TOKEN);
+    }
+  }
+  if (info && typeof info.name === 'string' && info.name) {
+    $('who').textContent = `${info.name} 的牌桌 · ${info.players}/${info.seats} 人 · ${info.hand ? `第 ${info.hand} 手` : '还没开打'}`;
+    $('who').hidden = false;
+  }
+  showCode(!(info && info.open === true) || !!code.value);
+} finally {
+  if (!leaving) {
+    form.classList.remove('wait');
+    (name.value ? code.required && !code.value ? code : $('go') : name).focus();
+  }
+} })();
+
+form.onsubmit = async e => {
   e.preventDefault();
-  const btn = document.getElementById('go'), err = document.getElementById('error');
+  const btn = $('go'), err = $('error');
   btn.disabled = true; err.textContent = '';
   try {
-    const r = await fetch('/api/room/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value, code: code.value.trim() }) });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error || '加入失败');
-    localStorage.setItem('river-lab-lan-name', name.value.trim());
-    localStorage.setItem('river-lab-lan-token', data.token);
+    let r;
+    try { r = await fetch('/api/room/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value, code: code.value.trim() }) }); }
+    catch { throw new Error('连不上这张牌桌，房主可能把它关了。'); }
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 403 && !code.required) { showCode(true); code.focus(); throw new Error('这张桌现在要房间码，问房主要一下。'); }
+    if (!r.ok || !data.token) throw new Error(data.error || '加入失败');
+    localStorage.setItem(NAME, name.value.trim());
+    localStorage.setItem(TOKEN, data.token);
     location.replace('/room?room=1');
   } catch (error) { err.textContent = error.message; btn.disabled = false; }
 };

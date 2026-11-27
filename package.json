@@ -12,6 +12,7 @@
     "test": "node tests/run.mjs",
     "build": "node build.mjs",
     "app": "./desktop/build-app.sh",
+    "release": "./desktop/package-release.sh",
     "arena": "node tools/arena.mjs 200",
     "exploit": "node tools/exploit.mjs 1500 advanced && node tools/exploit2.mjs 4000 advanced",
     "profile": "node tools/profile-stats.mjs 1200 normal"

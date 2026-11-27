@@ -171,7 +171,7 @@ export function startHand(g) {
     }
   }
   const notices = [];
-  if (changed) notices.push(level === 'kpc-squid' ? `已进入 KPC 无限鱿鱼专场：盲注 100/200 + 抓头 400，对手带入 ${kpcBuyIn(g).toLocaleString('en-US')}，单条鱿鱼 5,000。` : level === 'advanced' ? '已进入高阶场：盲注 50/100，对手阵容与观察记录独立。' : '已回到普通桌，恢复本桌对手与观察记录。');
+  if (changed) notices.push(level === 'kpc-squid' ? `已进入 KPC 无限鱿鱼专场：盲注 100/200 + straddle 400，对手带入 ${kpcBuyIn(g).toLocaleString('en-US')}，单条鱿鱼 5,000。` : level === 'advanced' ? '已进入高阶场：盲注 50/100，对手阵容与观察记录独立。' : '已回到普通桌，恢复本桌对手与观察记录。');
   if (promoted) notices.push(`普通桌 ${promoted} 位对手达到 10,000 筹码后升桌离席，新对手带 2,000 入座。`);
   if (rebuys.length) notices.push(`${rebuys.join('、')} 补码至 ${rebuyStack.toLocaleString('en-US')}。`);
   if (topUps.length) notices.push(`${topUps.join('、')} 把筹码补满到 ${rebuyStack.toLocaleString('en-US')}。`);

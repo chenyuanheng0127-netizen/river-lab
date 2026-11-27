@@ -40,7 +40,7 @@ export function squidLabel(g) {
   if (!g.squidMode) return '';
   ensureSquidRound(g);
   const rem = Math.max(0, g.squidTotal - g.squidDealt), next = nextSquidAward(g);
-  const tag = g.squidFirstPending ? '首池双鱼' : rem === 2 ? '尾池双鱼' : g.squidCarry ? `平分递延 +${g.squidCarry}` : `本池 ${next} 条`;
+  const tag = g.squidFirstPending ? '首池双鱼' : rem === 2 ? '尾池双鱼' : g.squidCarry ? `Split pot 递延 +${g.squidCarry}` : `本池 ${next} 条`;
   return `无限鱿鱼 · 第 ${g.squidRound} 轮 · 已发 ${g.squidDealt}/${g.squidTotal}（${tag}）`;
 }
 
@@ -112,7 +112,7 @@ export function updateSquidRound(g, mainPot, log) {
   let award = 0;
   if (unique === null) {
     if (remaining > 1) g.squidCarry += 1;
-    notes.push('平分主池：无人得鱼，下一手 +1 条');
+    notes.push('Split main pot：无人得鱼，下一手 +1 条');
   } else if (remaining > 0) {
     award = nextSquidAward(g);
     const before = g.squidValues[unique];

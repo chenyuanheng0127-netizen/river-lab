@@ -1,0 +1,36 @@
+/* The LAN lobby ("联机" in the local app). Loaded by ui/lan-page.mjs when the page is first opened;
+   the cards, keys and rows it builds on are in pages.css and shell.css. */
+.lan-card { --ink: var(--cream); --ink-2: var(--cream-2); --ink-3: var(--cream-3); --rule: var(--line); --ok: #9ccf8a; --pencil: #e58a86; }
+.page-head .nick { flex: none; width: 230px; margin: 0; }
+.head-keys { display: flex; flex: none; gap: 8px; }
+.lan-card h3 .scan { float: right; display: inline-flex; align-items: center; gap: 7px; font: 500 12px/1.9 var(--f-ui); letter-spacing: 0.04em; color: var(--cream-3); }
+.lan-card h3 .scan i { width: 6px; height: 6px; border-radius: 50%; background: var(--brass-hi); animation: pulse 1.2s var(--ease-in-out) infinite; }
+/* a table someone opened on the local network: a plate with their monogram and one key */
+.room-list { display: grid; gap: 9px; margin-bottom: 14px; }
+.room-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; background: linear-gradient(180deg, #2b221c, #1a1410); box-shadow: inset 0 1px 0 rgba(255, 236, 204, 0.1), inset 0 0 0 1px rgba(200, 171, 110, 0.3), 0 3px 0 #070504; }
+.room-row .mini-avatar { width: 38px; height: 38px; font-size: 15px; }
+.room-row .nm { font: 600 15px/1.3 var(--f-ui); color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room-row .sub { margin-top: 3px; font-size: 12px; line-height: 1.4; color: var(--cream-3); }
+.room-row .sub b { font-weight: 600; color: var(--brass); white-space: nowrap; }
+.lan-card .room-empty { margin: 0; padding: 24px 16px; text-align: center; font-size: 13px; line-height: 1.7; color: var(--cream-3); background: #070504; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), inset 0 0 0 1px var(--line-2); }
+.url-row.addr { padding: 5px 7px 5px 4px; }
+.url-row.addr input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 0; background: none; font: inherit; color: var(--cream); }
+.url-row.addr input::placeholder { font-family: var(--f-ui); color: var(--cream-3); }
+.url-row.addr input:focus { outline: none; }
+.url-row.addr:focus-within { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), inset 0 0 0 1.5px var(--brass-hi); }
+.lan-card .fine { margin: 12px 0 0; font-size: 12px; line-height: 1.65; color: var(--cream-3); }
+.lan-card .setting { margin-top: 12px; padding: 13px 0 0; border-top: 1px solid var(--line); border-bottom: 0; }
+.invite-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.invite-box summary { cursor: pointer; font-size: 12.5px; color: var(--brass-hi); user-select: none; }
+.invite-box summary b { font-family: var(--f-num); letter-spacing: 0.08em; color: var(--white); }
+.invite-body { margin-top: 10px; text-align: center; }
+.qr-box.mini { display: inline-block; padding: 8px; margin-bottom: 6px; background: #fff6e4; border-radius: 3px; }
+.qr-box.mini svg { display: block; width: 148px; height: 148px; }
+.qr-hint { margin: 4px 0 10px; font-size: 12px; color: var(--cream-3); }
+.qr-hint b { color: var(--good); font-weight: 600; }
+.pub-state { margin: 8px 0 4px; font-size: 12.5px; color: var(--brass-hi); }
+.pub-state .scan { display: inline-flex; align-items: center; gap: 7px; }
+.pub-state .scan i { width: 6px; height: 6px; border-radius: 50%; background: var(--brass-hi); animation: pulse 1.2s var(--ease-in-out) infinite; }
+.pub-state.err { color: var(--bad); }
+.url-row.pub { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(168, 208, 143, 0.45); }
+.url-row.pub span b { display: inline-block; margin-right: 7px; padding: 1px 6px; border-radius: 2px; font-size: 11px; font-weight: 600; color: #0e190a; background: var(--good); vertical-align: 1px; }

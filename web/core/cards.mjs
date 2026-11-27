@@ -7,10 +7,14 @@
 // Hand scores are integers: category << 20 | five 4-bit rank nibbles (highest first).
 // Larger is better; equal scores tie. Category 0 high card … 8 straight flush.
 
+import { HAND_CATEGORIES } from './terms.mjs';
+
 export const SUITS = ['♠', '♥', '♦', '♣'];
 export const RANK_CHARS = '23456789TJQKA';
-export const HAND_NAMES = ['高牌', '一对', '两对', '三条', '顺子', '同花', '葫芦', '四条', '同花顺'];
-export const HAND_NAMES_EN = ['High card', 'Pair', 'Two pair', 'Trips', 'Straight', 'Flush', 'Full house', 'Quads', 'Straight flush'];
+/** Category names shown to the player, by category index (see terms.mjs). */
+export const HAND_NAMES = HAND_CATEGORIES;
+/** Same list as HAND_NAMES (the UI is English for hand names now); kept for older imports. */
+export const HAND_NAMES_EN = HAND_NAMES;
 
 export const rankOf = card => card % 13;
 export const suitOf = card => (card / 13) | 0;
@@ -142,20 +146,36 @@ export function bestFive(cards) {
   return pick;
 }
 
+// Rank words for hand descriptions: "A", "10" (like the cards on the table), plural "Js", "10s".
+const rankWord = r => r === 8 ? '10' : RANK_CHARS[r];
+const ranksWord = r => `${rankWord(r)}s`;
+
+/** English description of a score: "Pair of Js", "Two Pair, As & 7s", "Full House, Ks full of 7s", "Royal Flush"… */
 export function describeScore(score) {
   const cat = score >> 20, r = i => (score >> (16 - i * 4)) & 15;
-  const name = i => RANK_CHARS[r(i)];
+  const one = i => rankWord(r(i)), many = i => ranksWord(r(i));
   switch (cat) {
-    case 8: return r(0) === 12 ? '皇家同花顺' : `同花顺（${name(0)} 高）`;
-    case 7: return `四条 ${name(0)}`;
-    case 6: return `葫芦 ${name(0)} 带 ${name(1)}`;
-    case 5: return `同花（${name(0)} 高）`;
-    case 4: return `顺子（${name(0)} 高）`;
-    case 3: return `三条 ${name(0)}`;
-    case 2: return `两对 ${name(0)} 和 ${name(1)}`;
-    case 1: return `一对 ${name(0)}`;
-    default: return `高牌 ${name(0)}`;
+    case 8: return r(0) === 12 ? 'Royal Flush' : `${HAND_NAMES[8]}, ${one(0)} high`;
+    case 7: return `${HAND_NAMES[7]} ${many(0)}`;
+    case 6: return `${HAND_NAMES[6]}, ${many(0)} full of ${many(1)}`;
+    case 5: return `${HAND_NAMES[5]}, ${one(0)} high`;
+    case 4: return `${HAND_NAMES[4]}, ${one(0)} high`;
+    case 3: return `${HAND_NAMES[3]} ${many(0)}`;
+    case 2: return `${HAND_NAMES[2]}, ${many(0)} & ${many(1)}`;
+    case 1: return `${HAND_NAMES[1]} of ${many(0)}`;
+    default: return `${HAND_NAMES[0]} ${one(0)}`;
   }
+}
+
+/**
+ * describeScore for a player whose hole cards are known: three of a kind made with a pocket pair
+ * is a set ("Set of 8s"); with one hole card and a paired board it stays trips ("Trips 8s").
+ * Pass `score` when it is already computed.
+ */
+export function describeHand(hole, board, score = scoreCards([...(hole || []), ...(board || [])])) {
+  const pocket = hole?.length === 2 && hole[0] % 13 === hole[1] % 13 ? hole[0] % 13 : -1;
+  if (score >> 20 === 3 && ((score >> 16) & 15) === pocket) return `Set of ${ranksWord(pocket)}`;
+  return describeScore(score);
 }
 
 // ---------------------------------------------------------------- combos & classes

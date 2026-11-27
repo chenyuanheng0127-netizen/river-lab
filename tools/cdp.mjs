@@ -10,7 +10,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function openPage(url, { width = 1440, height = 900, port = 9333 + Math.floor(Math.random() * 400), log = true } = {}) {
   const profile = await mkdtemp(path.join(tmpdir(), 'rl-chrome-'));
-  const chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
+  const chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', ...(process.env.CDP_GPU ? process.env.CDP_GPU.split(' ') : ['--disable-gpu']), '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
     `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' });
   let targets;
   for (let i = 0; i < 80; i++) {
@@ -21,9 +21,10 @@ export async function openPage(url, { width = 1440, height = 900, port = 9333 + 
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
   let id = 0;
-  const pending = new Map(), logs = [];
+  const pending = new Map(), logs = [], listeners = new Set();
   ws.onmessage = e => {
     const msg = JSON.parse(e.data);
+    for (const fn of listeners) fn(msg);
     if (msg.id && pending.has(msg.id)) { const { resolve, reject } = pending.get(msg.id); pending.delete(msg.id); msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result); return; }
     if (msg.method === 'Runtime.consoleAPICalled') {
       const text = msg.params.args.map(a => a.value ?? a.description ?? '').join(' ');
@@ -71,6 +72,21 @@ export async function openPage(url, { width = 1440, height = 900, port = 9333 + 
       return false;
     },
     sleep,
+    /** Record compositor frames for `ms` milliseconds; returns [{ t (s), data (base64 jpeg) }]. */
+    async screencast(ms, { quality = 60, maxWidth, maxHeight } = {}) {
+      const frames = [];
+      const fn = msg => {
+        if (msg.method !== 'Page.screencastFrame') return;
+        frames.push({ t: msg.params.metadata.timestamp, data: msg.params.data });
+        send('Page.screencastFrameAck', { sessionId: msg.params.sessionId }).catch(() => {});
+      };
+      listeners.add(fn);
+      await send('Page.startScreencast', { format: 'jpeg', quality, everyNthFrame: 1, ...(maxWidth ? { maxWidth } : {}), ...(maxHeight ? { maxHeight } : {}) });
+      await sleep(ms);
+      await send('Page.stopScreencast');
+      listeners.delete(fn);
+      return frames;
+    },
     async close() { try { ws.close(); } catch { /* */ } chrome.kill('SIGKILL'); },
   };
   return page;

@@ -1,0 +1,80 @@
+/* Cards and chips: the only things in the UI that keep their real shape.
+   A card is two faces back to back; `.down` turns it over (table-view.mjs flips by toggling the class). */
+.card {
+  --w: 62px; --h: 87px; --suit: var(--spade);
+  width: var(--w); height: var(--h); border-radius: calc(var(--w) * 0.065); position: relative; display: inline-block; flex: none;
+  perspective: 600px; transform-style: preserve-3d; transition: transform 0.35s var(--ease-out), opacity 0.35s var(--ease-out);
+}
+.card.s-1 { --suit: var(--heart); }
+.card.s-2 { --suit: var(--diamond); }
+.card.s-3 { --suit: var(--club); }
+.card .face, .card .back { position: absolute; inset: 0; border-radius: inherit; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 0.5s var(--ease-out); }
+.card .face {
+  background: linear-gradient(168deg, #fffefb 0%, #f8f4ea 52%, #ebe4d2 100%); color: var(--suit-black); overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(60, 45, 25, 0.17), 0 1px 0 rgba(0, 0, 0, 0.45), 0 4px 6px rgba(0, 0, 0, 0.3), 0 12px 18px rgba(0, 0, 0, 0.24);
+}
+.card.red .face { color: var(--suit-red); }
+.four-color .card.s-2 .face { color: var(--suit-blue); }
+.four-color .card.s-3 .face { color: var(--suit-green); }
+.card .back {
+  transform: rotateY(180deg);
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 236, 204, 0.2) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-45deg, rgba(255, 236, 204, 0.2) 0 1px, transparent 1px 5px),
+    linear-gradient(160deg, var(--back-1), var(--back-2));
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.065) #f5f0e4, inset 0 0 0 calc(var(--w) * 0.065 + 1px) rgba(0, 0, 0, 0.28), 0 1px 0 rgba(0, 0, 0, 0.45), 0 4px 6px rgba(0, 0, 0, 0.3), 0 10px 16px rgba(0, 0, 0, 0.22);
+}
+.card.down .face { transform: rotateY(-180deg); }
+.card.down .back { transform: rotateY(0deg); }
+/* real-card layout: index top-left, the same index upside down bottom-right, one large pip */
+.card .rank, .card .rank2 { position: absolute; width: calc(var(--w) * 0.3); text-align: center; font: 600 calc(var(--w) * 0.36) / 1 var(--f-rank); letter-spacing: -0.03em; }
+.card .rank { left: calc(var(--w) * 0.06); top: calc(var(--w) * 0.045); }
+.card .rank2 { right: calc(var(--w) * 0.06); bottom: calc(var(--w) * 0.045); transform: rotate(180deg); }
+.card .rank.ten, .card .rank2.ten { letter-spacing: -0.11em; text-indent: -0.08em; }
+.card .pip, .card .big, .card .pip2 { position: absolute; background: currentColor; -webkit-mask: var(--suit) center / contain no-repeat; mask: var(--suit) center / contain no-repeat; }
+.card .pip, .card .pip2 { width: calc(var(--w) * 0.2); height: calc(var(--w) * 0.2); }
+.card .pip { left: calc(var(--w) * 0.11); top: calc(var(--w) * 0.4); }
+.card .pip2 { right: calc(var(--w) * 0.11); bottom: calc(var(--w) * 0.4); transform: rotate(180deg); }
+.card .big { left: 50%; top: 53%; width: calc(var(--w) * 0.42); height: calc(var(--w) * 0.42); transform: translate(-50%, -50%); }
+/* an empty board slot is a card box printed on the cloth */
+.card.empty { box-shadow: inset 0 0 0 1px rgba(255, 240, 208, 0.085); background: rgba(0, 0, 0, 0.05); }
+.card.empty .face, .card.empty .back { display: none; }
+.card.dim .face { filter: brightness(0.55) saturate(0.6); }
+.card.win { transform: translateY(-7px); }
+.card.win .face { box-shadow: inset 0 0 0 2px var(--brass), 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 22px rgba(230, 208, 155, 0.5), 0 10px 18px rgba(0, 0, 0, 0.45); }
+.card.mucked { opacity: 0; transform: translateY(18px) scale(0.85); }
+.card.sm { --w: 30px; --h: 42px; }
+.card.xs { --w: 24px; --h: 34px; }
+.card.md { --w: 46px; --h: 65px; }
+.card.lg { --w: 66px; --h: 93px; }
+.card.xl { --w: 84px; --h: 118px; }
+/* small cards read as "rank over suit": no room for the mirrored index */
+.card.sm .big, .card.xs .big, .card.sm .rank2, .card.xs .rank2, .card.sm .pip2, .card.xs .pip2, .compact .card .big, .compact .card .rank2, .compact .card .pip2 { display: none; }
+.card.sm .rank, .card.xs .rank, .compact .card .rank { left: 0; width: 100%; top: calc(var(--w) * 0.1); font-size: calc(var(--w) * 0.56); }
+.card.sm .pip, .card.xs .pip, .compact .card .pip { left: 50%; top: auto; bottom: calc(var(--w) * 0.14); width: calc(var(--w) * 0.44); height: calc(var(--w) * 0.44); margin-left: calc(var(--w) * -0.22); }
+.card.sm .face, .card.xs .face, .card.sm .back, .card.xs .back { box-shadow: inset 0 0 0 1px rgba(60, 45, 25, 0.2), 0 1px 0 rgba(0, 0, 0, 0.4), 0 3px 5px rgba(0, 0, 0, 0.3); }
+.card.sm .back, .card.xs .back { box-shadow: inset 0 0 0 2px #f5f0e4, 0 1px 0 rgba(0, 0, 0, 0.4), 0 3px 5px rgba(0, 0, 0, 0.3); }
+.mini-card { display: inline-flex; align-items: baseline; gap: 1px; padding: 0 4px; height: 19px; border-radius: 2px; font: 600 12.5px/19px var(--f-rank); color: var(--suit-black); background: #f8f4ea; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.mini-card.red { color: var(--suit-red); }
+.four-color .mini-card.s-2 { color: var(--suit-blue); }
+.four-color .mini-card.s-3 { color: var(--suit-green); }
+
+/* ------------------------------------------------------------------ chips */
+.chips { position: absolute; width: 30px; height: 30px; pointer-events: none; }
+.chip {
+  position: absolute; left: 0; width: 30px; height: 15px; border-radius: 50%; bottom: calc(var(--i) * 3.4px);
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.16), transparent 70%),
+    radial-gradient(closest-side, var(--c) 0 50%, transparent 52%),
+    radial-gradient(closest-side, var(--in, #efe8d6) 0 60%, transparent 62%),
+    repeating-conic-gradient(var(--c) 0 20deg, var(--in, #efe8d6) 20deg 30deg);
+  box-shadow: 0 1px 0 var(--edge), 0 2.8px 0 var(--edge2, var(--edge)), 0 3.8px 1.6px rgba(0, 0, 0, 0.6);
+}
+.chip.c10 { --c: #ddd5c2; --edge: #a39a82; --edge2: #6f6956; --in: #6f7f92; }
+.chip.c50 { --c: #2c5a96; --edge: #1c3c68; --edge2: #112543; }
+.chip.c100 { --c: #22201d; --edge: #100f0d; --edge2: #060505; --in: #cdb47c; }
+.chip.c500 { --c: #5a3a86; --edge: #3d2560; --edge2: #26163d; }
+.chip.c1k { --c: #c79a2e; --edge: #8a6a1c; --edge2: #5d4712; }
+.chip.c5k { --c: #a62c2c; --edge: #701b1b; --edge2: #4a1010; }
+.chip.c25k { --c: #1f6f69; --edge: #134a46; --edge2: #0b302d; }
+.chip.c100k { --c: #e9e2cf; --edge: #a49c86; --edge2: #6f6956; --in: #b0272f; }

@@ -220,7 +220,7 @@ export function createLocalController({ storage = globalThis.localStorage, view,
       attach(); startHand(g());
       if (session.squidMode && !g().squidMode) session.squidMode = false;
       save(); emit(); runBots();
-      onToast?.(g().squidMode ? `已进入 KPC 无限鱿鱼专场：100/200 + 抓头 400，对手带入 ${(session.settings.kpcBuyIn || KPC_DEFAULT_STACK).toLocaleString('en-US')}，单条鱿鱼 5,000。` : '已退出无限鱿鱼专场。');
+      onToast?.(g().squidMode ? `已进入 KPC 无限鱿鱼专场：100/200 + straddle 400，对手带入 ${(session.settings.kpcBuyIn || KPC_DEFAULT_STACK).toLocaleString('en-US')}，单条鱿鱼 5,000。` : '已退出无限鱿鱼专场。');
     },
     bossMode() {
       abortHandForSwitch();

@@ -7,10 +7,11 @@
 //   g.history[]     = { seat, name, street, type, amount, pot, board[], toCall?, raiseTo?, allIn?, label? }
 //   g.result        = { winners[], heroNet, summary, pots[], showdown, totalPot, evaluations[], runs, ... }
 
-import { scoreCards, describeScore, bestFive, HAND_NAMES, shuffled } from './cards.mjs';
+import { scoreCards, describeHand, bestFive, HAND_NAMES, shuffled } from './cards.mjs';
+import { STREET_NAMES, ACTION_NAMES } from './terms.mjs';
 
 export const SEATS = 8;
-export const STREET_LABELS = { preflop: '翻牌前', flop: '翻牌', turn: '转牌', river: '河牌', runout: '发牌中', complete: '本手结束' };
+export const STREET_LABELS = { preflop: STREET_NAMES.preflop, flop: STREET_NAMES.flop, turn: STREET_NAMES.turn, river: STREET_NAMES.river, runout: STREET_NAMES.runout, complete: STREET_NAMES.complete };
 export const POSITIONS = ['BTN', 'SB', 'BB', 'UTG', 'UTG+1', 'LJ', 'HJ', 'CO'];
 export const positionIndex = (g, seat) => (seat - g.button + SEATS) % SEATS;
 export const positionOf = (g, seat) => POSITIONS[positionIndex(g, seat)];
@@ -78,8 +79,8 @@ export function dealHand(g) {
   g.smallBlindSeat = (g.button + 1) % SEATS;
   g.bigBlindSeat = (g.button + 2) % SEATS;
   g.straddleSeat = g.straddle ? (g.button + 3) % SEATS : -1;
-  const forced = [[g.smallBlindSeat, g.smallBlind, '小盲'], [g.bigBlindSeat, g.bigBlind, '大盲']];
-  if (g.straddle) forced.push([g.straddleSeat, g.straddle, `抓头 ${g.straddle}`]);
+  const forced = [[g.smallBlindSeat, g.smallBlind, 'SB'], [g.bigBlindSeat, g.bigBlind, 'BB']];
+  if (g.straddle) forced.push([g.straddleSeat, g.straddle, `${ACTION_NAMES.straddle} ${g.straddle}`]);
   for (const [seat, amount, label] of forced) {
     const paid = pay(g, seat, amount);
     g.players[seat].lastAction = label;
@@ -129,22 +130,22 @@ export function act(g, type, amount, extra = {}) {
   }
   if (type === 'fold' && legal.canCheck) type = 'check'; // never fold for free
   if (type === 'call' && legal.toCall === 0) type = 'check';
-  if (type === 'check' && !legal.canCheck) throw new Error('当前需要跟注，不能过牌');
+  if (type === 'check' && !legal.canCheck) throw new Error('当前需要 call，不能 check');
   if (type === 'raise') {
-    if (!legal.canRaise) throw new Error('当前不能加注');
-    if (!Number.isSafeInteger(amount) || amount < legal.minRaiseTo || amount > legal.maxRaiseTo) throw new Error(`加注总额必须在 ${legal.minRaiseTo} 到 ${legal.maxRaiseTo} 之间`);
-    if (amount % legal.chipUnit && amount !== legal.maxRaiseTo) throw new Error(`下注和加注总额须为 ${legal.chipUnit} 的整数倍`);
+    if (!legal.canRaise) throw new Error('当前不能 raise');
+    if (!Number.isSafeInteger(amount) || amount < legal.minRaiseTo || amount > legal.maxRaiseTo) throw new Error(`raise 总额必须在 ${legal.minRaiseTo} 到 ${legal.maxRaiseTo} 之间`);
+    if (amount % legal.chipUnit && amount !== legal.maxRaiseTo) throw new Error(`bet 和 raise 总额须为 ${legal.chipUnit} 的整数倍`);
   }
   const record = seat === 0 || p.human || extra.recordDecision;
   const snapshot = record ? decisionSnapshot(g, legal, seat) : null;
   let contributed = 0;
   const previousBet = g.currentBet;
   g.pending = g.pending.filter(i => i !== seat);
-  if (type === 'fold') { p.folded = true; p.lastAction = '弃牌'; }
-  else if (type === 'check') { p.lastAction = '过牌'; g.actedAt[seat] = g.currentBet; }
+  if (type === 'fold') { p.folded = true; p.lastAction = ACTION_NAMES.fold; }
+  else if (type === 'check') { p.lastAction = ACTION_NAMES.check; g.actedAt[seat] = g.currentBet; }
   else if (type === 'call') {
     contributed = pay(g, seat, legal.toCall);
-    p.lastAction = p.allIn ? `全下 ${contributed}` : `跟注 ${contributed}`;
+    p.lastAction = `${p.allIn ? ACTION_NAMES.allin : ACTION_NAMES.call} ${contributed}`;
     g.actedAt[seat] = g.currentBet;
   } else {
     const increment = amount - previousBet;
@@ -154,7 +155,7 @@ export function act(g, type, amount, extra = {}) {
     g.currentBet = amount; g.actedAt[seat] = amount;
     const others = actingSeats(g).filter(i => i !== seat);
     g.pending = fullRaise ? others : [...new Set([...g.pending, ...others.filter(i => g.players[i].bet < amount)])];
-    p.lastAction = p.allIn ? `全下 ${amount}` : `${previousBet ? '加注至' : '下注'} ${amount}`;
+    p.lastAction = p.allIn ? `${ACTION_NAMES.allin} ${amount}` : previousBet ? `${ACTION_NAMES.raise} to ${amount}` : `${ACTION_NAMES.bet} ${amount}`;
   }
   const ms = Number.isFinite(extra.decisionMs) && extra.decisionMs >= 0 && extra.decisionMs <= 600000 ? Math.round(extra.decisionMs) : undefined;
   const entry = log(g, seat, type, contributed, {
@@ -275,7 +276,7 @@ function awardsFor(g, board, amounts = null) {
     ordered.forEach((seat, i) => winnings.set(seat, (winnings.get(seat) || 0) + share + (i < remainder ? unit : 0) + (i === 0 ? extra : 0)));
     pots.push({ amount: pot.amount, eligible: pot.eligible, winners });
   }
-  const evaluations = [...scores].map(([seat, score]) => ({ seat, score, category: score >> 20, name: HAND_NAMES[score >> 20], description: describeScore(score), best: bestFive([...g.players[seat].hole, ...board]) }));
+  const evaluations = [...scores].map(([seat, score]) => ({ seat, score, category: score >> 20, name: HAND_NAMES[score >> 20], description: describeHand(g.players[seat].hole, board, score), best: bestFive([...g.players[seat].hole, ...board]) }));
   return { winnings, pots, evaluations };
 }
 

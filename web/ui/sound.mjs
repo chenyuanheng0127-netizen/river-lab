@@ -87,10 +87,16 @@ export function createSound({ volume = 0.7, muted = false, context = null } = {}
       for (let i = 0; i < 9; i++) clack(t + 0.04 + i * rand(0.025, 0.045), rand(0.35, 0.7));
     },
     check(t) {
-      for (const dt of [0, 0.12]) {
-        tone(t + dt, { freq: rand(125, 140), glideTo: 70, dur: 0.11, gain: 0.13 });
-        burst(t + dt, { dur: 0.04, type: 'lowpass', freq: 520, q: 0.9, gain: 0.2 });
-      }
+      // Two knuckle taps on the cloth. The tap itself sits where a small speaker can carry it;
+      // the thump underneath is for bigger ones (on its own it vanished on a built-in speaker).
+      [0, rand(0.112, 0.132)].forEach((dt, i) => {
+        const at = t + dt, v = i ? 0.78 : 1;
+        burst(at, { dur: 0.012, freq: rand(2300, 2700), q: 0.9, gain: 0.24 * v, attack: 0.001 });
+        burst(at, { dur: 0.034, freq: rand(950, 1150), q: 1.1, gain: 0.42 * v, attack: 0.0015, sweepTo: 700 });
+        tone(at, { freq: rand(300, 330), glideTo: 180, dur: 0.07, gain: 0.14 * v, attack: 0.002 });
+        tone(at, { freq: rand(125, 140), glideTo: 70, dur: 0.11, gain: 0.13 * v });
+        burst(at, { dur: 0.04, type: 'lowpass', freq: 520, q: 0.9, gain: 0.2 * v });
+      });
     },
     fold(t) { burst(t, { dur: 0.16, freq: 1900, q: 0.7, gain: 0.42, attack: 0.02, sweepTo: 700 }); },
     allin(t) {

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIVER LAB · 样稿 · 澳门高额厅</title>
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="hud.css">
+<link rel="stylesheet" href="pad.css">
+</head>
+<body class="felt-emerald">
+
+<div class="mock-bar">
+  <strong>样稿 v2 · 游戏风格</strong>
+  <span>静态页面，只用来定方向，游戏代码没有改</span>
+  <div class="group">台呢
+    <button class="opt on" data-felt="emerald"><i style="background:#185f40"></i>墨绿</button>
+    <button class="opt" data-felt="burgundy"><i style="background:#6e1a29"></i>酒红</button>
+    <button class="opt" data-felt="navy"><i style="background:#1b3f69"></i>藏蓝</button>
+  </div>
+  <div class="group">教练本
+    <button class="opt on" data-pad="paper"><i style="background:#e6dcc4"></i>纸</button>
+    <button class="opt" data-pad="dark"><i style="background:#2a211b"></i>皮</button>
+  </div>
+</div>
+
+<div class="frame" id="frame">
+<div class="artboard" id="artboard">
+<div class="app">
+  <div class="stage-host" id="stageHost">
+    <div class="stage" id="stage">
+      <div class="scene">
+        <div class="carpet"></div>
+        <div class="table-plane">
+          <div class="table-shadow"></div>
+          <div class="table-rail"></div><div class="rail-stitch"></div>
+          <div class="table-trim"></div>
+          <div class="table-felt"><div class="felt-line"></div><div class="felt-logo">RIVER LAB</div></div>
+        </div>
+      </div>
+      <div class="overlay" id="overlay"></div>
+    </div>
+  </div>
+
+  <header class="hud-top">
+    <div class="brand"><i class="mark"></i><span class="word">RIVER LAB</span></div>
+    <nav class="nav"><a class="on">牌桌</a><a>牌谱</a><a>对手</a><a>联机</a></nav>
+    <div class="purse"><i class="coin"></i><b>235,200</b><span>本场 <em>+35,200</em></span></div>
+    <div class="tools"><button title="音效"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M16.5 9a4.5 4.5 0 0 1 0 6"/></svg></button><button title="对手速度"><svg viewBox="0 0 24 24"><path d="M13 3 5.5 13.5H11L10 21l7.5-10.5H12L13 3z"/></svg></button><button title="教练本"><svg viewBox="0 0 24 24"><path d="M5 4h12v16H5zM9 4v16M12 9h3M12 12h3"/></svg></button><button title="设置"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><path d="M13 5h4v4h-4zM7 15h4v4H7z"/></svg></button><button title="玩法说明"><svg viewBox="0 0 24 24"><path d="M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.5M12 16.6v.4"/></svg></button></div>
+  </header>
+
+  <div class="hud-table">
+    <h1>KPC 无限鱿鱼专场</h1>
+    <p><b>100 / 200</b>　Straddle <b>400</b>　第 <b>27</b> 手</p>
+    <div class="modes"><button class="tag on"><i class="token">鱿</i>第 1 轮 · 已发 2 / 12</button><button class="tag">规则</button><button class="tag">老板模式 · 20 万</button></div>
+  </div>
+
+  <div class="hud-act">
+    <div class="prompt"><b>轮到你了</b><span>Call <i>8,500</i> 去赢 <i>21,600</i>，需要 <i>28.2%</i></span></div>
+    <div class="keys">
+      <button class="key dark"><kbd>F</kbd><span>Fold</span></button>
+      <button class="key ivory"><kbd>C</kbd><span>Call</span><b>8,500</b></button>
+      <button class="key brass"><kbd>R</kbd><span>Raise to</span><b>25,500</b></button>
+    </div>
+    <div class="rig">
+      <div class="rig-row"><div class="well">25,500</div><div class="groove"><i class="fill"></i><i class="knob"></i></div></div>
+      <div class="quick"><button>2.5×</button><button class="on">3×</button><button>4×</button><button>Pot</button><button class="red">All-in</button></div>
+    </div>
+  </div>
+
+  <aside class="pad">
+    <div class="pad-tabs"><button class="on">教练</button><button>牌桌动态</button><button>本桌观察</button></div>
+    <div class="pad-sheet">
+      <div class="pad-head"><span class="house">RIVER LAB</span><span>第 27 手 · Flop</span></div>
+      <section>
+        <h3>本手数学</h3>
+        <div class="duel">
+          <div><span>Call 需要</span><b>28.2<i>%</i></b></div>
+          <div class="circled"><span>到 river 成牌</span><b>35.0<i>%</i></b></div>
+        </div>
+        <div class="facts"><span>Pot <b>21,600</b></span><span>To call <b>8,500</b></span><span>SPR <b>8.1</b></span></div>
+        <p>Nut flush draw，9 outs。筹码还深，中牌后的隐含赔率也算进去。</p>
+      </section>
+      <section>
+        <h3>心算一题<small>1 / 3</small></h3>
+        <p>Flop 上你拿着 nut flush draw（9 outs）。只看下一张 turn，成牌的概率大约是多少？</p>
+        <div class="answer"><span class="blank"></span><i>%</i><button class="ink-btn">验证</button></div>
+      </section>
+      <section>
+        <h3>遇牌课堂</h3>
+        <div class="lesson-title"><span class="hand" id="lessonHand"></span>Nut flush draw + overcard</div>
+        <ul class="leaders"><li><span>Turn 成牌</span><b>19.1%</b></li><li><span>到 river 成牌</span><b>35.0%</b></li><li><span>再算 3 张 A（12 outs）</span><b>45.0%</b></li></ul>
+      </section>
+    </div>
+  </aside>
+</div>
+</div>
+</div>
+
+<script src="mock.js"></script>
+</body>
+</html>

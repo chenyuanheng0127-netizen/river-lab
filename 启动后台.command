@@ -4,7 +4,7 @@ unsetopt xtrace bgnice
 cd -- "${0:A:h}"
 game_url='http://localhost:8081/?v=40'
 config=$(/usr/bin/curl -fsS --max-time 1 http://127.0.0.1:8081/api/config 2>/dev/null || true)
-if [[ "$config" == *'"aiAvailable":true'* && "$config" == *'"version":40'* ]]; then
+if [[ "$config" == *'"aiAvailable":true'* && "$config" == *'"version":40'* && "$config" == *'"backend":2'* ]]; then
   print -- "游戏与 AI 复盘后台已在运行：$game_url"
   /usr/bin/open "$game_url"
   exit 0
@@ -36,7 +36,7 @@ for attempt in {1..30}; do
     exit 1
   fi
   config=$(/usr/bin/curl -fsS --max-time 1 http://127.0.0.1:8081/api/config 2>/dev/null || true)
-  if [[ "$config" == *'"aiAvailable":true'* && "$config" == *'"version":40'* ]]; then
+  if [[ "$config" == *'"aiAvailable":true'* && "$config" == *'"version":40'* && "$config" == *'"backend":2'* ]]; then
     print -- "后台已启动（PID $backend_pid），AI 复盘已配置。"
     print -- "打开：$game_url"
     print -- '可以关闭此窗口；重启电脑后需再次运行启动器。'

@@ -1,5 +1,5 @@
 const fractions = { third: 1 / 3, half: .5, three: .75, fivefour: 1.25, pot: 1, double: 2, triple: 3 };
-const labels = { third: '⅓ 底池', half: '½ 底池', three: '¾ 底池', fivefour: '5/4 底池', pot: '1 底池', double: '2 倍超池', triple: '3 倍超池' };
+const labels = { third: '⅓ pot', half: '½ pot', three: '¾ pot', fivefour: '5/4 pot', pot: '1 pot', double: '2 倍超池', triple: '3 倍超池' };
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
 export function roundRaiseTo(desired, legal) {
@@ -37,18 +37,18 @@ export function potPreset(g, legal, size) {
   const fullMinimum = g.currentBet < g.bigBlind ? g.bigBlind : g.currentBet + (g.minRaise || g.bigBlind);
   const shortAllIn = allIn && raiseTo < fullMinimum;
   let description;
-  if (size === 'all') description = `全下：本次投入 ${contribution}，本轮总额 ${raiseTo}。`;
+  if (size === 'all') description = `All-in：本次投入 ${contribution}，本轮总额 ${raiseTo}。`;
   else {
     description = toCall > 0
-      ? `${labels[size]}加注：先跟 ${toCall}，跟注后底池 ${potAfterCall} × ${Number(fractions[size].toFixed(4))} ≈ ${Number(extra.toFixed(2))}；`
-      : `${labels[size]}${g.currentBet ? '加注' : '下注'}：当前底池 ${g.pot} × ${Number(fractions[size].toFixed(4))} ≈ ${Number(extra.toFixed(2))}；`;
+      ? `${labels[size]} raise：先 call ${toCall}，call 后 pot ${potAfterCall} × ${Number(fractions[size].toFixed(4))} ≈ ${Number(extra.toFixed(2))}；`
+      : `${labels[size]} ${g.currentBet ? 'raise' : 'bet'}：当前 pot ${g.pot} × ${Number(fractions[size].toFixed(4))} ≈ ${Number(extra.toFixed(2))}；`;
     if (rounded) description += `按 ${unit} 筹码单位取整；`;
     description += `本轮总额 ${raiseTo}，本次投入 ${contribution}。`;
     if (adjustment === 'minimum') description += `目标总额 ${desiredRaiseTo} 低于最低合法额，已调至 ${raiseTo}。`;
-    if (adjustment === 'all-in') description += `目标总额 ${desiredRaiseTo} 超过可用筹码，已调为全下 ${raiseTo}。`;
-    if (adjustment || rounded) description += `实际${toCall > 0 || ownBet > 0 ? '在跟注外加' : '下注'} ${actualExtra}（${toCall ? '跟注后' : '当前'}底池的 ${(actualExtra / Math.max(1, potAfterCall) * 100).toFixed(1)}%）。`;
+    if (adjustment === 'all-in') description += `目标总额 ${desiredRaiseTo} 超过可用筹码，已调为 all-in ${raiseTo}。`;
+    if (adjustment || rounded) description += `实际${toCall > 0 || ownBet > 0 ? '在 call 外加' : ' bet'} ${actualExtra}（${toCall ? 'call 后' : '当前'} pot 的 ${(actualExtra / Math.max(1, potAfterCall) * 100).toFixed(1)}%）。`;
   }
-  if (shortAllIn) description += '这次全下不足一次完整加注。';
+  if (shortAllIn) description += '这次 all-in 不足一次完整 raise。';
   return { raiseTo, contribution, toCall, potAfterCall, desiredRaiseTo, rounded, chipUnit: unit, actualFraction: actualExtra / Math.max(1, potAfterCall), adjustment, allIn, shortAllIn, description };
 }
 
@@ -61,8 +61,8 @@ export function thinkingPlan(g, legal, rng = Math.random) {
   const random = () => clamp(Number(rng()) || 0, 0, 1);
   const jitter = random() * 1400, extraPause = random() < .1 ? 600 : 0;
   const delayMs = Math.round(clamp(1250 + (g.street === 'preflop' ? 150 : 350) + complexity + jitter + extraPause, 1200, 5800));
-  const opening = ['观察牌面', '看了看底池', '考虑行动'];
-  const later = ['整理筹码', '再次确认下注额', '重新看了看牌面'];
+  const opening = ['观察牌面', '看了看 pot', '考虑行动'];
+  const later = ['整理筹码', '再次确认 bet size', '重新看了看牌面'];
   return { delayMs, stages: [
     { atMs: 0, label: opening[Math.min(opening.length - 1, Math.floor(random() * opening.length))] },
     { atMs: Math.round(delayMs * .52), label: later[Math.min(later.length - 1, Math.floor(random() * later.length))] },

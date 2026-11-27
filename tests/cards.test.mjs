@@ -1,6 +1,6 @@
 // Evaluator correctness: compare the fast evaluator against the previous (slow, well-tested) one.
 import assert from 'node:assert/strict';
-import { scoreCards, evaluate, boardMasks, scoreWithBoard, bestFive, mulberry32, shuffled, COMBOS, COMBO_A, COMBO_B, comboIndex, classOf, className, classFromName, CLASS_COMBOS, describeScore } from '../web/core/cards.mjs';
+import { scoreCards, evaluate, boardMasks, scoreWithBoard, bestFive, mulberry32, shuffled, COMBOS, COMBO_A, COMBO_B, comboIndex, classOf, className, classFromName, CLASS_COMBOS, describeScore, describeHand } from '../web/core/cards.mjs';
 
 let legacy;
 try { legacy = (await import('./fixtures/legacy-evaluate.mjs')).evaluate; } catch { legacy = null; }
@@ -38,9 +38,27 @@ assert.equal(cat('9h 9d 9c 9s 2d 3c 4d'), 7);
 assert.ok(scoreCards(P('9h 9d 9c 9s Ad 3c 4d')) > scoreCards(P('9h 9d 9c 9s Kd Qc Jd')));
 assert.equal(cat('2h 2d 3c 3s 4d 4c 9d'), 2);
 assert.ok(scoreCards(P('2h 2d 3c 3s 4d 4c Ad')) > scoreCards(P('2h 2d 3c 3s 4d 4c Kd')));
-assert.equal(evaluate(P('As Ks Qs Js Ts')).name, '同花顺');
+assert.equal(evaluate(P('As Ks Qs Js Ts')).name, 'Straight Flush');
 assert.deepEqual(evaluate(P('Ah Ad 7c 5s 3d 2c 9h')).kickers, [14, 9, 7, 5]);
-assert.equal(describeScore(scoreCards(P('As Ks Qs Js Ts'))), '皇家同花顺');
+assert.equal(describeScore(scoreCards(P('As Ks Qs Js Ts'))), 'Royal Flush');
+// English hand descriptions (ten written as 10, like the cards)
+const D = s => describeScore(scoreCards(P(s)));
+assert.equal(D('Ah Kd 7c 5s 3d'), 'High Card A');
+assert.equal(D('Jh Jd 2c 5s 9d'), 'Pair of Js');
+assert.equal(D('Th Td 2c 5s 9d'), 'Pair of 10s');
+assert.equal(D('Ah Ad 7c 7s 3d'), 'Two Pair, As & 7s');
+assert.equal(D('8h 8d 8c 2s 5d'), 'Trips 8s');
+assert.equal(D('5c 6d 7h 8s 9c'), 'Straight, 9 high');
+assert.equal(D('Ac 2d 3h 4s 5c'), 'Straight, 5 high');
+assert.equal(D('Ah 9h 5h 3h 2h'), 'Flush, A high');
+assert.equal(D('Kh Kd Kc 7d 7c'), 'Full House, Ks full of 7s');
+assert.equal(D('9h 9d 9c 9s 2d'), 'Quads 9s');
+assert.equal(D('9s Ks Qs Js Ts'), 'Straight Flush, K high');
+// with hole cards known: a pocket pair that hits the board is a set, one hole card + a board pair is trips
+assert.equal(describeHand(P('8h 8d'), P('8c Ks 2d')), 'Set of 8s');
+assert.equal(describeHand(P('8h Ad'), P('8c 8s 2d')), 'Trips 8s');
+assert.equal(describeHand(P('Ah Ad'), P('8c 8s 8d')), 'Full House, 8s full of As');
+assert.equal(describeHand(P('8h 8d'), P('8c Ks 2d'), scoreCards(P('8h 8d 8c Ks 2d'))), 'Set of 8s');
 assert.deepEqual(bestFive(P('As Ks Qs Js Ts 2d 3c')).sort((a, b) => a - b), P('As Ks Qs Js Ts').sort((a, b) => a - b));
 assert.equal(bestFive(P('Ah Ad 7c 5s 3d 2c 9h')).length, 5);
 

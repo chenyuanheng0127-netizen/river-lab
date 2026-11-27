@@ -8,8 +8,42 @@ import { esc, money } from './format.mjs';
 export function createDock(root, { onAct, onNext, onReview, sound }) {
   let state = null, amount = 0, selected = null, turnKey = '', pre = null;
 
-  root.innerHTML = '<div class="dock" id="dockInner"></div>';
+  // The prompt is a row of facts. The dot between two of them holds on to the one before it, so a wrapped line never begins with it.
+  const facts = (...list) => list.filter(Boolean).reduce((all, t) => `${all}${all.endsWith('）') ? '\u2060' : '\u00a0'}· ${t}`);
+
+  // An invisible copy of the busiest layout (your turn) always sits in the dock and alone fixes its height:
+  // live faces are laid over it (css/dock.css), so nothing they say can resize the table. Its prompt is as long
+  // as a real one, so on a narrow screen it wraps where a real one would.
+  const SIZER = `<div class="dock-face mode-turn dock-sizer" aria-hidden="true" inert>
+    <div class="dock-context"><div class="headline"><i></i>轮到你了</div><div class="detail">${facts('Call <b>88,800</b>', 'Pot <b>188,800</b>', '需要 <b>28.8%</b> equity')}</div><div class="size-note">${facts('Call 88,800 + raise 188,800', '约 100% pot')}</div></div>
+    <div class="dock-buttons"><button class="act-btn fold">Fold<small>0</small></button><button class="act-btn call">Call<small>0</small></button><button class="act-btn raise">Raise to<small>0</small></button></div>
+    <div class="dock-sizing"><div class="size-row"><input class="size-input"><input class="slider" type="range"></div>
+      <div class="presets">${['2.2BB', '2.5BB', '3BB', '4BB', 'Pot', 'All-in'].map(t => `<button class="preset">${t}</button>`).join('')}</div></div></div>`;
+  root.innerHTML = `<div class="dock" id="dockInner">${SIZER}</div>`;
   const dock = root.firstElementChild;
+
+  // The dock keeps one height in every state, so the table above it never rescales.
+  // Content lives in a "face": a new kind of state cross-fades in, the same kind updates in place.
+  let current = null, currentMode = '';
+  function face(mode, html) {
+    if (current && mode === currentMode) { current.innerHTML = html; return current; }
+    const next = document.createElement('div');
+    next.className = `dock-face mode-${mode}`;
+    next.innerHTML = html;
+    if (current) {
+      const old = current;
+      old.classList.add('leaving'); old.setAttribute('aria-hidden', 'true'); old.inert = true;
+      const drop = () => old.remove();
+      old.addEventListener('animationend', e => { if (e.target === old) drop(); });
+      setTimeout(drop, 400);
+      next.classList.add('entering');
+      // child animations bubble too: only the face's own entrance ends the entering state
+      next.addEventListener('animationend', e => { if (e.target === next) next.classList.remove('entering'); });
+    }
+    dock.appendChild(next);
+    current = next; currentMode = mode;
+    return next;
+  }
 
   function presetsFor(g, legal) {
     if (!legal.canRaise) return [];
@@ -26,16 +60,16 @@ export function createDock(root, { onAct, onNext, onReview, sound }) {
       const base = Math.max(g.bigBlind, g.straddle || 0);
       const limpers = g.history.filter(h => h.street === 'preflop' && h.type === 'call').length;
       for (const m of [2.2, 2.5, 3, 4]) add(`${m}${g.straddle ? '×' : 'BB'}`, base * (m + limpers));
-      const q = potPreset(g, legal, 'pot'); if (q) add('底池', q.raiseTo);
+      const q = potPreset(g, legal, 'pot'); if (q) add('Pot', q.raiseTo);
     } else if (preflop) {
       for (const m of [2.5, 3, 4]) add(`${m}×`, g.currentBet * m);
-      const q = potPreset(g, legal, 'pot'); if (q) add('底池', q.raiseTo);
+      const q = potPreset(g, legal, 'pot'); if (q) add('Pot', q.raiseTo);
     } else {
-      for (const [key, label] of [['third', '⅓'], ['half', '½'], ['three', '¾'], ['pot', '底池'], ['double', '2×']]) {
+      for (const [key, label] of [['third', '⅓'], ['half', '½'], ['three', '¾'], ['pot', 'Pot'], ['double', '2×']]) {
         const q = potPreset(g, legal, key); if (q) add(label, q.raiseTo);
       }
     }
-    add('全下', legal.maxRaiseTo);
+    add('All-in', legal.maxRaiseTo);
     return list.slice(0, 7);
   }
 
@@ -54,9 +88,9 @@ export function createDock(root, { onAct, onNext, onReview, sound }) {
     if (legal.toCall > 0) {
       const call = Math.min(legal.toCall, p.stack);
       const odds = call / (pot + call);
-      return `需跟 <b>${money(call)}</b> · 底池 <b>${money(pot)}</b> · 赔率 <b>${(odds * 100).toFixed(1)}%</b>`;
+      return facts(`Call <b>${money(call)}</b>`, `Pot <b>${money(pot)}</b>`, `需要 <b>${(odds * 100).toFixed(1)}%</b> equity`);
     }
-    return `底池 <b>${money(pot)}</b> · 可免费过牌 · 后手 <b>${money(p.stack)}</b>`;
+    return facts(`Pot <b>${money(pot)}</b>`, '可以免费 check', `Stack <b>${money(p.stack)}</b>`);
   }
 
   function render() {
@@ -66,41 +100,54 @@ export function createDock(root, { onAct, onNext, onReview, sound }) {
     const hero = g.players[0];
     dock.classList.toggle('my-turn', !!state.heroTurn);
     if (g.handNo === 0) {
-      dock.innerHTML = `<div class="dock-context"><div class="headline"><i></i>${esc(state.lobbyTitle || '准备开始')}</div><div class="detail">${esc(state.lobbyDetail || '')}</div></div><div></div>
-        <div class="complete-row" style="justify-content:flex-end">${state.isHost ? '<button class="btn primary" data-next>开始发牌 <kbd>Space</kbd></button>' : '<span class="muted">等待房主开始</span>'}</div>`;
-      dock.querySelector('[data-next]')?.addEventListener('click', onNext);
+      const f = face('lobby', `<div class="dock-context"><div class="headline"><i></i>${esc(state.lobbyTitle || '准备开始')}</div><div class="detail">${esc(state.lobbyDetail || '')}</div></div><div></div>
+        <div class="complete-row" style="justify-content:flex-end">${state.isHost ? '<button class="btn primary" data-next>开始发牌 <kbd>Space</kbd></button>' : '<span class="muted">等待房主开始</span>'}</div>`);
+      f.querySelector('[data-next]')?.addEventListener('click', onNext);
       return;
     }
     if (g.street === 'complete' && g.result) {
+      if (state.pendingJoin) {
+        face('complete', `<div class="dock-context"><div class="headline"><i></i>本手结束 · 即将入座</div><div class="detail">${esc(g.result.summary)}</div></div>
+          <div class="complete-row"><span class="muted">下一手将为你发牌</span></div>
+          <div class="complete-row" style="justify-content:flex-end"><span class="muted">等待房主发下一手</span></div>`);
+        return;
+      }
       const net = g.result.heroNet;
       const cls = net > 0 ? 'positive' : net < 0 ? 'negative' : '';
       const title = net > 0 ? `赢 ${money(net)}` : net < 0 ? `输 ${money(-net)}` : '持平';
-      dock.innerHTML = `<div class="dock-context"><div class="headline"><i></i>本手结束</div><div class="detail">${esc(g.result.summary)}</div></div>
+      const f = face('complete', `<div class="dock-context"><div class="headline"><i></i>本手结束</div><div class="detail">${esc(g.result.summary)}</div></div>
         <div class="complete-row"><span class="result num ${cls}">${title}</span><span class="muted">${(net / g.bigBlind).toFixed(1)} BB</span></div>
         <div class="complete-row" style="justify-content:flex-end">
           <button class="btn secondary" data-review>复盘本手</button>
           ${state.isHost ? `<button class="btn primary" data-next>下一手 <kbd>Space</kbd></button>` : '<span class="muted">等待房主发下一手</span>'}
-        </div>`;
-      dock.querySelector('[data-next]')?.addEventListener('click', onNext);
-      dock.querySelector('[data-review]')?.addEventListener('click', onReview);
+        </div>`);
+      f.querySelector('[data-next]')?.addEventListener('click', onNext);
+      f.querySelector('[data-review]')?.addEventListener('click', onReview);
       return;
     }
     if (g.street === 'runout') {
-      dock.innerHTML = `<div class="dock-context"><div class="headline"><i></i>全下 · 发牌中</div><div class="detail">双方亮牌，逐张发出剩余公共牌</div></div><div></div><div></div>`;
+      face('runout', `<div class="dock-context"><div class="headline"><i></i>All-in · 发牌中</div><div class="detail">双方亮牌，逐张发出剩余公共牌</div></div><div></div><div></div>`);
       return;
     }
     if (!state.heroTurn) {
+      if (state.pendingJoin) {
+        const who = g.actor >= 0 ? g.players[g.actor].name : '';
+        face('wait', `<div class="dock-context"><div class="headline"><i></i>已入座 · 下一手加入牌局</div>
+          <div class="detail">${who ? `当前这手进行中（${esc(who)} 行动中），打完立即为你发牌。` : '当前这手结束后立即为你发牌。'}</div></div>
+          <div class="pre-actions"></div><div class="dock-wait"></div>`);
+        return;
+      }
       const folded = hero.folded, allIn = hero.allIn;
       const who = g.actor >= 0 ? g.players[g.actor].name : '';
       const toCallNow = Math.max(0, g.currentBet - hero.bet);
       const options = folded || allIn ? [] : [
-        ['checkfold', '过牌/弃牌'], ['check', toCallNow ? '跟注 ' + money(Math.min(toCallNow, hero.stack)) : '过牌'], ['callany', '跟任何注'],
+        ['checkfold', 'Check/Fold'], ['check', toCallNow ? 'Call ' + money(Math.min(toCallNow, hero.stack)) : 'Check'], ['callany', 'Call any'],
       ];
-      dock.innerHTML = `<div class="dock-context"><div class="headline"><i></i>${folded ? '你已弃牌 · 观察对手' : allIn ? '你已全下' : `${esc(who)} 行动中`}</div>
-        <div class="detail">${folded ? '留意谁在施压、谁在跟注：亮牌时对照他们的行动线。' : context(g, { toCall: toCallNow })}</div></div>
-        <div class="dock-wait"></div>
-        <div class="pre-actions">${options.map(([key, label]) => `<button class="pre-action" data-pre="${key}" aria-pressed="${pre === key}"><span class="box"></span>${esc(label)}</button>`).join('')}</div>`;
-      dock.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { pre = pre === b.dataset.pre ? null : b.dataset.pre; sound?.play('button'); render(); });
+      const f = face('wait', `<div class="dock-context"><div class="headline"><i></i>${folded ? '你已 fold · 观察对手' : allIn ? '你已 all-in' : `${esc(who)} 行动中`}</div>
+        <div class="detail">${folded ? '留意谁在施压、谁在 call：showdown 时对照他们的行动线。' : context(g, { toCall: toCallNow })}</div></div>
+        <div class="pre-actions">${options.map(([key, label]) => `<button class="pre-action" data-pre="${key}" aria-pressed="${pre === key}"><span class="box"></span>${esc(label)}</button>`).join('')}</div>
+        <div class="dock-wait"></div>`);
+      f.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { pre = pre === b.dataset.pre ? null : b.dataset.pre; sound?.play('button'); render(); });
       return;
     }
     // hero's turn
@@ -114,26 +161,25 @@ export function createDock(root, { onAct, onNext, onReview, sound }) {
     const callAmount = Math.min(legal.toCall, hero.stack);
     const allInCall = legal.toCall > 0 && legal.toCall >= hero.stack;
     const raiseIsAllIn = legal.canRaise && amount >= legal.maxRaiseTo;
-    const betWord = g.currentBet > 0 ? '加注到' : '下注';
+    const betWord = g.currentBet > 0 ? 'Raise to' : 'Bet';
     const t = legal.canRaise ? amountToSlider(amount, legal) : 0;
-    dock.innerHTML = `
-      <div class="dock-context"><div class="headline"><i></i>轮到你了</div><div class="detail">${context(g, legal)}</div></div>
+    const f = face('turn', `
+      <div class="dock-context"><div class="headline"><i></i>轮到你了</div><div class="detail">${context(g, legal)}</div><div class="size-note" id="sizeNote">${legal.canRaise ? sizeNote(g, legal, amount) : '当前只能 call、check 或 fold。'}</div></div>
       <div class="dock-buttons">
-        <button class="act-btn fold" data-act="fold" ${legal.toCall > 0 ? '' : 'disabled'}>弃牌<kbd>F</kbd></button>
-        <button class="act-btn call" data-act="call">${legal.toCall > 0 ? (allInCall ? '全下跟注' : '跟注') : '过牌'}<small>${legal.toCall > 0 ? money(callAmount) : '免费'}</small><kbd>C</kbd></button>
-        <button class="act-btn raise ${raiseIsAllIn ? 'allin' : ''}" data-act="raise" ${legal.canRaise ? '' : 'disabled'}>${raiseIsAllIn ? '全下' : betWord}<small>${legal.canRaise ? money(amount) : '—'}</small><kbd>R</kbd></button>
+        <button class="act-btn fold" data-act="fold" ${legal.toCall > 0 ? '' : 'disabled'}>Fold<kbd>F</kbd></button>
+        <button class="act-btn call" data-act="call">${legal.toCall > 0 ? (allInCall ? 'Call all-in' : 'Call') : 'Check'}<small>${legal.toCall > 0 ? money(callAmount) : '免费'}</small><kbd>C</kbd></button>
+        <button class="act-btn raise ${raiseIsAllIn ? 'allin' : ''}" data-act="raise" ${legal.canRaise ? '' : 'disabled'}>${raiseIsAllIn ? 'All-in' : betWord}<small>${legal.canRaise ? money(amount) : '—'}</small><kbd>R</kbd></button>
       </div>
       <div class="dock-sizing">
         <div class="size-row">
-          <input class="size-input" id="sizeInput" type="number" inputmode="numeric" step="${legal.chipUnit || 10}" value="${amount}" ${legal.canRaise ? '' : 'disabled'} aria-label="下注或加注到">
+          <input class="size-input" id="sizeInput" type="number" inputmode="numeric" step="${legal.chipUnit || 10}" value="${amount}" ${legal.canRaise ? '' : 'disabled'} aria-label="Bet 或 raise 到">
           <input class="slider" id="sizeSlider" type="range" min="0" max="1000" value="${Math.round(t * 1000)}" style="--fill:${(t * 100).toFixed(1)}%" ${legal.canRaise ? '' : 'disabled'} aria-label="尺度">
         </div>
-        <div class="presets">${presets.map((p, i) => `<button class="preset ${selected === i ? 'on' : ''}" data-preset="${i}" title="${money(p.to)}">${esc(p.label)}</button>`).join('')}</div>
-        <div class="size-note" id="sizeNote">${legal.canRaise ? sizeNote(g, legal, amount) : '当前只能跟注、过牌或弃牌。'}</div>
-      </div>`;
-    dock.querySelectorAll('[data-act]').forEach(b => b.onclick = () => fire(b.dataset.act));
-    dock.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { const p = presets[Number(b.dataset.preset)]; selected = Number(b.dataset.preset); amount = p.to; sound?.play('button'); render(); });
-    const input = dock.querySelector('#sizeInput'), slider = dock.querySelector('#sizeSlider');
+        <div class="presets">${presets.map((p, i) => `<button class="preset ${selected === i ? 'on' : ''} ${p.to >= legal.maxRaiseTo ? 'allin' : ''}" data-preset="${i}" title="${money(p.to)}">${esc(p.label)}</button>`).join('')}</div>
+      </div>`);
+    f.querySelectorAll('[data-act]').forEach(b => b.onclick = () => fire(b.dataset.act));
+    f.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { const p = presets[Number(b.dataset.preset)]; selected = Number(b.dataset.preset); amount = p.to; sound?.play('button'); render(); });
+    const input = f.querySelector('#sizeInput'), slider = f.querySelector('#sizeSlider');
     if (input) input.onchange = () => { const unit = legal.chipUnit || 10; let v = Math.round(Number(input.value) / unit) * unit; if (!Number.isFinite(v)) v = legal.minRaiseTo; amount = Math.max(legal.minRaiseTo, Math.min(legal.maxRaiseTo, v)); selected = null; render(); };
     if (input) input.onkeydown = e => { if (e.key === 'Enter') { input.onchange(); fire('raise'); } };
     if (slider) slider.oninput = () => { amount = sliderToAmount(Number(slider.value) / 1000, legal, legal.chipUnit || 10); selected = null; renderSizingOnly(g, legal); };
@@ -141,12 +187,13 @@ export function createDock(root, { onAct, onNext, onReview, sound }) {
   }
 
   function renderSizingOnly(g, legal) {
-    const input = dock.querySelector('#sizeInput'), slider = dock.querySelector('#sizeSlider');
+    const root = current || dock;
+    const input = root.querySelector('#sizeInput'), slider = root.querySelector('#sizeSlider');
     if (input) input.value = amount;
     if (slider) slider.style.setProperty('--fill', `${(amountToSlider(amount, legal) * 100).toFixed(1)}%`);
-    const raiseBtn = dock.querySelector('[data-act="raise"]');
+    const raiseBtn = root.querySelector('[data-act="raise"]');
     if (raiseBtn) { raiseBtn.querySelector('small').textContent = money(amount); raiseBtn.classList.toggle('allin', amount >= legal.maxRaiseTo); }
-    const note = dock.querySelector('#sizeNote'); if (note) note.textContent = sizeNote(g, legal, amount);
+    const note = root.querySelector('#sizeNote'); if (note) note.textContent = sizeNote(g, legal, amount);
   }
 
   function sizeNote(g, legal, to) {
@@ -156,8 +203,9 @@ export function createDock(root, { onAct, onNext, onReview, sound }) {
     const extra = put - legal.toCall;
     const frac = extra / Math.max(1, potAfterCall);
     const bbs = to / Math.max(1, Math.max(g.bigBlind, g.straddle || 0));
-    if (g.street === 'preflop') return `${legal.toCall ? '加注' : '下注'}到 ${money(to)}（${bbs.toFixed(1)} ${g.straddle ? '× 抓头' : 'BB'}）· 投入 ${money(put)}${to >= legal.maxRaiseTo ? ' · 全下' : ''}`;
-    return `${legal.toCall ? `跟 ${money(legal.toCall)} 再加 ${money(extra)}` : `下注 ${money(put)}`} · 约 ${(frac * 100).toFixed(0)}% 底池${to >= legal.maxRaiseTo ? ' · 全下' : ''}`;
+    const allin = to >= legal.maxRaiseTo && 'All-in';
+    if (g.street === 'preflop') return facts(`${legal.toCall ? 'Raise' : 'Bet'} to ${money(to)}（${bbs.toFixed(1)} ${g.straddle ? '× straddle' : 'BB'}）`, `投入 ${money(put)}`, allin);
+    return facts(legal.toCall ? `Call ${money(legal.toCall)} + raise ${money(extra)}` : `Bet ${money(put)}`, `约 ${(frac * 100).toFixed(0)}% pot`, allin);
   }
 
   function fire(kind) {

@@ -164,16 +164,16 @@ export function describeTendencies(s) {
     if (m.vpip > 0.42) notes.push('入池很宽');
     else if (m.vpip < 0.16) notes.push('入池很紧');
   }
-  if (m.vpip !== null && m.pfr !== null && m.vpip > 0.25 && m.pfr < m.vpip * 0.4) notes.push('常跛入或平跟');
+  if (m.vpip !== null && m.pfr !== null && m.vpip > 0.25 && m.pfr < m.vpip * 0.4) notes.push('常 limp 或 flat call');
   if (m.threeBet !== null && s.threeBetOpp >= 10 && m.threeBet > 0.12) notes.push('频繁 3-bet');
   if (m.aggression !== null && s.betOpp >= 15) {
-    if (m.aggression > 0.55) notes.push('翻后下注频繁');
-    else if (m.aggression < 0.22) notes.push('翻后偏被动');
+    if (m.aggression > 0.55) notes.push('Postflop bet 频繁');
+    else if (m.aggression < 0.22) notes.push('Postflop 偏被动');
   }
   if (m.foldToBet !== null && s.faceBet >= 12) {
-    if (m.foldToBet > 0.6) notes.push('面对下注常弃牌');
+    if (m.foldToBet > 0.6) notes.push('面对 bet 常 fold');
     else if (m.foldToBet < 0.3) notes.push('很难被打走');
   }
-  if (s.riverWeakShows >= 2 && s.riverWeakShows > s.riverValueShows) notes.push('河牌亮过诈唬');
+  if (s.riverWeakShows >= 2 && s.riverWeakShows > s.riverValueShows) notes.push('River 亮过 bluff');
   return notes.length ? notes : ['暂无明显倾向'];
 }

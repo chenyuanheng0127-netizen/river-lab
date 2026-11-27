@@ -1,0 +1,102 @@
+/* The scene: carpet, table (leather, brass, felt) and what lies on the cloth. The 2D overlay on top
+   is positioned by table-view.mjs with the same projection (--tilt, --persp, --po). */
+.stage-host { position: relative; min-height: 0; margin: 0 22px; }
+.stage { position: absolute; left: 50%; top: 50%; width: 1120px; height: 690px; transform: translate(-50%, -50%) scale(var(--stage-scale, 1)); transform-origin: 50% 50%; }
+.scene { position: absolute; inset: 0; perspective: var(--persp, 1500px); perspective-origin: 50% var(--po, 34%); pointer-events: none; }
+
+/* the floor: a tone-on-tone lattice that only shows inside the pool of light */
+.carpet {
+  position: absolute; left: 50%; top: 50%; width: 2400px; height: 1600px; margin: -812px 0 0 -1200px;
+  transform: rotateX(var(--tilt, 24deg)) translateZ(-170px);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(226, 190, 128, 0.3) 0 2px, transparent 2.8px) 0 0 / 78px 135px,
+    radial-gradient(circle at 50% 50%, rgba(226, 190, 128, 0.3) 0 2px, transparent 2.8px) 39px 67.5px / 78px 135px,
+    repeating-linear-gradient(60deg, rgba(226, 190, 128, 0.15) 0 2px, transparent 2px 67.55px),
+    repeating-linear-gradient(-60deg, rgba(226, 190, 128, 0.15) 0 2px, transparent 2px 67.55px);
+  -webkit-mask-image: radial-gradient(46% 50% at 50% 50%, #000 30%, transparent 100%); mask-image: radial-gradient(46% 50% at 50% 50%, #000 30%, transparent 100%);
+}
+.table-plane { position: absolute; left: 50%; top: 50%; width: 900px; height: 440px; margin: -232px 0 0 -450px; transform: rotateX(var(--tilt, 24deg)); transform-style: preserve-3d; transform-origin: 50% 50%; }
+.table-shadow { position: absolute; inset: -6px -46px -86px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.62) 58%, transparent); transform: translateZ(-170px); filter: blur(16px); }
+
+/* padded leather rail */
+.table-rail {
+  --r: 240px / 220px; position: absolute; inset: 0; border-radius: var(--r);
+  background: radial-gradient(120% 86% at 50% -8%, rgba(255, 220, 172, 0.11), transparent 56%), linear-gradient(180deg, #33251b 0%, #231912 42%, #150f0b 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 235, 200, 0.05), inset 0 2px 3px rgba(255, 235, 200, 0.1), inset 0 -20px 26px rgba(0, 0, 0, 0.55), inset 0 0 14px rgba(0, 0, 0, 0.62), 0 5px 0 #251b14, 0 21px 0 #0b0806, 0 36px 54px rgba(0, 0, 0, 0.72);
+}
+.table-rail::before { /* grain */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0.44; mix-blend-mode: soft-light;
+  background: center / 100% 100% no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'><filter id='l' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' seed='7' result='t'/><feDiffuseLighting in='t' surfaceScale='1.1' diffuseConstant='1.1' lighting-color='white'><feDistantLight azimuth='270' elevation='58'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23l)'/></svg>");
+}
+.table-rail::after { /* the roll catches the lamp, strongest on the far side */
+  content: ""; position: absolute; inset: 17px; border-radius: 223px / 203px;
+  box-shadow: 0 0 9px 3px rgba(255, 228, 188, 0.12), inset 0 0 9px 3px rgba(255, 228, 188, 0.09);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.16) 58%, rgba(0, 0, 0, 0.4) 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.16) 58%, rgba(0, 0, 0, 0.4) 100%);
+}
+.rail-stitch { position: absolute; inset: 6px; border-radius: 234px / 214px; border: 1px dashed rgba(228, 198, 152, 0.2); }
+.table-trim { /* brass between leather and cloth */
+  position: absolute; inset: 38px; border-radius: 202px / 182px;
+  background: conic-gradient(from 205deg, #7a6336, #e9d39f 8%, #b0935a 19%, #6b562f 32%, #d6bc83 46%, #8a7243 59%, #edd9a9 71%, #a68a50 84%, #7a6336);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 11px 5px rgba(0, 0, 0, 0.5);
+}
+.table-felt {
+  position: absolute; inset: 41px; border-radius: 199px / 179px; overflow: hidden;
+  background: radial-gradient(58% 62% at 50% 40%, var(--felt-hi) 0%, var(--felt-1) 36%, var(--felt-2) 70%, var(--felt-3) 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 -6px 22px rgba(0, 0, 0, 0.36), inset 0 0 70px rgba(0, 0, 0, 0.22);
+}
+.table-felt::before { /* cloth */
+  content: ""; position: absolute; inset: 0; opacity: 0.34; mix-blend-mode: overlay;
+  background: center / 100% 100% no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.95 1.5' numOctaves='3' seed='11' result='t'/><feDiffuseLighting in='t' surfaceScale='0.8' diffuseConstant='1' lighting-color='white'><feDistantLight azimuth='260' elevation='60'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+}
+.table-felt::after { content: ""; position: absolute; inset: 0; background: radial-gradient(40% 46% at 50% 38%, rgba(255, 238, 200, 0.12), transparent 72%); }
+/* printed on the cloth, like a real layout */
+.felt-line { position: absolute; left: 6.5%; right: 6.5%; top: 11%; bottom: 11%; border-radius: 50%; border: 1.5px solid rgba(255, 240, 208, 0.15); }
+.felt-logo { position: absolute; left: 0; right: 0; top: 83.2%; text-align: center; color: rgba(255, 240, 208, 0.17); font: 600 13px/1 var(--f-latin); letter-spacing: 0.6em; text-indent: 0.6em; }
+.felt-logo small { display: block; margin-top: 7px; font: 500 8px/1 var(--f-ui); letter-spacing: 0.56em; text-indent: 0.56em; color: rgba(255, 240, 208, 0.1); }
+
+.overlay { position: absolute; inset: 0; }
+.fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+/* the dealer's arm is drawn by ui/cast.mjs; it lies above the flying cards, so they slide out from under its shoe */
+canvas.dealer-arm { position: absolute; z-index: 41; pointer-events: none; opacity: 0; transition: opacity 0.5s var(--ease-out); }
+canvas.dealer-arm.on { opacity: 1; }
+/* It deals in front of everything, so a card comes out from under its hand. Parked for the showdown it lies along the far rail,
+   and there the seat plates are the picture's captions: it goes behind them (it sits before the overlay in the markup). */
+canvas.dealer-arm.back { z-index: 0; }
+
+/* ------------------------------------------------------------------ on the cloth */
+.bet-label {
+  position: absolute; transform: translate(-50%, 0); white-space: nowrap; pointer-events: none; opacity: 0; translate: 0 4px;
+  font: 600 15px/1 var(--f-num); letter-spacing: 0.03em; color: var(--cream); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 10px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.22s var(--ease-out), translate 0.3s var(--ease-out);
+}
+.bet-label.show { opacity: 1; translate: 0 0; }
+.pot-zone { position: absolute; display: flex; align-items: center; gap: 12px; transform: translate(-50%, -50%); pointer-events: none; transition: opacity 0.35s var(--ease-out); }
+.pot-zone.empty { opacity: 0; }
+.pot-zone #tvPotChips { position: relative; flex: none; width: calc(var(--cols, 1) * 34px - 4px); height: 30px; }
+.pot-zone #tvPotChips:empty { width: 0; margin-right: -12px; }
+.pot-zone .chip { left: calc(var(--col, 0) * 34px); }
+.pot-label { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; font: 500 10.5px/1 var(--f-latin); letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255, 244, 220, 0.6); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 12px rgba(0, 0, 0, 0.45); }
+.pot-label b { font: 600 30px/1 var(--f-num); letter-spacing: 0.02em; color: var(--white); }
+.pot-label small { font: 500 12.5px/1 var(--f-num); letter-spacing: 0.04em; text-transform: none; color: rgba(255, 244, 220, 0.55); }
+.pot-zone .side-pots { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 7px; display: flex; gap: 12px; }
+.side-pots span { font: 500 12px/1 var(--f-ui); color: rgba(255, 244, 220, 0.7); white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+.board { position: absolute; display: flex; gap: 8px; transform: translate(-50%, -50%); pointer-events: none; }
+.board .card { --w: 62px; --h: 87px; }
+.board-run2 { margin-top: 6px; }
+.board-label { position: absolute; left: -54px; top: 50%; transform: translateY(-50%); font: 600 10.5px/1 var(--f-latin); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 244, 220, 0.5); }
+.dealer-btn {
+  position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle at 40% 30%, #ffffff, #f1eee6 58%, #cfcabd); color: #17130f; font: 700 12px/26px var(--f-rank); text-align: center;
+  box-shadow: inset 0 0 0 2px #f6f3ec, inset 0 0 0 3px rgba(20, 16, 12, 0.5), 0 2px 0 #9d988b, 0 3px 0 #6f6b61, 0 7px 10px rgba(0, 0, 0, 0.55);
+  transition: left 0.8s var(--ease-in-out), top 0.8s var(--ease-in-out);
+}
+/* what the table says: one quiet line under the board, and the result above it */
+.table-message { position: absolute; left: 50%; z-index: 3; transform: translate(-50%, 0); white-space: nowrap; pointer-events: none; opacity: 0; font: 500 13px/1 var(--f-ui); letter-spacing: 0.06em; color: rgba(255, 244, 220, 0.62); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); transition: opacity 0.3s var(--ease-out); }
+.table-message.show { opacity: 1; }
+.table-message b { color: var(--brass-hi); }
+.winner-banner { position: absolute; left: 50%; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; pointer-events: none; z-index: 42; animation: banner-in 0.6s var(--ease-out); }
+.winner-banner .title { font: 600 27px/1.15 var(--f-ui); letter-spacing: 0.05em; color: var(--white); text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), 0 0 26px rgba(0, 0, 0, 0.75); }
+.winner-banner .sub { margin-top: 5px; font: 600 13px/1 var(--f-ui); letter-spacing: 0.06em; color: var(--brass-hi); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.winner-banner.quiet .title { font-size: 17px; color: var(--cream-2); }
+.winner-banner.quiet .sub { color: var(--cream-3); }
+@keyframes banner-in { from { opacity: 0; transform: translate(-50%, -30%) scale(0.92); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }

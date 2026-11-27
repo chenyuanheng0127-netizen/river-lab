@@ -5,4 +5,7 @@ dist/
 node_modules/
 desktop/*.app/
 desktop/RiverLab.iconset/
+desktop/bin/
 desktop/releases/*.zip
+desktop/releases/*.dmg
+work/

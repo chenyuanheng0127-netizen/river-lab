@@ -5,6 +5,7 @@
 // Or from the local app server (server/local-server.mjs) via createLanRoom().
 
 import http from 'node:http';
+import dgram from 'node:dgram';
 import { randomBytes, randomInt } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { readFile, stat } from 'node:fs/promises';
@@ -19,16 +20,72 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 const SEATS = 8;
 const COLORS = ['#e9c982', '#8fd0b0', '#93bdf0', '#f0a08f', '#c3a6ea', '#e8b56c', '#7fc8d6', '#e793b8'];
 
+/** UDP port on which open rooms announce themselves to the local network (the room itself speaks TCP). */
+export const DISCOVERY_PORT = 8082;
+const BEACON = 'river-lab';
+const cleanName = value => typeof value === 'string' ? value.replace(/[\x00-\x1f<>]/g, '').trim().slice(0, 14) : '';
+
+const interfaces = () => Object.entries(networkInterfaces())
+  .filter(([name]) => !/^(utun|tun|tap|lo|awdl|llw|bridge|vmnet|veth|docker|vnic|vboxnet)/i.test(name))
+  .sort(([a], [b]) => (a === 'en0' ? -1 : b === 'en0' ? 1 : a.localeCompare(b)))
+  .flatMap(([, list]) => list || [])
+  .filter(a => a.family === 'IPv4' && !a.internal && !/^(169\.254\.|198\.1[89]\.)/.test(a.address));
+const quad = ip => ip.split('.').reduce((n, part) => n * 256 + Number(part), 0);
+const dotted = n => [24, 16, 8, 0].map(shift => (n >>> shift) & 255).join('.');
+
 export function lanAddresses() {
-  return Object.entries(networkInterfaces())
-    .filter(([name]) => !/^(utun|tun|tap|lo|awdl|llw|bridge|vmnet|veth|docker)/.test(name))
-    .flatMap(([, list]) => list || [])
-    .filter(a => a.family === 'IPv4' && !a.internal)
-    .map(a => a.address);
+  return interfaces().map(a => a.address);
+}
+
+/** The broadcast address of every local network this machine is on. */
+export function lanBroadcasts(list = interfaces()) {
+  return [...new Set(list.map(a => dotted((quad(a.address) | ~quad(a.netmask)) >>> 0)))];
+}
+
+/** Is this peer on one of this machine's own networks? Loopback is not: a tunnel that forwards strangers arrives from there. */
+export function isLanPeer(address, list = interfaces()) {
+  const ip = String(address || '').replace(/^::ffff:/i, '');
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return false;
+  return list.some(a => ((quad(ip) ^ quad(a.address)) & quad(a.netmask)) === 0);
+}
+
+/** Listen for the rooms that other machines announce on the local network. */
+export async function createDiscovery({ port = DISCOVERY_PORT, ttl = 5000, accept = isLanPeer } = {}) {
+  const found = new Map();
+  let closing = null;
+  const whole = (v, lo, hi, fallback) => Number.isInteger(v) && v >= lo && v <= hi ? v : fallback;
+  const socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+  socket.on('message', (data, from) => {
+    // anything on the network can send here: take nothing on trust, and never an address out of the payload
+    if (data.length > 600 || !accept(from.address)) return;
+    let m;
+    try { m = JSON.parse(data.toString('utf8')); } catch { return; }
+    if (!m || m.app !== BEACON || m.v !== 1 || typeof m.id !== 'string' || !/^[0-9a-f]{6,32}$/.test(m.id)) return;
+    const key = `${from.address} ${m.id}`;
+    if (m.bye === true) { found.delete(key); return; }
+    if (!whole(m.port, 1, 65535, 0) || (found.size >= 50 && !found.has(key))) return;
+    found.set(key, {
+      id: m.id, address: from.address, port: m.port, name: cleanName(m.name) || '房主',
+      players: whole(m.players, 1, SEATS, 1), hand: whole(m.hand, 0, 1e9, 0), bigBlind: whole(m.bb, 1, 1e9, 0), open: m.open === true, seen: Date.now(),
+    });
+  });
+  await new Promise((resolve, reject) => {
+    socket.once('error', reject);
+    socket.bind(port, () => { socket.off('error', reject); socket.on('error', () => {}); resolve(); });
+  });
+  return {
+    port: socket.address().port,
+    rooms() {
+      const now = Date.now();
+      for (const [key, r] of found) if (now - r.seen > ttl) found.delete(key);
+      return [...found.values()].map(({ seen, ...r }) => ({ ...r, url: `http://${r.address}:${r.port}/join` }));
+    },
+    close() { return closing ||= new Promise(resolve => socket.close(() => resolve())); },
+  };
 }
 
 /** Per-member view: rotate so the member sits at seat 0, hide everything private. */
-export function viewFor(room, member) {
+export function viewFor(room, member, urls, publicInfo) {
   const g = room.game, me = member.seat;
   // A member who has not been dealt in yet (or has left) must not see the cards of the bot playing that seat.
   const seated = member.active && room.members.get(member.token) === member;
@@ -66,7 +123,7 @@ export function viewFor(room, member) {
   const now = Date.now();
   const members = [...room.members.values()];
   return {
-    revision: room.revision, gameRevision: room.gameRevision, roomId: room.code, code: member.host ? room.code : undefined, host: !!member.host, mySeat: me,
+    revision: room.revision, gameRevision: room.gameRevision, roomId: room.code, code: member.host ? room.code : undefined, urls: member.host ? urls : undefined, public: member.host ? publicInfo : undefined, host: !!member.host, mySeat: me,
     game,
     humans: rotate(Array.from({ length: SEATS }, (_, s) => members.some(m => m.seat === s && m.active))),
     connected: rotate(Array.from({ length: SEATS }, (_, s) => { const m = members.find(x => x.seat === s && x.active); return m ? m.streams > 0 || now - m.seen < 20000 : null; })),
@@ -80,14 +137,17 @@ export function viewFor(room, member) {
   };
 }
 
-export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = {}, log = () => {} } = {}) {
+// name: what the host is called at the table. announce: false, or { port, targets, interval } to broadcast the room to the local network.
+// settings.lanJoin: people on the host's own network may sit down without the room code. isLocal: who counts as "on the network".
+export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = {}, name, announce = false, isLocal = isLanPeer, onTogglePublic = null, log = () => {} } = {}) {
+  const hostName = cleanName(name) || '房主';
   const joinHtml = await readFile(path.join(ROOT, 'join.html'), 'utf8');
   const code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('');
   const token = () => randomBytes(24).toString('hex');
   const room = {
     code, revision: 0, gameRevision: 0, members: new Map(), chat: [], thinking: null, turn: null,
-    settings: { smallBlind: 10, bigBlind: 20, startStack: 2000, turnSeconds: 30, bots: true, autoNext: 6, ...settings },
-    game: createGame({ rng: () => randomInt(0x100000000) / 0x100000000, heroName: '房主' }),
+    settings: { smallBlind: 10, bigBlind: 20, startStack: 2000, turnSeconds: 30, bots: true, autoNext: 6, lanJoin: false, ...settings },
+    game: createGame({ rng: () => randomInt(0x100000000) / 0x100000000, heroName: hostName }),
   };
   const g = room.game;
   g.multiplayer = true; g.customBlinds = true; g.sessionKey = `lan-${code}`;
@@ -104,18 +164,22 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
   }
 
   const ownerToken = token();
-  const owner = { token: ownerToken, seat: 0, name: '房主', color: COLORS[0], host: true, active: true, seen: Date.now(), streams: 0, buyIn: room.settings.startStack, timeouts: 0 };
+  const owner = { token: ownerToken, seat: 0, name: hostName, color: COLORS[0], host: true, active: true, seen: Date.now(), streams: 0, buyIn: room.settings.startStack, timeouts: 0 };
   room.members.set(ownerToken, owner);
   g.players[0].name = owner.name; g.players[0].human = true; g.players[0].profile = { name: owner.name, color: owner.color };
 
   const streams = new Set();
+  let actual = port;
+  let publicInfo = { enabled: false, state: 'off', url: '', error: '' };
+  let shout = () => Promise.resolve();
+  const currentUrls = () => lanAddresses().map(ip => `http://${ip}:${actual}/join?code=${code}`);
   function bump() {
     room.revision++;
     for (const s of streams) send(s);
   }
   function send(s) {
     if (room.members.get(s.member.token) !== s.member) { closeStream(s); return; }
-    try { s.res.write(`event: state\ndata: ${JSON.stringify(viewFor(room, s.member))}\n\n`); } catch { /* closed */ }
+    try { s.res.write(`event: state\ndata: ${JSON.stringify(viewFor(room, s.member, s.member.host ? currentUrls() : undefined, s.member.host ? publicInfo : undefined))}\n\n`); } catch { /* closed */ }
   }
   function closeStream(s) { try { s.res.end(); } catch { /* */ } streams.delete(s); }
   function dropMember(target) {
@@ -164,6 +228,7 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
       if (rebuys > (m.rebuysSeen || 0)) { m.buyIn += (rebuys - (m.rebuysSeen || 0)) * (g.rebuyStack || room.settings.startStack); m.rebuysSeen = rebuys; }
     }
     afterChange();
+    shout();
     return true;
   }
 
@@ -213,7 +278,7 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
     m.timeouts = (m.timeouts || 0) + 1;
     const L = legalActions(g);
     act(g, L.canCheck ? 'check' : 'fold', undefined, { recordDecision: true });
-    pushChat({ at: Date.now(), system: true, text: `${m.name} 超时，自动${L.canCheck ? '过牌' : '弃牌'}` });
+    pushChat({ at: Date.now(), system: true, text: `${m.name} 超时，自动 ${L.canCheck ? 'check' : 'fold'}` });
     afterChange();
   };
 
@@ -245,6 +310,8 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
     return chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {};
   }
 
+  const isDirectLan = req => !req.headers['cf-connecting-ip'] && !req.headers['x-forwarded-for'] && !req.headers['x-real-ip'] && isLocal(req.socket.remoteAddress || '');
+
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -254,11 +321,16 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
         res.end(joinHtml); return;
       }
       if (req.method === 'GET' && p === '/api/config') return reply(res, 200, { aiAvailable: false, lan: false, model: '', room: true });
+      // what the join page may know before anyone has a seat: the same facts the room announces to the network
+      if (req.method === 'GET' && p === '/api/room/info') {
+        const hasToken = Boolean(req.headers.authorization || url.searchParams.has('token'));
+        return reply(res, 200, { name: owner.name, players: room.members.size, seats: SEATS, hand: g.handNo, open: !!room.settings.lanJoin && isDirectLan(req), ...(hasToken ? { seated: !!memberOf(req) } : {}) });
+      }
       if (req.method === 'GET' && p === '/api/room/stream') {
         const member = memberOf(req);
         if (!member) return reply(res, 401, { error: '请重新加入房间' });
-        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
-        res.write('retry: 1500\n\n');
+        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+        res.write(`retry: 1500\n:${' '.repeat(2048)}\n\n`);
         const s = { res, member };
         streams.add(s); member.streams++; member.seen = Date.now(); member.timeouts = 0;
         send(s);
@@ -269,17 +341,22 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
       }
       if (req.method === 'GET' && !p.startsWith('/api/')) return serveStatic(res, p);
       if (req.method !== 'POST') return reply(res, 405, { error: '请求方法不支持' });
-      // same-origin JSON only
+      // same-origin JSON only (supports both plain HTTP on LAN and HTTPS over a public tunnel)
       const origin = req.headers.origin;
-      if ((origin && origin !== `http://${req.headers.host}`) || req.headers['sec-fetch-site'] === 'cross-site' || !/^application\/json/.test(req.headers['content-type'] || '')) return reply(res, 403, { error: '请从房间页面操作' });
+      const validHosts = [req.headers.host, String(req.headers['x-forwarded-host'] || '').split(',')[0].trim()].filter(Boolean);
+      const validOrigin = !origin || validHosts.some(h => origin === `http://${h}` || origin === `https://${h}`);
+      if (!validOrigin || req.headers['sec-fetch-site'] === 'cross-site' || !/^application\/json/.test(req.headers['content-type'] || '')) return reply(res, 403, { error: '请从房间页面操作' });
       const body = await readJson(req);
       if (p === '/api/room/join') {
-        const ip = req.socket.remoteAddress || '', now = Date.now();
+        const rawIp = req.socket.remoteAddress || '', now = Date.now();
+        const ip = String((/^(127\.|::1|::ffff:127\.)/.test(rawIp) && req.headers['cf-connecting-ip']) || rawIp).slice(0, 64);
         let rate = attempts.get(ip);
         if (!rate || now - rate.since > 60000) { rate = { since: now, count: 0 }; attempts.set(ip, rate); }
-        if (++rate.count > 20) return reply(res, 429, { error: '尝试过多，请一分钟后再试' });
-        if (typeof body.code !== 'string' || body.code.trim().toUpperCase() !== code) return reply(res, 403, { error: '房间码不对' });
-        let name = typeof body.name === 'string' ? body.name.replace(/[\x00-\x1f<>]/g, '').trim().slice(0, 14) : '';
+        if (++rate.count > 25) return reply(res, 429, { error: '尝试过多，请一分钟后再试' });
+        // the code is the invitation; someone directly on the host's own LAN may sit down without it when the host allows that
+        const invited = typeof body.code === 'string' && body.code.trim().toUpperCase() === code;
+        if (!invited && !(room.settings.lanJoin && isDirectLan(req))) return reply(res, 403, { error: '房间码不对' });
+        let name = cleanName(body.name);
         if (!name) return reply(res, 400, { error: '请填写 1–14 个字符的昵称' });
         const names = new Set([...room.members.values()].map(m => m.name));
         if (names.has(name)) { let i = 2; while (names.has(`${name.slice(0, 12)} ${i}`)) i++; name = `${name.slice(0, 12)} ${i}`; }
@@ -291,7 +368,7 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
         room.members.set(t, member);
         pushChat({ at: now, system: true, text: g.handNo === 0 ? `${name} 入座` : `${name} 加入了房间，下一手入座` });
         if (g.handNo === 0) seatHuman(member); // otherwise nextHand() seats them; a finished hand is never rewritten
-        bump();
+        bump(); shout();
         log(`join ${name} seat ${seat}`);
         return reply(res, 200, { token: t, seat });
       }
@@ -303,7 +380,7 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
         if (Number.isInteger(body.revision) && body.revision !== room.gameRevision) return reply(res, 409, { error: '牌局已更新，请重试' });
         if (!['fold', 'check', 'call', 'raise'].includes(body.type)) return reply(res, 400, { error: '无效行动' });
         const L = legalActions(g);
-        if (body.type === 'raise' && (!L.canRaise || !Number.isInteger(body.amount) || body.amount < L.minRaiseTo || body.amount > L.maxRaiseTo || (body.amount % L.chipUnit && body.amount !== L.maxRaiseTo))) return reply(res, 400, { error: '下注额不合法' });
+        if (body.type === 'raise' && (!L.canRaise || !Number.isInteger(body.amount) || body.amount < L.minRaiseTo || body.amount > L.maxRaiseTo || (body.amount % L.chipUnit && body.amount !== L.maxRaiseTo))) return reply(res, 400, { error: 'bet size 不合法' });
         const decisionMs = room.turn ? room.turn.total - Math.max(0, room.turn.deadline - Date.now()) : undefined;
         act(g, body.type, body.amount, { recordDecision: true, decisionMs });
         member.timeouts = 0;
@@ -334,9 +411,11 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
           startStack: Math.round(int(body.startStack, 200, 1000000, s.startStack) / 10) * 10,
           turnSeconds: int(body.turnSeconds, 8, 120, s.turnSeconds),
           autoNext: int(body.autoNext, 0, 30, s.autoNext),
+          ...(typeof body.lanJoin === 'boolean' ? { lanJoin: body.lanJoin } : {}),
         });
+        if (typeof body.publicRoom === 'boolean' && onTogglePublic) onTogglePublic(body.publicRoom);
         if (g.street === 'complete' || g.handNo === 0) applySettings();
-        bump();
+        bump(); shout();
         return reply(res, 200, { ok: true });
       }
       if (p === '/api/room/kick') {
@@ -344,13 +423,13 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
         const target = [...room.members.values()].find(m => !m.host && m.seat === body.seat);
         if (!target) return reply(res, 404, { error: '没有这位玩家' });
         dropMember(target);
-        bump();
+        bump(); shout();
         return reply(res, 200, { ok: true });
       }
       if (p === '/api/room/leave') {
         if (member.host) return reply(res, 400, { error: '房主请直接关闭房间' });
         dropMember(member);
-        bump();
+        bump(); shout();
         return reply(res, 200, { ok: true });
       }
       return reply(res, 404, { error: '没有这个接口' });
@@ -362,14 +441,39 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
   server.headersTimeout = 15000;
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, host, resolve); });
   ticker = setInterval(tick, 250);
-  const actual = server.address().port;
-  const urls = lanAddresses().map(ip => `http://${ip}:${actual}/join?code=${code}`);
+  actual = server.address().port;
+
+  // ---------------------------------------------------------------- announce the room to the local network
+  // A small UDP broadcast every 1.5 s, enough for the other River Labs on the network to list the room. It never carries the room code.
+  const id = randomBytes(6).toString('hex');
+  let beacon = null, beaconTimer = null;
+  shout = extra => {
+    if (!beacon) return Promise.resolve();
+    const data = Buffer.from(JSON.stringify({ app: BEACON, v: 1, id, port: actual, name: owner.name, players: room.members.size, hand: g.handNo, bb: room.settings.bigBlind, open: !!room.settings.lanJoin, ...extra }));
+    return Promise.all((announce.targets || lanBroadcasts()).map(target => new Promise(done => beacon.send(data, announce.port || DISCOVERY_PORT, target, () => done()))));
+  };
+  if (announce) {
+    const socket = dgram.createSocket('udp4');
+    try {
+      await new Promise((resolve, reject) => { socket.once('error', reject); socket.bind(0, () => { socket.off('error', reject); socket.on('error', () => {}); resolve(); }); });
+      socket.setBroadcast(true);
+      beacon = socket;
+      shout();
+      beaconTimer = setInterval(shout, announce.interval || 1500);
+    } catch { try { socket.close(); } catch { /* never opened */ } } // the room still works by address and QR code
+  }
   return {
-    code, port: actual, urls,
+    code, id, port: actual,
+    get urls() { return currentUrls(); },
+    get lanJoin() { return !!room.settings.lanJoin; },
+    setLanJoin(value) { room.settings.lanJoin = value === true; bump(); shout(); },
+    get publicInfo() { return publicInfo; },
+    setPublicInfo(info) { publicInfo = { ...publicInfo, ...info }; bump(); },
     hostURL: `http://localhost:${actual}/room?room=1#${ownerToken}`,
     ownerToken, room,
     async close() {
-      clearInterval(ticker); clearTimeout(botTimer); clearTimeout(autoTimer);
+      clearInterval(ticker); clearInterval(beaconTimer); clearTimeout(botTimer); clearTimeout(autoTimer);
+      if (beacon) { const socket = beacon; await shout({ bye: true }); beacon = null; await new Promise(resolve => socket.close(() => resolve())); }
       for (const s of streams) { try { s.res.end(); } catch { /* */ } }
       server.closeAllConnections?.();
       await new Promise(resolve => server.close(resolve));
@@ -379,7 +483,7 @@ export async function createLanRoom({ port = 8082, host = '0.0.0.0', settings = 
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const port = Number(process.argv[process.argv.indexOf('--port') + 1]) || 8082;
-  createLanRoom({ port, log: m => process.stderr.write(m + '\n') })
+  createLanRoom({ port, announce: {}, settings: { lanJoin: true }, log: m => process.stderr.write(m + '\n') })
     .then(room => process.stdout.write(JSON.stringify({ hostURL: room.hostURL, urls: room.urls, code: room.code }) + '\n'))
     .catch(() => { process.stderr.write(`端口 ${port} 已被占用，或无法创建房间。\n`); process.exitCode = 1; });
 }

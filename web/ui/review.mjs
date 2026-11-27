@@ -2,10 +2,11 @@
 import { handFrames } from './frames.mjs';
 import { reviewHand, exportHand, buildReviewPayload } from '../core/coach.mjs';
 import { showdownEquity } from '../core/equity.mjs';
-import { cardHTML, esc, money, signed, actionLabel, positionName, sleep } from './format.mjs';
+import { cardHTML, esc, money, signed, actionLabel, positionName, sleep, capSentences, copyText } from './format.mjs';
+import { STREET_NAMES } from '../core/terms.mjs';
 
 const RP_POS = [[50, 86], [15, 75], [8, 49], [17, 22], [50, 17], [83, 22], [92, 49], [85, 75]];
-const STREET = { preflop: '翻牌前', flop: '翻牌', turn: '转牌', river: '河牌', complete: '结算' };
+const STREET = { preflop: STREET_NAMES.preflop, flop: STREET_NAMES.flop, turn: STREET_NAMES.turn, river: STREET_NAMES.river, complete: '结算' };
 
 export function createReview({ dialog, body, onNext, onLesson, requestAI, aiConfig, toast }) {
   let current = null, step = 0, frames = [], playing = false;
@@ -29,8 +30,8 @@ export function createReview({ dialog, body, onNext, onLesson, requestAI, aiConf
     }).join('');
     const board = Array.from({ length: 5 }, (_, i) => f.board[i] === undefined ? cardHTML(undefined, { size: 'sm' }) : cardHTML(f.board[i], { size: 'sm' })).join('');
     const board2 = f.board2 ? `<div style="display:flex;gap:4px">${f.board2.map(c => cardHTML(c, { size: 'sm' })).join('')}</div>` : '';
-    const label = ev ? describeEvent(game, ev) : `第 ${game.handNo} 手 · 按钮 ${game.players[game.button]?.name || ''}`;
-    return `<div class="replayer-stage">${seats}<div class="rp-center"><div style="display:flex;gap:4px">${board}</div>${board2}<div class="pot">底池 ${money(f.pot)}</div></div></div>
+    const label = ev ? describeEvent(game, ev) : `第 ${game.handNo} 手 · BTN ${game.players[game.button]?.name || ''}`;
+    return `<div class="replayer-stage">${seats}<div class="rp-center"><div style="display:flex;gap:4px">${board}</div>${board2}<div class="pot">Pot ${money(f.pot)}</div></div></div>
       <div class="replayer-controls">
         <button class="btn small secondary" data-rp="first" title="开头">⏮</button>
         <button class="btn small secondary" data-rp="prev" title="上一步">◀</button>
@@ -59,11 +60,11 @@ export function createReview({ dialog, body, onNext, onLesson, requestAI, aiConf
       if (game.result?.showdown && opp.length && d.hole?.length === 2) {
         try {
           const eq = showdownEquity([d.hole, ...opp.map(s => game.players[s].hole)], d.board, [], { samples: 2500 })[0];
-          eqLine = `<div class="eq">事后对照：对摊牌的 ${opp.map(s => esc(game.players[s].name)).join('、')} 实际胜率 ${(eq * 100).toFixed(1)}%${d.potOdds ? ` · 当时所需 ${(d.potOdds * 100).toFixed(1)}%` : ''}</div>`;
+          eqLine = `<div class="eq">事后对照：对进入 showdown 的 ${opp.map(s => esc(game.players[s].name)).join('、')} 实际 equity ${(eq * 100).toFixed(1)}%${d.potOdds ? ` · 当时所需 ${(d.potOdds * 100).toFixed(1)}%` : ''}</div>`;
         } catch { eqLine = ''; }
       }
-      return `<div class="decision-card"><div class="head"><span class="muted">${esc(d.streetLabel)}</span><b>${esc(d.actionLabel)}</b><span class="verdict">${esc(d.verdict)}</span></div>
-        <p>${esc(d.explanation)}</p>${eqLine}<button class="link-btn" data-lesson-index="${i}">看当时的教学卡 ↗</button></div>`;
+      return `<div class="decision-card"><div class="head"><span class="muted">${esc(d.streetLabel)}</span><b>${esc(d.actionLabel)}</b><span class="verdict">${capSentences(esc(d.verdict))}</span></div>
+        <p>${capSentences(esc(d.explanation))}</p>${eqLine}<button class="link-btn" data-lesson-index="${i}">看当时的教学卡 ↗</button></div>`;
     }).join('') || '<p class="muted">本手没有需要你主动做的决定。</p>';
   }
 
@@ -90,7 +91,7 @@ export function createReview({ dialog, body, onNext, onLesson, requestAI, aiConf
         <div class="review-net num ${net > 0 ? 'positive' : net < 0 ? 'negative' : ''}">${signed(net)}<small class="muted" style="font-size:12px;margin-left:6px">${(net / game.bigBlind).toFixed(1)} BB</small></div></div>
       <div class="replayer" id="replayer">${replayerHTML(game)}</div>
       ${aiHTML(entry)}
-      <div class="review-section"><h4>本地算力复盘 · ${review.decisions.length} 个决定</h4>${decisionsHTML(game, review)}<p class="lesson-note">${esc(review.takeaway)}</p></div>`;
+      <div class="review-section"><h4>本地算力复盘 · ${review.decisions.length} 个决定</h4>${decisionsHTML(game, review)}<p class="lesson-note">${capSentences(esc(review.takeaway))}</p></div>`;
     bindReplayer();
     body.querySelector('[data-ai]')?.addEventListener('click', () => requestAI(entry, true).then(render));
     body.querySelectorAll('[data-lesson-index]').forEach(b => b.onclick = () => onLesson(review.decisions[Number(b.dataset.lessonIndex)]));
@@ -142,7 +143,7 @@ export function createReview({ dialog, body, onNext, onLesson, requestAI, aiConf
     copy() {
       if (!current) return;
       const text = exportHand(current.entry.game) + (current.entry.ai?.text ? `\n\nAI 复盘：\n${current.entry.ai.text}` : '');
-      navigator.clipboard?.writeText(text).then(() => toast('牌谱已复制。'), () => toast('复制失败，请用导出功能。'));
+      copyText(text).then(ok => toast(ok ? '牌谱已复制。' : '复制失败，请用导出功能。'));
     },
     close() { playing = false; current = null; },
     payload: entry => buildReviewPayload(entry.game),

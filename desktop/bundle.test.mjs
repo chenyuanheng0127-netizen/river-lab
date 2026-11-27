@@ -1,17 +1,20 @@
-// Mac bundle smoke test: the bundled Node runs the bundled game server and serves the new UI.
+// Mac bundle smoke test: the bundled Node runs the bundled game server, serves the new UI, and passes strict codesign verification.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { access } from 'node:fs/promises';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const resources = path.join(root, 'River Lab.app/Contents/Resources');
+const appBundle = path.join(root, 'River Lab.app');
+const resources = path.join(appBundle, 'Contents/Resources');
 await access(path.join(resources, 'node'));
+await access(path.join(resources, 'cloudflared'));
+execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', appBundle]);
 const free = () => new Promise(resolve => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); }); });
 const port = await free(), lanPort = await free();
-const child = spawn(path.join(resources, 'node'), ['local-server.mjs', '--no-ai'], { cwd: path.join(resources, 'game'), env: { ...process.env, RIVER_LAB_PORT: String(port), RIVER_LAB_LAN_PORT: String(lanPort) }, stdio: ['ignore', 'pipe', 'pipe'] });
+const child = spawn(path.join(resources, 'node'), ['local-server.mjs', '--no-ai'], { cwd: path.join(resources, 'game'), env: { ...process.env, RIVER_LAB_PORT: String(port), RIVER_LAB_LAN_PORT: String(lanPort), RIVER_LAB_DISCOVERY_PORT: 'off' }, stdio: ['ignore', 'pipe', 'pipe'] });
 try {
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('bundled backend did not start')), 10000);
@@ -20,11 +23,13 @@ try {
   });
   const base = `http://127.0.0.1:${port}`;
   const config = await (await fetch(base + '/api/config')).json();
-  assert.equal(config.version, 40); assert.equal(config.aiAvailable, false); assert.equal(config.lan, true);
-  assert.match(await (await fetch(base + '/')).text(), /RIVER/);
-  for (const file of ['/main.mjs', '/style.css', '/core/strategy.mjs', '/ui/table-view.mjs', '/ui/sound.mjs', '/ui/qr.mjs', '/join.html']) assert.equal((await fetch(base + file)).status, 200, file);
+  assert.equal(config.version, 40); assert.equal(config.backend, 2); assert.equal(config.aiAvailable, false); assert.equal(config.lan, true); assert.equal(config.tunnel, true);
+  assert.match(await (await fetch(base + '/')).text(), /HIGH LIMIT ROOM|RIVER LAB/);
+  for (const file of ['/main.mjs', '/style.css', '/css/lan.css', '/core/strategy.mjs', '/core/terms.mjs', '/ui/table-view.mjs', '/ui/cast.mjs', '/ui/arm.mjs', '/ui/sound.mjs', '/ui/qr.mjs', '/join.html']) {
+    assert.equal((await fetch(base + file)).status, 200, file);
+  }
   const room = await (await fetch(base + '/api/lan/create', { method: 'POST', headers: { 'content-type': 'application/json', origin: base }, body: '{}' })).json();
   assert.equal(room.open, true);
   assert.equal((await fetch(`http://127.0.0.1:${room.port}/join`)).status, 200);
-  console.log('Bundle checks passed: bundled Node + game server, UI assets, LAN room from the app backend.');
+  console.log('Bundle checks passed: codesign valid, bundled Node + game server, UI assets, LAN room from the app backend.');
 } finally { child.kill(); }

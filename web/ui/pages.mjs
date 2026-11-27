@@ -13,8 +13,8 @@ export function renderHistory(root, hands, { onOpen }) {
     const when = h.at ? new Date(h.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '';
     return `<button class="hand-item" data-hand="${i}">
       <div class="cards">${(g.players[0].hole || []).map(c => cardHTML(c, { size: 'sm' })).join('')}</div>
-      <div class="boardline">${(g.board || []).map(c => cardHTML(c, { size: 'xs' })).join('') || '<span class="muted" style="font-size:12px">翻牌前结束</span>'}</div>
-      <div class="meta"><b>第 ${g.handNo} 手 · ${level} · ${g.smallBlind}/${g.bigBlind}</b><span>${esc(g.result?.showdown ? '摊牌' : '未摊牌')} · ${esc((g.result?.summary || '').split('。')[0])}${when ? ' · ' + when : ''}</span></div>
+      <div class="boardline">${(g.board || []).map(c => cardHTML(c, { size: 'xs' })).join('') || '<span class="muted" style="font-size:12px">Preflop 结束</span>'}</div>
+      <div class="meta"><b>第 ${g.handNo} 手 · ${level} · ${g.smallBlind}/${g.bigBlind}</b><span>${esc(g.result?.showdown ? 'Showdown' : '未到 showdown')} · ${esc((g.result?.summary || '').split('。')[0])}${when ? ' · ' + when : ''}</span></div>
       <span class="net ${net > 0 ? 'positive' : net < 0 ? 'negative' : ''}">${signed(net)}</span>
       <span class="ai-dot ${h.ai?.status === 'done' ? 'done' : h.ai?.status === 'pending' ? 'pending' : ''}" title="AI 复盘"></span>
     </button>`;
@@ -34,18 +34,18 @@ export function renderPlayers(root, game) {
     const ini = initials(p.name);
     const bar = (label, value, ref, n) => `<div class="stat-bar"><span>${label}</span><div class="track">${value === null ? '' : `<i style="width:${Math.min(100, value * 100).toFixed(0)}%"></i>`}<em style="left:${(ref * 100).toFixed(0)}%"></em></div><b>${value === null ? '—' : pct(value)}</b></div>${n !== undefined ? '' : ''}`;
     return `<article class="profile-card">
-      <div class="profile-top"><div class="avatar ${ini.cjk ? 'cjk' : ''}" style="--tone:${esc(toneOf(p))}">${esc(ini.text)}</div>
+      <div class="profile-top"><div class="avatar ${ini.cjk ? 'cjk' : ''}" style="--tone:${esc(toneOf(p))}"><span class="mono">${esc(ini.text)}</span><canvas class="figure" data-fig="${esc(p.name)}" data-tone="${esc(toneOf(p))}"></canvas></div>
         <div><h3>${esc(p.name)}</h3><div class="sub">已观察 ${s.hands || 0} 手 · 筹码 ${money(p.stack)}</div></div></div>
       <div class="stat-bars">
         ${bar('入池 VPIP', s.vpip, REF.vpip)}
-        ${bar('加注 PFR', s.pfr, REF.pfr)}
+        ${bar('Raise PFR', s.pfr, REF.pfr)}
         ${bar('3-bet', s.threeBet, REF.threeBet)}
-        ${bar('翻后主动', s.aggression, REF.aggression)}
-        ${bar('面对下注弃', s.foldToBet, REF.foldToBet)}
-        ${bar('摊牌率', s.wtsd, REF.wtsd)}
+        ${bar('Postflop 主动', s.aggression, REF.aggression)}
+        ${bar('面对 bet fold', s.foldToBet, REF.foldToBet)}
+        ${bar('Showdown 率', s.wtsd, REF.wtsd)}
       </div>
       <div class="tendency-tags">${notes.map(n => `<span>${esc(n)}</span>`).join('')}</div>
-      <p class="profile-note">${s.riverBluffs || s.riverValue ? `河牌下注被跟后亮牌：价值 ${s.riverValue} 次，弱牌 ${s.riverBluffs} 次。` : '还没见过他河牌下注后摊牌。'}</p>
+      <p class="profile-note">${s.riverBluffs || s.riverValue ? `river bet 被 call 后亮牌：价值 ${s.riverValue} 次，弱牌 ${s.riverBluffs} 次。` : '还没见过他 river bet 后 showdown。'}</p>
     </article>`;
   }).join('');
 }
