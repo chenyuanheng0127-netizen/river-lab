@@ -9,9 +9,11 @@ import { createGame, startHand } from './table.mjs';
 import { CAREER_CAST, PROFILES, ADVANCED_PROFILES, GPC_SQUID_PROFILES } from './personalities.mjs';
 import { emptyStats, summarize } from './stats.mjs';
 import { shuffled, parseCard } from './cards.mjs';
+import { GOD_HANDS } from './story/canon-v4.mjs';
 
 const clone = v => JSON.parse(JSON.stringify(v));
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+export const isTrapSora = p => p?.profile?.id === 'elenaTrap' || p?.name === 'Elena';
 
 // Standard slow tournament blind structure (scaled by starting stack / baseBB).
 export function buildBlindSchedule(baseBB = 100, levels = 14) {
@@ -175,10 +177,10 @@ export function buildBeverlyCollusionShowcaseDeck(heroSeat, frontSeat, backSeat,
 
 // ---------------------------------------------------------------- cooler deck (Stage 3-2 climax: Straight Flush vs Nut Flush)
 export function buildBeverlyCoolerDeck(heroSeat, elenaSeat, seated, button, rng = Math.random) {
-  const C = s => 'shdc'.indexOf(s[1]) * 13 + '23456789TJQKA'.indexOf(s[0]);
-  const heroHole = [C('As'), C('Ks')];
-  const elenaHole = [C('Js'), C('Ts')];
-  const board = [C('Qs'), C('9s'), C('4d'), C('2s'), C('8s')];
+  const spec = GOD_HANDS['3-2'];
+  const heroHole = spec.heroHole.map(parseCard);
+  const elenaHole = spec.villainHole.map(parseCard);
+  const board = spec.board.map(parseCard);
   const reserved = new Set([...heroHole, ...elenaHole, ...board]);
   let pool = [];
   for (let c = 0; c < 52; c++) if (!reserved.has(c)) pool.push(c);
@@ -376,6 +378,9 @@ export function createTournament(config = {}) {
     prizeWon: 0,
     refundFraction: 0,
     trapCoolerTriggered: false,
+    godHandFolded: false,
+    coolerHand: config.coolerHand ? clone(config.coolerHand) : null,
+    coolerDealt: 0,
     collusionShowcaseCount: 0,
     collusionMode,
     trapHandsTarget: config.trapHandsTarget || 3,
@@ -441,8 +446,20 @@ export function attachTournamentHooks(t) {
     game.wasScriptedHand = false;
     game.isCollusionShowcaseHand = false;
     game.lastCollusionTell = null;
+    if (t.passGoal?.type === 'bustOut' && t.coolerHand && t.handsPlayed >= (t.coolerHand.afterHands || 0) && seated.includes(0)) {
+      const villainSeat = seated.find(s => s > 0);
+      if (villainSeat) {
+        const hero = game.players[0];
+        if (game.players[villainSeat].stack < hero.stack + game.bigBlind * 20) {
+          game.players[villainSeat].stack = hero.stack + game.bigBlind * 20;
+        }
+        t.coolerDealt++;
+        game.isCoolerClimaxHand = false;
+        return buildScriptedDeck({ heroHole: t.coolerHand.heroHole, board: t.coolerHand.board, opponentHoles: { [villainSeat]: t.coolerHand.villainHole } }, game, rng, seated);
+      }
+    }
     if (t.format === 'collusion') {
-      const elenaSeat = game.players.findIndex(p => !p.busted && p.name === 'Elena');
+      const elenaSeat = game.players.findIndex(p => !p.busted && isTrapSora(p));
       const marcusSeat = game.players.findIndex(p => !p.busted && p.name === 'Marcus');
       const heroShort = game.players[0]?.stack > 0 && game.players[0].stack <= t.startStack * 0.45 && t.handsPlayed >= 1;
       if (!t.trapCoolerTriggered && elenaSeat > 0 && (t.handsPlayed >= t.trapHandsTarget || heroShort) && seated.includes(0) && seated.includes(elenaSeat)) {
@@ -624,7 +641,16 @@ export function onTournamentHandComplete(t, rng = Math.random) {
       return { status: t.status, events, trapResolved: true };
     }
     if (t.trapCoolerTriggered && g.isCoolerClimaxHand) {
-      // Hero folded A♠ K♠ before showdown — if they already survived 2+ cooler attempts, resolve the night cleanly; otherwise re-arm once more
+      const heroFold = [...(g.history || [])].reverse().find(h => h.seat === 0 && h.type === 'fold');
+      if (heroFold && (heroFold.street === 'turn' || heroFold.street === 'river')) {
+        t.godHandFolded = true;
+        t.status = 'passed';
+        t.finishRank = 2;
+        t.prizeWon = Math.max(0, Math.round(t.buyIn * (g.players[0].stack / Math.max(1, t.startStack))));
+        events.push('你把同花顺亮着扔进了牌堆。桌上安静了两秒。');
+        return { status: t.status, events, trapResolved: true, godHandFolded: true };
+      }
+      // Hero let the straight flush go before it was made (preflop/flop): re-arm once more, then the squeeze closes the night
       if (t.handsPlayed >= (t.trapHandsTarget || 3) + 2) {
         g.players[0].stack = 0; g.players[0].busted = true;
         t.status = 'passed';
@@ -819,6 +845,7 @@ export function checkGoalMet(t, rank, state = {}) {
     return Boolean(state.bustTargetMet || netChips >= goal.chips || (goal.hands && handsPlayed >= goal.hands && netChips >= (goal.minNet || 0)));
   }
   if (goal.type === 'trap') return Boolean(state.trapResolved);
+  if (goal.type === 'bustOut') return heroBusted;
   return rank <= t.paidPlaces;
 }
 
@@ -847,6 +874,8 @@ export function liveGoalProgress(t) {
     progressText = `净盈亏 ${net >= 0 ? '+' : ''}${net.toLocaleString('en-US')} · 手数 ${handsPlayed}${goal.hands ? `/${goal.hands}` : ''}`;
   } else if (goal.type === 'trap') {
     progressText = `已顶住 ${handsPlayed}/${t.trapHandsTarget || 4} 手`;
+  } else if (goal.type === 'bustOut') {
+    progressText = `第 ${handsPlayed} 手 · 剩余 ${remaining} 人`;
   } else if (goal.type === 'win') {
     progressText = t.huSeries
       ? `单挑第 ${(t.huSeries.round || 0) + 1}/${t.huSeries.opponents.length} 轮`

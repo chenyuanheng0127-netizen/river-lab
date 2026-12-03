@@ -132,7 +132,7 @@ const rng = mulberry32(20261127);
   assert.equal(t.finishRank, 1);
 }
 
-// 7) Beverly Hills Collusion Cooler Deck has 52 unique valid cards & Elena Straight Flush beats Hero Nut Flush.
+// 7) Story v4 3-2 god hand: 52 unique cards, Hero's bottom-end straight flush loses to Sora's higher straight flush.
 {
   const seated = [0, 1, 2, 3, 4, 5, 6, 7];
   const deck = buildBeverlyCoolerDeck(0, 1, seated, 0);
@@ -146,10 +146,12 @@ const rng = mulberry32(20261127);
   const river = deck[deck.length - 24];
   const board = [...flop, turn, river];
   const heroScore = scoreCards([...g.players[0].hole, ...board]);
-  const elenaScore = scoreCards([...g.players[1].hole, ...board]);
-  assert.equal(heroScore >> 20, 5, 'Hero makes Ace-high Nut Flush');
-  assert.equal(elenaScore >> 20, 8, 'Elena hits Straight Flush on river');
-  assert.ok(elenaScore > heroScore);
+  const soraScore = scoreCards([...g.players[1].hole, ...board]);
+  const heroTurnScore = scoreCards([...g.players[0].hole, ...flop, turn]);
+  assert.equal(heroTurnScore >> 20, 8, 'Hero makes a straight flush on the turn');
+  assert.equal(heroScore >> 20, 8, 'Hero still holds a straight flush on the river');
+  assert.equal(soraScore >> 20, 8, 'Sora holds the higher straight flush');
+  assert.ok(soraScore > heroScore);
 }
 
 // 8) Collusion AI shares partner card removal without crashing & Elite pros expose all new skills.

@@ -1,10 +1,10 @@
-// River Lab Career Mode: 5 Razor-Sharp Acts, 16 Real-World Stages (1-1 .. 5-4) — The Justinian Grand Slam.
-// Protagonist: Justin (Online ID: Justinian — Emperor Justinian).
-//   Act 1: Google Mountain View Layoff -> Alhambra $150 Club -> Commerce $400 Deepstack -> GGPoker $525 PKO ("Justinian" born)
-//   Act 2: 4-Month Online Legend -> WSOP #18 $1,500 -> WSOP #41 $3,000 6-Max (Unmasked!) -> Vegas Strip $50/$100 Livestream
-//   Act 3: Mulholland Half-Hill Probe -> Beverly Underground 3-Way Collusion Trap ($140 left & "@sora.35mm User not found")
-//   Act 4: $500 -> $520K Public Red-Line Grind -> The Justinian $1M HU Challenge -> WPT/APT Taipei (#1) -> EPT Barcelona (#2 & Sora) -> Macau Typhoon $25K HR
-//   Act 5: Triton Jeju $50K Opener (Daylight Reckoning vs Marcus & Victor) -> Triton $100K Main (#3 Trident) -> WSOP Main Event Day 7 Bubble -> WSOP $10K Final Table (#4 Gold Bracelet & 4 Endings)
+// River Lab Career Mode (story v4): 5 acts, 16 stages (1-1 .. 5-4), framed by the 19-hour WSOP final.
+// Protagonist: Justin (Online ID: Justinian). Story constants live in ./story/canon-v4.mjs.
+//   Act 1: Sunnyvale layoff -> Alhambra garage -> local card rooms -> online Sunday PKO (crown 1)
+//   Act 2: Strip cash & Sora -> $50/$100 stream vs 黎姐 -> WSOP $10K 6-Max (Nika replay)
+//   Act 3: Mulholland feeding game -> cellar 7-on-1 (god hand: call = $140 wipeout, fold = cliffFold route)
+//   Act 4: $1M HU challenge -> Taipei (3rd) -> Barcelona EPT (crown 2) -> Macau typhoon squid game
+//   Act 5: Jeju reverse-Midir -> Triton Day 1 bust -> Main Event bubble & Danny's last hand -> final table (crown 3) & dawn endings
 
 import { createTournament } from './tournament.mjs';
 import { scoreCards, rankOf, suitOf } from './cards.mjs';
@@ -12,6 +12,7 @@ import { drawInfo } from './probability.mjs';
 import { getStageScript } from './story/index.mjs';
 import { isContactReachable } from './story/state-graph.mjs';
 import { snapshotAxisState, collectCoreAxisDeltas, emitAxisDelta } from './axis-events.mjs';
+import { resolveDawnEnding } from './story/canon-v4.mjs';
 
 const clone = v => JSON.parse(JSON.stringify(v));
 
@@ -252,11 +253,11 @@ export const CITIES = {
 };
 
 export const ACTS = [
-  { id: 1, title: '第一幕 · 硅谷裁员与查士丁尼诞生', city: 'la', summary: 'Google 山景城被裁南下阿罕布拉，从华人折叠桌打进 GGPoker 周日赏金赛，挂出神秘 ID Justinian。' },
-  { id: 2, title: '第二幕 · 维加斯掉马与直播成名夜', city: 'vegas', summary: 'WSOP 连进深圈却两失手链；六人桌抓鸡切片引爆全网扒出 Justinian 真身，拆股五万杀上 Strip 直播桌。' },
-  { id: 3, title: '第三幕 · 穆赫兰道三人伙牌局', city: 'beverly', summary: '自以为看穿双人挤压全仓上山，却撞上 Sora 坐庄的三人死张污染绝杀；雨夜归零，@sora.35mm 用户不存在。' },
-  { id: 4, title: '第四幕 · 百万擂台与欧亚双冠', city: 'taipei', summary: '靠 $500 种子金实盘滚上五十万，设百万单挑擂台连斩三神；转战台北与巴塞罗那连夺亚洲、欧洲双冠并重逢 Sora。' },
-  { id: 5, title: '第五幕 · 三叉戟与世界冠军金手链', city: 'jeju', summary: '济州岛直播桌堂堂正正清光 Marcus 与 Victor，捧起 Triton 三叉戟；重返维加斯决战传奇群星，集齐扑克四大满贯。' },
+  { id: 1, title: '第一幕 · 南湾冷雨、副卡暗账与暗室立名', city: 'la', summary: '南湾被裁南下阿罕布拉，一楼车库输到二十三块两毛，副卡翻出父亲的期权窟窿；暗室里敲下 Justinian，拿下第一座奖杯。' },
+  { id: 2, title: '第二幕 · 荒漠霓虹、塞壬引力与黄金注', city: 'vegas', summary: '维加斯大道遇见 Sora，十块钱的豆腐汤、没有登机牌的航班；黎姐直播桌抓死三枪，世界大赛六人桌被人看见。' },
+  { id: 3, title: '第三幕 · 波吕克拉底之戒与米迪尔的第三局', city: 'beverly', summary: '穆赫兰道连犯蠢的学费都被吐回来；地下酒窖七打一，推全下的是 Sora——跟，或者弃。' },
+  { id: 4, title: '第四幕 · 裂屏闭关、纪渻子训鸡与跨洋四城', city: 'taipei', summary: '裂屏笔记本打完百万单挑；台北季军、木头鸡与老臧，巴塞罗那拿下第二座奖杯，澳门台风夜 Danny 消失三小时。' },
+  { id: 5, title: '第五幕 · 贝利撒留空城、帕拉墨得斯之劫与终局秘史', city: 'jeju', summary: '济州反米迪尔清台黎姐，三叉戟第一天出局；凌晨四点与 Danny 打最后一手，破晓时拿回手机，先点开哪一个。' },
 ];
 
 export const STAGES = [
@@ -370,9 +371,9 @@ export const STAGES = [
   {
     id: '1-2', act: 1, order: 2, city: 'la', sceneId: 'sgv_rainy_cardroom', tableTheme: 'sgv_night_mtt_gold', tableStyle: '3d',
     dealerType: 'human', format: 'mtt', tier: 'rec', difficultyTier: 2,
-    title: '阿罕布拉 · 一楼车库深码复仇局', subtitle: '见底与重买 · 方格本剥削清台烧腊陈叔',
+    title: '阿罕布拉 · 一楼车库深码复仇局', subtitle: '见底与重买 · 先看一个钟头，再清台烧腊陈叔',
     buyIn: 400, fieldSize: 18, startStack: 8000, baseBB: 80, handsPerLevel: 10, paidPlaces: 5,
-    passGoal: { type: 'topN', n: 4, label: '按黑色方格本砍掉空气诈唬、打满实牌价值，打穿深码车库局稳进前 4 名' },
+    passGoal: { type: 'topN', n: 4, label: '砍掉对街坊的空气诈唬、打满实牌价值，打穿深码车库局进前 4 名' },
     guideFocus: '砍掉对粘池街坊的空气诈唬，顶对以上打满三条街重价值稳进前 4 名',
     skillFocus: '针对铁杆跟注站（烧腊陈叔）的极化剥削：删掉一切纯空气偷鸡，一旦击中强顶对以上果断放大尺度连打三条街价值。',
     scriptedHands: [
@@ -400,7 +401,7 @@ export const STAGES = [
         },
         postHandReveal: '林姐大盲摊出 K♥ 9♥！干燥 K 高面你先用 ⅓ 池 C-Bet 保住全范围优势，转河牌再针对粘池对手放大尺度收满两条街重价值！',
         coachBeats: [
-          '方格本第 1 页 · RFI 位置矩阵：你在庄位只需穿过 2 个盲注，开池范围宽达 46%，K♠ T♠ 稳在绿色加注区；点矩阵里的 UTG 切换对比看看！',
+          'RFI 位置矩阵：你在庄位只需穿过 2 个盲注，开池范围宽达 46%，K♠ T♠ 稳在绿色加注区；点矩阵里的 UTG 切换对比看看！',
           '前面 5 人全弃牌，庄位加注到 2.5BB 拿走翻前主动权（Initiative），同时把翻后 SPR 压进更好控池的区间。',
           '翻牌 K♦ 8♣ 4♠ 是教科书级「干燥彩虹静态面」：你拥有明显范围优势（大量 AK/KQ/KK），用小尺度 ⅓ 池持续下注（C-Bet）即可高频收效！',
           '转牌 2♥ 是绝对空白张（Brick），对手过牌说明多半是弱 K 或中对。剥削跟注站的核心：在转牌放大到 ⅔ 池打重价值！',
@@ -431,7 +432,7 @@ export const STAGES = [
         },
         postHandReveal: '对手摊出 A♥ Q♦ 纯空气两枪！翻牌拒绝“驴打”用过牌跟注留住他的诈唬，转牌靠 14 张补强 Outs 稳接第二枪，河牌轻松抓鸡赢锅！',
         coachBeats: [
-          '方格本第 2 页 · 大盲底池赔率：你坐在大盲（BB）已强制投入 1BB，按钮位（BTN）用 46% 宽范围加注到 3BB。',
+          '大盲底池赔率：你坐在大盲（BB）已强制投入 1BB，按钮位（BTN）用 46% 宽范围加注到 3BB。',
           '算账：需补 2BB 赢 6.5BB，门槛仅 30.8%；9♥ 7♥ 对抗按钮宽范围实现胜率超 40%，而且跟注直接关闭翻前行动——果断跟注防守！',
           '翻牌 9♣ 5♥ 2♠ 击中顶对 9（弱踢脚 + 后门红桃同花），但你是无位置（OOP）防守方：绝不主动“驴打”（Donk Bet）！先过牌给进攻方，等他 C-Bet 再跟注控池（Check-Call）。',
           '转牌掉超张 J♥，你降成中对，但同时多出 9 张红桃同花听牌 + 5 张两对/三条 = 14 张潜力 Outs（2 倍法则 ≈ 28%）！看清对手半池价格（门槛 25%），数学支持继续过牌跟注！',
@@ -462,7 +463,7 @@ export const STAGES = [
         },
         postHandReveal: 'X 光揭秘：枪口位拿着 A♥ K♣！翻牌正好掉出 A♣ Q♥ 8♠——这要是跟进去，击中顶对 A 反而会被对手三条街扒干筹码！顶级牌手的护城河就是躲开支配陷阱。',
         coachBeats: [
-          '方格本第 3 页 · 被支配警告：枪口位（UTG）在 8 人桌率先加注 3BB，范围紧缩到前 11%（AA–77、AK、AQ、ATs+、KQs）。',
+          '被支配警告：枪口位（UTG）在 8 人桌率先加注 3BB，范围紧缩到前 11%（AA–77、AK、AQ、ATs+、KQs）。',
           '看下方 X 光矩阵：A♦ J♦ 虽然看着漂亮，却被 UTG 范围里的 AK、AQ、AA、JJ 死死支配（反向隐含赔率极高：你中 A 反而容易输大锅！）。',
           '你在劫位（CO），身后还有按钮位与大小盲随时可能 3-Bet 挤压。对抗紧凶前位，果断弃牌躲坑！',
           '（若你执意跟注体验：翻牌 A♣ Q♥ 8♠ 看似中了顶对，实则正中 UTG 的 AK/AQ 支配陷阱——面对重注切忌死扛到底！）',
@@ -478,8 +479,9 @@ export const STAGES = [
   {
     id: '1-3', act: 1, order: 3, city: 'online', sceneId: 'sgv_dual_monitor_desk', tableTheme: 'online_dark_desk', tableStyle: 'flat',
     dealerType: 'none', format: 'pko', tier: 'reg', difficultyTier: 3,
-    title: 'GGPoker $525 周日赏金猎人赛', subtitle: 'ID「Justinian」首秀 · 同桌硬撼 Linus 与 Tony Lin',
+    title: 'GGPoker $525 周日赏金猎人赛（第一座奖杯）', subtitle: 'ID「Justinian」首秀 · 午夜单挑河牌顶葫芦',
     buyIn: 525, fieldSize: 48, startStack: 12000, baseBB: 100, handsPerLevel: 9, paidPlaces: 7,
+    crownTitle: '线上周日赏金赛冠军',
     passGoal: { type: 'pko', n: 3, knockouts: 1, label: '至少淘汰 1 人拿人头赏金，且打进前 3 名' },
     guideFocus: '覆盖短码时折算赏金果断接推，淘汰 ≥1 人并进前 3',
     skillFocus: 'PKO 赏金折算与防守范围顶端：覆盖短码时赏金等于额外底池权益；河牌手握关键阻断牌处在防守范围上沿时绝不退缩。',
@@ -490,87 +492,86 @@ export const STAGES = [
     outroMessages: [],
   },
 
-  // ============================ ACT 2: VEGAS UNMASKING & STRIP LIVESTREAM ============================
+  // ============================ ACT 2: STRIP CASH, THE STREAM & THE WSOP SIX-MAX ============================
   {
     id: '2-1', act: 2, order: 4, city: 'vegas', sceneId: 'wspt_concourse_day', tableTheme: 'wspt_convention', tableStyle: '3d',
-    dealerType: 'human', format: 'mtt', tier: 'reg', difficultyTier: 3,
-    title: 'WSOP #18 · $1,500 夏季深筹赛', subtitle: 'Horseshoe 千人主厅 · 老 Ray 摩根银元与走廊借插座',
-    buyIn: 1500, fieldSize: 64, startStack: 15000, baseBB: 100, handsPerLevel: 10, paidPlaces: 9,
-    passGoal: { type: 'topN', n: 4, label: '适应线下长结构深码拉锯，打进前 4 名' },
-    guideFocus: '平衡价值与诈唬下注尺度，杀进前 4 名（首冲手链）',
-    skillFocus: '消除尺度马脚：在老 Ray 这种老江湖面前，强牌重打、偷鸡轻打会被一眼看透范围。',
-    opponents: ['oldRay', 'danny', 'Adrian', 'Miles', 'Julian', 'Carter', 'Oliver'],
-    reserveOpponents: ['Wesley', 'Dominic'],
-    bill: { id: 'vegas-motel', title: '维加斯夏赛住宿分摊', amount: 980, due: '入住即付' },
+    dealerType: 'human', format: 'cash', tier: 'reg', difficultyTier: 3,
+    title: '维加斯大道 · $5/$10 → $10/$25 深码现金桌', subtitle: '左手大拇指的马脚 · 永利深码桌遇见 Sora',
+    buyIn: 2500, fieldSize: 8, startStack: 25000, baseBB: 100, handsPerLevel: 99, paidPlaces: 1,
+    passGoal: { type: 'profit', chips: 8000, hands: 20, minNet: 2000, label: '20 手内净赢 2,000+ 筹码，或提前净赢 8,000' },
+    guideFocus: '强弱牌用同一套推码动作，别让老油条读出你的手',
+    skillFocus: '消除肢体马脚：强牌重打、偷鸡轻打会被老江湖一眼看透；价值注与诈唬注统一尺度。',
+    opponents: ['Adrian', 'Miles', 'Julian', 'Carter', 'Wesley', 'Dominic', 'Ryder'],
+    bill: { id: 'vegas-motel', title: '维加斯后街老酒店住宿分摊', amount: 980, due: '入住即付' },
     introMessages: [],
     outroMessages: [],
   },
   {
-    id: '2-2', act: 2, order: 5, city: 'vegas', sceneId: 'wspt_amazon_6max', tableTheme: 'wspt_6max', tableStyle: '3d',
+    id: '2-2', act: 2, order: 5, city: 'vegas', sceneId: 'aria_baller_studio', tableTheme: 'wspt_tv_baller', tableStyle: '3d',
+    dealerType: 'human', format: 'cash', tier: 'pro', difficultyTier: 4, broadcast: true,
+    title: 'Las Vegas Strip Live · $50/$100 黎姐直播局', subtitle: '五万买入越级 · 河牌抓死黎姐的三枪故事',
+    buyIn: 10000, fieldSize: 8, startStack: 10000, baseBB: 50, straddle: 100, handsPerLevel: 99, paidPlaces: 1,
+    passGoal: { type: 'profit', chips: 4000, hands: 10, minNet: 1500, label: '10 手内净赢 $1,500+ 筹码，或提前净赢 $4,000 锁胜下播' },
+    guideFocus: '对平跟封顶的娱乐玩家打足价值，河牌面对黎姐全下读她的故事',
+    skillFocus: '带抓头直播现金局：底池死钱翻倍，黎姐爱拿垃圾牌乱推活跃气氛，三条街的下注故事要前后对得上才算数。',
+    presentInScene: ['sora'],
+    opponents: ['vivian', 'yeGe', 'Dominic', 'Blake', 'Carter', 'Wesley', 'Ryder'],
+    introMessages: [],
+    outroMessages: [],
+  },
+  {
+    id: '2-3', act: 2, order: 6, city: 'vegas', sceneId: 'wspt_amazon_6max', tableTheme: 'wspt_6max', tableStyle: '3d',
     dealerType: 'human', format: 'sixmax', tier: 'pro', difficultyTier: 4,
-    title: 'WSOP #41 · $3,000 六人桌锦标赛', subtitle: '6-Max 刺刀战 · 护栏外 15 秒抓鸡切片引爆全网掉马',
-    buyIn: 3000, fieldSize: 36, maxSeats: 6, startStack: 20000, baseBB: 100, handsPerLevel: 9, paidPlaces: 6,
+    title: 'WSOP · $10,000 六人桌冠军赛', subtitle: 'Sora 买下你两成 · 焦点桌拆穿 Tony Lin 三枪',
+    buyIn: 10000, fieldSize: 36, maxSeats: 6, startStack: 20000, baseBB: 100, handsPerLevel: 9, paidPlaces: 6,
     passGoal: { type: 'topN', n: 3, label: '在六人短桌高频 3-bet 战火中打进前 3 名' },
     guideFocus: '顶住 6-Max 超池施压，用阻断牌守住防守范围进前 3',
     skillFocus: '6-Max 盲注攻防与阻断牌抓鸡：少三个弃牌位意味着范围全面放宽，河牌手握高张同花阻断牌时敢于接下极化超池。',
     presentInScene: ['sora'],
-    opponents: ['boundless', 'llin', 'ghostK', 'Wesley', 'Dominic'],
+    opponents: ['llin', 'boundless', 'ghostK', 'Wesley', 'Dominic'],
     reserveOpponents: ['Adrian', 'Julian'],
     introMessages: [],
     outroMessages: [],
   },
-  {
-    id: '2-3', act: 2, order: 6, city: 'vegas', sceneId: 'aria_baller_studio', tableTheme: 'wspt_tv_baller', tableStyle: '3d',
-    dealerType: 'human', format: 'cash', tier: 'pro', difficultyTier: 4, broadcast: true,
-    title: 'Las Vegas Strip Live · $50/$100 焦点直播桌', subtitle: 'RFID 演播厅真人首秀 · 拆股五万硬刚 Tony Lin 与大老板',
-    buyIn: 10000, fieldSize: 8, startStack: 10000, baseBB: 50, straddle: 100, handsPerLevel: 99, paidPlaces: 1,
-    passGoal: { type: 'profit', chips: 4000, hands: 10, minNet: 1500, label: '10 手内净赢 $1,500+ 筹码，或提前净赢 $4,000 锁胜下播' },
-    guideFocus: '抓头深筹直播桌放宽挤压与薄价值，净赢 1,500+ 或提前赢满 4,000',
-    skillFocus: '带抓头直播现金局：底池死钱翻倍，对平跟封顶的娱乐老板打足三条街价值，警惕 Victor 试探性喂码。',
-    presentInScene: ['sora'],
-    opponents: ['llin', 'yeGe', 'oldRay', 'Victor', 'Dominic', 'Blake', 'Carter'],
-    introMessages: [],
-    outroMessages: [],
-  },
 
-  // ============================ ACT 3: MULHOLLAND 3-WAY COLLUSION TRAP ============================
+  // ============================ ACT 3: POLYCRATES' RING & MIDIR'S THIRD GAME ============================
   {
     id: '3-1', act: 3, order: 7, city: 'beverly', sceneId: 'beverly_mansion_amber', tableTheme: 'beverly_private', tableStyle: '3d',
     dealerType: 'arm', format: 'sng', collusionMode: 'probe', tier: 'pro', difficultyTier: 4,
-    title: '穆赫兰道 · 半山玻璃客厅暖场局', subtitle: '黄铜机械发牌臂（真随机）· 看破双人浅层挤压收米 $14,000',
+    title: '穆赫兰道 · 半山玻璃房喂食局', subtitle: '私厨海鲈鱼 · 读错范围也被河牌救回来',
     buyIn: 5000, fieldSize: 8, startStack: 15000, baseBB: 100, handsPerLevel: 9, paidPlaces: 3,
-    passGoal: { type: 'topN', n: 3, label: '识破 Marcus 平跟与 Victor 后位挤压配合，打进前 3 名收米' },
-    guideFocus: '抓 Marcus 顿四秒平跟封顶破绽，用强牌慢打反杀进前 3',
+    passGoal: { type: 'topN', n: 3, label: '看清黎姐与 Marcus 的平跟挤压配合，打进前 3 名下山' },
+    guideFocus: '抓 Marcus 平跟封顶破绽，用强牌慢打反杀进前 3',
     skillFocus: '浅层双人挤压拆解：前位故意平跟垫死钱、后位高频轻挤压时，握住顶两对强牌平跟设伏，诱敌打光三街。',
-    presentInScene: ['sora'],
-    opponents: ['victorTrap', 'marcusTrap', 'Wesley', 'Ryder', 'Noah', 'Blake', 'Carter'],
+    opponents: ['vivianTrap', 'marcusTrap', 'Wesley', 'Ryder', 'Noah', 'Blake', 'Carter'],
     introMessages: [],
     outroMessages: [],
   },
   {
     id: '3-2', act: 3, order: 8, city: 'beverly', sceneId: 'beverly_basement_cold', tableTheme: 'beverly_private_cold', tableStyle: '3d',
     dealerType: 'arm', format: 'collusion', collusionMode: 'lethal', tier: 'genius', difficultyTier: 5,
-    title: 'Oak Haven 地下玻璃房 · 闭门猎杀局', subtitle: 'Sora 庄席揭面 · 三人互通死张污染范围与唯一 1 组同花顺绝杀',
+    title: '穆赫兰道地下酒窖 · 米迪尔的第三盘', subtitle: '七打一买马 · 推全下的是 Sora',
     buyIn: 15000, fieldSize: 8, startStack: 30000, baseBB: 200, handsPerLevel: 99, paidPlaces: 2,
     trapHandsTarget: 3,
     onPassBankrollReset: 140,
-    passGoal: { type: 'trap', label: '在 Sora、Marcus、Victor 三人伙牌围猎下撑到终局世纪摊牌' },
-    guideFocus: '深陷三人死张互通与范围污染，直面 A♠K♠ 顶同花终局摊牌',
-    skillFocus: '范围推理的死角：牌是 100% 真随机的，但当三人互通无黑桃死张并用反常冷 4-bet 与平跟垫死 SPR 时，你最引以为傲的防守顶端成了必死牢笼。',
-    opponents: ['elenaTrap', 'marcusTrap', 'victorTrap', 'Wesley', 'Dominic', 'Julian', 'Carter'],
+    godHand: 'gh-3-2-cliff',
+    passGoal: { type: 'trap', label: '在七打一买马围猎下撑到午夜那一手' },
+    guideFocus: '七个人共用一个钱包：看钱往哪里流，而不是只看自己的牌',
+    skillFocus: '范围推理的死角：牌是真随机的，但同一个钱包里的人不会互相往一个池子里堆钱——除非其中一个已经锁死结果。',
+    opponents: ['elenaTrap', 'marcusTrap', 'vivianTrap', 'Wesley', 'Dominic', 'Julian', 'Carter'],
     introMessages: [],
     outroMessages: [],
   },
 
-  // ============================ ACT 4: $1M HU GAUNTLET & EURASIAN CROWNS ============================
+  // ============================ ACT 4: CRACKED SCREEN, THE WOODEN ROOSTER & FOUR CITIES ============================
   {
     id: '4-1', act: 4, order: 9, city: 'motel', sceneId: 'sgv_shared_desk_dawn', tableTheme: 'online_dark_desk', tableStyle: 'flat',
     dealerType: 'none', format: 'headsup', tier: 'genius', difficultyTier: 4,
-    title: 'The Justinian 百万美金线上单挑擂台赛', subtitle: '零例外 3 赔 1 战书 · 连斩 Linus → Phil Galfond → Jungleman',
+    title: '裂屏九十天 · 百万美金公开单挑挑战', subtitle: '两万五千手 · 一赔三边注 · 四十八小时停打权',
     buyIn: 240, fieldSize: 2, startStack: 20000, baseBB: 200, handsPerLevel: 8, paidPlaces: 1,
     challengeBonus: 48000,
-    passGoal: { type: 'win', label: '连续守擂击败 Linus、Phil Galfond 与 Jungleman 三大单挑宗师！' },
-    guideFocus: '连过 Linus → Galfond → Jungleman 三轮 1v1 巅峰单挑守擂',
+    passGoal: { type: 'win', label: '赢下三段单挑：上半场、停打之后、最后五百手' },
+    guideFocus: '火气太重的故事会被抓；停打之后再回来，一寸一寸往回咬',
     skillFocus: '顶级 Heads-Up 平衡与换挡：过牌跟注线埋强牌防封顶，对薄价值宗师反推极化超池，河牌精准数清阻断牌生擒狂魔。',
     presentInScene: ['danny'],
     opponents: ['llinus'],
@@ -581,10 +582,9 @@ export const STAGES = [
   {
     id: '4-2', act: 4, order: 10, city: 'taipei', sceneId: 'taipei_grand_hyatt', tableTheme: 'taipei_tour', tableStyle: '3d',
     dealerType: 'human', format: 'mtt', tier: 'pro', difficultyTier: 4,
-    title: 'WPT / APT 台北主赛（大满贯第 1 冠）', subtitle: '破除线下 Scared Money 心魔 · 结识老臧与 Elton 夺取亚洲王冠',
+    title: 'APT 台北主赛（季军）', subtitle: '三人圈急着清场 · 八德路的木头鸡与老臧',
     buyIn: 2200, fieldSize: 48, startStack: 20000, baseBB: 100, handsPerLevel: 10, paidPlaces: 7,
-    crownTitle: 'WPT/APT 台北主赛冠军',
-    passGoal: { type: 'topN', n: 3, label: '在阳光裁判桌上破除紧绷，杀进前 3 名夺取亚洲主赛王冠！' },
+    passGoal: { type: 'topN', n: 3, label: '打进前 3 名——三人圈就是这一章的终点' },
     guideFocus: '谨记老臧牛肉面点拨，守住防守范围底线杀进前 3 名',
     skillFocus: '阳光裁判桌定力：公开赛场无人能互通死张，面对 Elton 等老狼抢盲，该过牌加注反制时一寸不退。',
     opponents: ['arron', 'alton', 'tsWang', 'yeGe', 'Wesley', 'Dominic', 'Adrian'],
@@ -595,10 +595,10 @@ export const STAGES = [
   {
     id: '4-3', act: 4, order: 11, city: 'europe', sceneId: 'barcelona_main_tv_stage', tableTheme: 'europe_ect', tableStyle: '3d',
     dealerType: 'human', format: 'mtt', tier: 'genius', difficultyTier: 5, broadcast: true,
-    title: 'EPT 巴塞罗那 €5,300 主赛（大满贯第 2 冠）', subtitle: '奥林匹克港重逢 Sora · 硬撼 Mateos、Chidwick 与 Fedor 登顶欧洲',
+    title: 'EPT 巴塞罗那 €5,300 主赛（第二座奖杯）', subtitle: '防波堤上的 Sora · 手动挡小车坡道熄火两次',
     buyIn: 5300, fieldSize: 56, startStack: 25000, baseBB: 100, handsPerLevel: 10, paidPlaces: 8,
     crownTitle: 'EPT 巴塞罗那主赛冠军',
-    passGoal: { type: 'topN', n: 3, label: '突破欧洲三巨头防线，杀进前 3 名摘取 EPT 欧洲王冠！' },
+    passGoal: { type: 'topN', n: 3, label: '不急了以后再打一次：杀进前 3 名，捧起欧洲主赛金杯' },
     guideFocus: '反制 Mateos 宽挤压与 Chidwick 泡沫施压，杀进前 3 名',
     skillFocus: '欧洲高密度 3-bet/4-bet 破局：用小尺度冷 4-bet 惩罚宽挤压，在巨额跳级泡沫期拒绝做 Scared money。',
     opponents: ['mateos', 'chidwick', 'fedor', 'sora', 'ghostK', 'boundless', 'Dominic'],
@@ -610,7 +610,7 @@ export const STAGES = [
   {
     id: '4-4', act: 4, order: 12, city: 'macau', sceneId: 'macau_titan_salon', tableTheme: 'macau_titan', tableStyle: '3d',
     dealerType: 'human', format: 'mtt', tier: 'genius', difficultyTier: 5,
-    title: '澳门 $25,000 五月台风豪客锦标赛', subtitle: '八号风球夜两页清爽换股单 · 激战老臧、Tony Lin 与谈轩',
+    title: '澳门 · 八号风球孤岛豪客局', subtitle: '口头拆股一字千金 · Danny 消失的三个小时',
     buyIn: 25000, fieldSize: 40, startStack: 40000, baseBB: 200, handsPerLevel: 10, paidPlaces: 6,
     passGoal: { type: 'topN', n: 3, label: '在华语超高额全明星桌杀进前 3 名，攒足十万刀级主赛弹药' },
     guideFocus: '善用老臧清爽分股平滑波动，抓死谈轩狂野三枪进前 3',
@@ -622,16 +622,16 @@ export const STAGES = [
     outroMessages: [],
   },
 
-  // ============================ ACT 5: TRITON TRIDENT & WSOP WORLD CHAMPIONSHIP ============================
+  // ============================ ACT 5: BELISARIUS, PALAMEDES & THE SECRET HISTORY ============================
   {
     id: '5-1', act: 5, order: 13, city: 'jeju', sceneId: 'jeju_main_broadcast', tableTheme: 'jeju_gpc', tableStyle: '3d',
     dealerType: 'human', format: 'mtt', tier: 'genius', difficultyTier: 5, broadcast: true,
-    title: '济州岛 $50,000 超高额揭幕战（阳光清算）', subtitle: 'RFID 全球直播主桌 · 正面清光失去伙牌掩护的 Marcus 与 Victor',
+    title: '济州岛 RFID 直播桌 · 贝利撒留', subtitle: '反米迪尔：先输黎姐两手，第三手关门',
     buyIn: 50000, fieldSize: 48, startStack: 40000, baseBB: 200, handsPerLevel: 10, paidPlaces: 7,
-    passGoal: { type: 'topN', n: 3, label: '在全球直播镜头下击溃孤立无援的旧敌，杀进前 3 名！' },
-    guideFocus: '高频挤压怕死的 Victor，抓死 Marcus 转牌过牌封顶破绽进前 3',
-    skillFocus: '阳光下的降维清算：脱离暗室死张情报后，怕丢脸的私局猎手一到转牌就过牌封顶，直接用极化超池吃光其顶对。',
-    opponents: ['marcus', 'victor', 'arron', 'alton', 'bossTan', 'tsWang', 'ghostK'],
+    passGoal: { type: 'topN', n: 3, label: '在全球直播镜头下拆散交叉占股的黎姐与 Marcus，杀进前 3 名' },
+    guideFocus: '互相占着一半股份的两个人不敢对同伴下死手：后位反挤压，再讲一座空城',
+    skillFocus: '阳光下的清算：失去马仔垫死钱的庄家与刀手彼此软打，面对后位反挤压大幅弃牌；单挑深池用阻断牌讲完三条街的坚果故事。',
+    opponents: ['marcus', 'vivian', 'arron', 'alton', 'bossTan', 'tsWang', 'ghostK'],
     reserveOpponents: ['llin', 'boundless'],
     actionSellAllowed: true,
     bill: { id: 'jeju-shinhwa', title: '济州岛赛周海景套房账单', amount: 1600, due: '入住结算' },
@@ -641,12 +641,12 @@ export const STAGES = [
   {
     id: '5-2', act: 5, order: 14, city: 'jeju', sceneId: 'macau_penthouse_table1', tableTheme: 'macau_titan_main', tableStyle: '3d',
     dealerType: 'human', format: 'mtt', tier: 'genius', difficultyTier: 5, broadcast: true,
-    title: 'Triton $100,000 超级豪客主赛（大满贯第 3 冠）', subtitle: '十万刀食物链之巅 · 同台 Fedor、Koon、老臧与 Sora 夺取三叉戟金杯',
+    title: 'Triton $100,000 超级豪客主赛（第一天出局）', subtitle: '加冕之后第一次挨揍 · 走廊里那张真的登机牌',
     buyIn: 100000, fieldSize: 36, startStack: 50000, baseBB: 200, handsPerLevel: 10, paidPlaces: 6,
-    crownTitle: 'Triton $100K 三叉戟金杯',
-    passGoal: { type: 'topN', n: 2, label: '在十万美金群狼主赛杀进最终前 2 巅峰单挑，加冕三叉戟！' },
-    guideFocus: '冷静识别自己手牌是否阻断对手买花诈唬，杀进前 2 捧起三叉戟',
-    skillFocus: '反向阻断牌弃牌与抓鸡：手里卡着对方买花诈唬张时果断弃掉顶对；手里零同花阻断时顶住 Fedor 裸 A 超池。',
+    passGoal: { type: 'bustOut', label: '这一站没有奖杯：打满前十几手，然后接受一手冷牌' },
+    coolerHand: { afterHands: 12, heroHole: ['Kh', 'Kd'], villainHole: ['As', 'Ac'], board: ['9c', '7d', '2h', 'Js', '4c'] },
+    guideFocus: '没有阴谋，没有故事，就是德州扑克',
+    skillFocus: '输得起：前十几手正常打，之后那手 KK 对 AA 不是神之手，是方差。',
     opponents: ['fedor', 'koon', 'sora', 'arron', 'alton', 'chidwick', 'llin'],
     reserveOpponents: ['mateos', 'boundless'],
     actionSellAllowed: true,
@@ -656,7 +656,7 @@ export const STAGES = [
   {
     id: '5-3', act: 5, order: 15, city: 'vegas', sceneId: 'wynn_tour_ballroom', tableTheme: 'wspt_convention', tableStyle: '3d',
     dealerType: 'human', format: 'mtt', tier: 'genius', difficultyTier: 5, broadcast: true,
-    title: '重返维加斯 · WSOP 主赛 Day 7 泡沫决胜战', subtitle: '万人血战剩最后两桌 18 进 9 · 顶住筹码王窒息 ICM 全下杀入九人桌',
+    title: '重返维加斯 · WSOP 主赛 Day 7 十进九', subtitle: '泡沫上熬住 · 凌晨四点周叔那副旧牌',
     buyIn: 10000, fieldSize: 18, startStack: 60000, baseBB: 300, handsPerLevel: 10, paidPlaces: 9,
     passGoal: { type: 'topN', n: 3, label: '顶住决赛桌泡沫生死线，强势杀入世界冠军九人主桌！' },
     guideFocus: '转牌控池诱敌偷鸡，拒绝沦为泡沫 Scared money 突围进九人桌',
@@ -670,13 +670,13 @@ export const STAGES = [
   {
     id: '5-4', act: 5, order: 16, city: 'vegas', sceneId: 'jeju_b1_obsidian', tableTheme: 'wspt_tv_baller', tableStyle: '3d',
     dealerType: 'human', format: 'mtt', tier: 'genius', difficultyTier: 5, broadcast: true,
-    title: '终章 · WSOP $10,000 主赛世界冠军决赛桌', subtitle: '同台 Phil Ivey、丹牛、Chidwick、老臧、Tony Lin · 冲击扑克四大满贯！',
+    title: '终章 · WSOP $10,000 主赛世界冠军决赛桌（第三座奖杯）', subtitle: '马蹄铁主舞台十九小时 · 什么都不带',
     buyIn: 0, staked: true, fieldSize: 9, startStack: 80000, baseBB: 400, handsPerLevel: 11, paidPlaces: 4,
     crownTitle: 'WSOP 世界冠军金手链',
     isFinalStage: true,
-    passGoal: { type: 'topN', n: 1, label: '在跨时代传奇九人决赛桌上夺魁，高举 WSOP 金手链集齐扑克大满贯！' },
-    guideFocus: '公对面精准打薄价值、河牌小注诱捕宗师反推，夺取世界冠军金手链！',
-    skillFocus: '大满贯宗师终局：无钦定单一反派，坦然面对翻前五五开跑马，对丹牛抠一粒踢脚极薄价值，用三分之一阻挡注诱捕 Phil Ivey 裸 A♣ 全下。',
+    passGoal: { type: 'topN', n: 1, label: '赢下最后一手，拿到第三座奖杯——然后破晓时拿回手机' },
+    guideFocus: '没有神之手，没有固定牌局：公对面打薄价值，河牌小注诱捕反推',
+    skillFocus: '终局：无钦定单一反派，坦然面对翻前五五开跑马，对健谈的老将抠一粒踢脚极薄价值，用三分之一阻挡注诱捕裸 A 全下。',
     opponents: ['ivey', 'negreanu', 'chidwick', 'arron', 'llin', 'fedor', 'koon'],
     reserveOpponents: ['mateos'],
     actionSellAllowed: false,
@@ -743,6 +743,10 @@ export function createCareerState() {
       elenaSpark: false,
       elenaRouteUnlocked: false,
       homecomingPact: false,
+      cliffFold: false,
+      dannyLastHand: 'none',
+      dadBluffCalled: null,
+      dawnPick: 'none',
     },
     messages: [],
     scenes: {},
@@ -1351,7 +1355,10 @@ export function settleCareerStage(career, tournament, stage, outcome) {
     heroShare = Math.max(0, roundCents(heroShare + swapDelta));
   }
 
-  if (typeof stage.onPassBankrollReset === 'number') {
+  const cliffFold = stage.godHand === 'gh-3-2-cliff' && Boolean(tournament.godHandFolded);
+  if (cliffFold) career.axes.cliffFold = true;
+
+  if (typeof stage.onPassBankrollReset === 'number' && !cliffFold) {
     reconcileBankrollTo(career, stage.onPassBankrollReset, {
       id: `reset-${stage.id}`,
       stageId: stage.id,
@@ -1364,8 +1371,8 @@ export function settleCareerStage(career, tournament, stage, outcome) {
     recordLedgerEntry(career, { stageId: stage.id, label: `${stage.title} · 赛事结算`, amount: heroShare, category: 'prize' });
   }
 
-  const trophyLabel = stage.crownTitle || stage.title;
-  if ((tournament.finishRank === 1 || stage.crownTitle || stage.id === '5-4') && !career.trophies.includes(trophyLabel)) {
+  const trophyLabel = stage.crownTitle;
+  if (trophyLabel && !career.trophies.includes(trophyLabel)) {
     career.trophies.push(trophyLabel);
   }
   career.stageResults[stage.id] = {
@@ -1436,98 +1443,9 @@ export function rewindToSnapshot(career, snapKey) {
   return true;
 }
 
-/** Resolve the 4 Grand Slam Endings based on player relationship choices across Acts 1–5. */
+/** Story v4: the ending is whatever he opens first when Zoey hands the phone back at dawn. */
 export function resolveEnding(career) {
-  const {
-    ego = 45,
-    zoey = 15,
-    rep = 35,
-    family = 0,
-    zoeyRomance = false,
-    dannyBond = 1,
-    soraWarmth = 0,
-    coldness = 0,
-    elenaRouteUnlocked = false,
-  } = career?.axes || {};
-
-  // G5-1 True Ending: Drive Away from the Noise (with Zoey along the Mojave dawn highway)
-  if (zoey >= 65 && (zoeyRomance || zoey >= 72) && ego <= 60) {
-    const familyBonus = family >= 2
-      ? '车载屏幕忽然亮起北京老妈的视频来电，你们相视一笑按下接听，约好今年冬天一道飞回北京看雪。'
-      : '副驾没有录音笔和调查卷宗，只有两杯还烫手的美式咖啡，你们相视一笑，把整座不夜城甩进后视镜。';
-    return {
-      id: 'true-ending-drive-away',
-      title: '真结局 · 驶离喧嚣（莫哈韦晨光公路）',
-      subtitle: '查士丁尼四大满贯加冕 · 与 Zoey 并肩驶向黎明',
-      body: `凌晨五点，你避开马蹄铁楼下喧闹的香槟庆功宴，顺员工通道走到安静的露天停车场。Zoey 靠在那辆刚洗干净的白色旧思域车门边，风衣领口沾着沙漠清晨的凉气。${familyBonus}`,
-    };
-  }
-
-  // G5-2 Lone Cold Peak (EGO >= 65: Cold Grandmaster vs Shadow Tyrant)
-  if (ego >= 65) {
-    const clean = rep >= 55;
-    return {
-      id: 'lone-summit',
-      title: clean ? '终章 · 孤高寒峰（冷血宗师）' : '终章 · 孤高寒峰（暗影暴君）',
-      subtitle: 'WSOP 主赛金手链加冕 · 四大满贯独行者',
-      body: '关掉全部祝贺短信，你独自乘电梯回到顶层套房落地窗前俯瞰莫哈韦沙漠日出。当年在南湾雨夜里怕摔碎的年轻人，终于把自己锻造成了牌坛最高、最冷的一座山峰。',
-    };
-  }
-
-  // G5-3 Across the Pacific Homecoming (FAMILY >= 2)
-  if (family >= 2 && zoey < 65) {
-    return {
-      id: 'homecoming-beijing',
-      title: '终章 · 越洋归家（洗尽铅华）',
-      subtitle: '世界冠军金手链 · 卸下盔甲做回陈廷',
-      body: '你在沙漠晨风里拨通了北京的视频电话。镜头那头老妈又哭又笑，老陈头摘下老花镜偷偷抹了把眼角。你举起腕上的金手链订下回京机票——属于查士丁尼的仗已经打赢了，该回家陪二老吃顿热饭了。',
-    };
-  }
-
-  // G5-4 Clear-Eyed Allies (ZOEY >= 40 && REP >= 50)
-  if (zoey >= 40 && rep >= 50) {
-    return {
-      id: 'allies-dawn-coffee',
-      title: '终章 · 清醒独行（战友碰杯）',
-      subtitle: '阳光赛场公信标杆 · 与老同学各自登顶',
-      body: '清晨六点的路边咖啡馆里，你与准备赶早班机回纽约发稿的 Zoey 碰了碰纸杯。没有儿女情长的牵绊，只有生死并肩后的默契与坦荡——推开玻璃门，你们各自驶向更高的山顶。',
-    };
-  }
-
-  // Legacy & Additional Grand Slam Endings
-  if (elenaRouteUnlocked || (soraWarmth >= 6 && coldness <= 3)) {
-    return {
-      id: 'dual-monarchs-19f',
-      title: '终章 · 双王共行（十九楼制冰机）',
-      subtitle: '集齐现代扑克四大满贯 · 与 Sora 并肩破晓',
-      body: '凌晨三点十五分，你避开楼下喧闹的庆功香槟，独自乘电梯回到 Horseshoe 十九楼。走廊尽头那台老制冰机依然嗡嗡落冰，穿浅卡其风衣的 Sora 斜靠在墙边，随手抛给你一罐镇透的冰苏打水。沙漠第一缕金光漫进走廊，下一站飞哪儿，你们一人挑一半。',
-    };
-  }
-
-  if (coldness >= 4 && dannyBond <= 0) {
-    return {
-      id: 'lone-summit',
-      title: '终章 · 查士丁尼法典（孤峰）',
-      subtitle: 'WSOP 主赛金手链加冕 · 四大满贯独行者',
-      body: '漫天金纸落定，连冷面的 Phil Ivey 都起身与你握手致意。你谢绝了所有夜店香槟邀约，把镶满碎钻的 WSOP 主赛金手链塞进旧双肩包内袋。清晨五点的拉斯维加斯大道空旷安静，盲注从 0 BB 重新发牌。',
-    };
-  }
-
-  if (dannyBond >= 3) {
-    return {
-      id: 'new-peak-brothers',
-      title: '终章 · 破晓归家（沙漠晨光）',
-      subtitle: '世界冠军金手链 · 穿过风沙重见天日',
-      body: '清晨五点走出马蹄铁赛场，你在沙漠晨风里掏出手机，大拇指终于按下了右上角那个悬了整整十八个月的视频通话键。老妈和戴着老花镜的老陈头同时挤进镜头——你举起手腕上的金手链笑道：「妈，爸，这趟远门走完了，下礼拜飞回来吃饭。」',
-    };
-  }
-
-  return {
-    id: 'sunlit-horizon',
-    title: '终章 · 荒漠独峰（孑然传奇）',
-    subtitle: '现代扑克四大满贯得主 · 合上黑色硬壳方格本',
-    body: '你合上那本从阿罕布拉一楼车库带出来的黑色硬壳方格本，推开玻璃门独自迎向莫哈韦清晨滚烫的热风。比佛利半山的暴雨与廉价旅馆的霓虹早已留在身后，天地辽阔，来去自由。',
-  };
+  return resolveDawnEnding(career);
 }
 
 const RANK_SLANG = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];

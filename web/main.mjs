@@ -34,6 +34,7 @@ import { createTableDialogue } from './ui/dialogue.mjs';
 import { renderCareerHub, ORDERED_ENDGAME_STAGES } from './ui/vault.mjs';
 import { openChipInspector, showChipToast } from './ui/chips.mjs';
 import { resolveTrophySpec } from './ui/trophies.mjs';
+import { availableDawnChoices, recordDawnPick } from './core/story/canon-v4.mjs';
 import { stampBrand } from './brand.mjs';
 import { createDevInspector } from './ui/dev-mode.mjs';
 import { playGarageBustoutTakeover, playLaCardroomMontage } from './ui/table-montage.mjs';
@@ -2155,37 +2156,66 @@ function showCinematicStageFinale(summary) {
           ],
         });
       } else if (passed && settled.ending) {
-        cinema.showStageFinale({
-          eyebrow: 'POKER GRAND SLAM · WORLD CHAMPION OF POKER',
-          trophyId: 'bracelet',
-          trophyLabel: 'WSOP 世界冠军金手链 · 四大满贯',
-          stamp: '4-CROWN GRAND SLAM',
-          title: settled.ending.title,
-          stats: [
-            { label: '总手数', value: `${tournament.handsPlayed}` },
-            { label: '最终余额', value: `$${money(controller.career.bankroll)}` },
-          ],
-          beat: lastExitBeat || { line: settled.ending.body },
-          body: settled.ending.body,
-          actions: [
-            { label: '查看牌桌 / 复盘终局', onClick: () => viewLastTableHand() },
-            { label: '回溯其他人生节点 / 重温分支', onClick: () => openRewindPicker() },
-            {
-              label: '拨通家里的视频，迎接破晓 →',
-              primary: true,
-              onClick: () => proceedAfterStageExit(() => {
-                if (!controller.career.seenScreenlife?.sl_5_4_post_grand_slam) {
-                  runScreenlife('sl_5_4_post_grand_slam', {
-                    markSeen: true,
-                    onAfter: () => openTitleScreen(),
-                  });
-                } else {
-                  openTitleScreen();
-                }
-              }),
-            },
-          ],
-        });
+        const finaleStats = [
+          { label: '总手数', value: `${tournament.handsPlayed}` },
+          { label: '最终余额', value: `$${money(controller.career.bankroll)}` },
+        ];
+        const showDawnEnding = ending => {
+          const line = ending.dannyCoda ? `${ending.body} ${ending.dannyCoda.text}` : ending.body;
+          cinema.showStageFinale({
+            eyebrow: 'WORLD CHAMPION OF POKER · DAWN',
+            trophyId: 'bracelet',
+            trophyLabel: 'WSOP 世界冠军金手链 · 第三座奖杯',
+            stamp: 'THIRD CROWN',
+            title: ending.title,
+            stats: finaleStats,
+            beat: { line },
+            body: line,
+            actions: [
+              { label: '查看牌桌 / 复盘终局', onClick: () => viewLastTableHand() },
+              { label: '回溯其他人生节点 / 重温分支', onClick: () => openRewindPicker() },
+              {
+                label: '天亮了 →',
+                primary: true,
+                onClick: () => proceedAfterStageExit(() => {
+                  if (ending.id === 'ending-sunken-ring' && !controller.career.seenScreenlife?.sl_5_4_post_grand_slam) {
+                    runScreenlife('sl_5_4_post_grand_slam', {
+                      markSeen: true,
+                      onAfter: () => openTitleScreen(),
+                    });
+                  } else {
+                    openTitleScreen();
+                  }
+                }),
+              },
+            ],
+          });
+        };
+        const dawnChoices = availableDawnChoices(controller.career);
+        if (dawnChoices.length > 1 && (controller.career.axes?.dawnPick || 'none') === 'none') {
+          cinema.showStageFinale({
+            eyebrow: 'DAWN · 05:12',
+            trophyId: 'bracelet',
+            trophyLabel: 'WSOP 世界冠军金手链 · 第三座奖杯',
+            stamp: 'THIRD CROWN',
+            title: '她把手机还给他',
+            stats: finaleStats,
+            beat: { line: lastExitBeat?.line || '锁屏上堆着三十七条通知。' },
+            body: '锁屏上堆着三十七条通知。',
+            actions: dawnChoices.map(choice => ({
+              label: choice.opens,
+              onClick: () => {
+                recordDawnPick(controller.career, choice.id);
+                const ending = careerCore.resolveEnding(controller.career);
+                controller.career.endingId = ending.id;
+                controller.save();
+                showDawnEnding(ending);
+              },
+            })),
+          });
+        } else {
+          showDawnEnding(settled.ending);
+        }
       } else if (passed) {
         const rankLabel = tournament.finishRank === 1 ? 'CHAMPION · 冠军' : `RANK #${tournament.finishRank} · 晋级`;
         const extra = [
@@ -2196,8 +2226,8 @@ function showCinematicStageFinale(summary) {
           ? `本场 ${tournament.handsPlayed} 手，顺利拿下下一站正赛入场资格，余额 $${money(controller.career.bankroll)}。`
           : `本场 ${tournament.handsPlayed} 手，净入账 +$${money(settled.heroShare)}${extra ? `（${extra}）` : ''}，余额 $${money(controller.career.bankroll)}。`;
         const baseBody = script?.winFinale?.body ? `${script.winFinale.body} ${settleLine}` : settleLine;
-        const earnedTrophy = (tournament.finishRank === 1 || stage?.crownTitle || stage?.id === '5-4')
-          ? resolveTrophySpec({ stageId: stage?.id, trophyLabel: stage?.crownTitle || stage?.title })
+        const earnedTrophy = stage?.crownTitle
+          ? resolveTrophySpec({ stageId: stage.id, trophyLabel: stage.crownTitle })
           : null;
         cinema.showStageFinale({
           eyebrow: script?.winFinale?.eyebrow || stage?.title || tournament.title,

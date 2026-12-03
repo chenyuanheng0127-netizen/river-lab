@@ -1,4 +1,4 @@
-// Tournament trophies — four Grand Slam museum sculptures, seven circuit trophies, and stage cups.
+// Tournament trophies — the three story-v4 career crowns, seven circuit trophies, and stage cups.
 // Matches the house language of chips.mjs: inline sculpted SVG with shared material defs, museum
 // alcoves in the trophy room, mini emblems in the lobby and notebook, a finale centerpiece on victory,
 // and a 3D-tilt spotlight inspector.
@@ -16,17 +16,17 @@ const reducedMotion = () => typeof document !== 'undefined' && (
 
 export const GRAND_SLAM_TROPHIES = Object.freeze([
   {
-    id: 'taipei',
+    id: 'sunday',
     group: 'grand',
-    stageId: '4-2',
-    matchLabels: ['WPT/APT 台北主赛冠军'],
-    plaque: 'TAIPEI · 4-2',
-    title: '青玉鎏银双耳尊',
-    event: 'WPT / APT 台北主赛',
-    crown: '大满贯第一冠 · 亚洲王冠',
-    craft: '台湾青玉底座 · 925 铸银莲瓣杯身 · 鎏金卷云双耳',
-    flavor: '破除线下紧绷心魔后的第一座阳光奖杯。夜灯照在青玉底座上，那一晚你第一次不再回头找退路。',
-    condition: '在生涯第 4-2 章「WPT / APT 台北主赛」夺冠晋级。',
+    stageId: '1-3',
+    matchLabels: ['线上周日赏金赛冠军'],
+    plaque: 'SUNDAY · 1-3',
+    title: '黑金猎手徽盾',
+    event: 'GGPoker $525 周日赏金猎人赛',
+    crown: '第一座奖杯 · 线上',
+    craft: '黑曜徽盾 · 交叉双刃 · 红宝石赏金徽',
+    flavor: '那个通宵把 ID 打进榜单第一页的黎明，桌边只有一杯凉透的咖啡。',
+    condition: '在生涯第 1-3 章「周日赏金猎人赛」夺冠。',
   },
   {
     id: 'barcelona',
@@ -36,23 +36,10 @@ export const GRAND_SLAM_TROPHIES = Object.freeze([
     plaque: 'BARCELONA · 4-3',
     title: '曜银黑桃尖碑',
     event: 'EPT 巴塞罗那 €5,300 主赛',
-    crown: '大满贯第二冠 · 欧洲王冠',
+    crown: '第二座奖杯 · 欧洲',
     craft: '黑曜板岩阶座 · 铂银与香槟金双面切棱黑桃',
     flavor: '奥林匹克港的海风带着盐味。顶住欧洲高密度 4-Bet 防线之后，曜银黑桃在直播灯下折出冷光。',
     condition: '在生涯第 4-3 章「EPT 巴塞罗那主赛」夺冠晋级。',
-  },
-  {
-    id: 'trident',
-    group: 'grand',
-    stageId: '5-2',
-    matchLabels: ['Triton $100K 三叉戟金杯'],
-    plaque: 'JEJU · $100K',
-    title: '玄武岩纯金三叉戟',
-    event: 'Triton $100,000 超级豪客主赛',
-    crown: '大满贯第三冠 · 三叉戟金杯',
-    craft: '济州六棱玄武岩柱 · 24K 铸金海浪护托 · 倒刺三刃戟锋',
-    flavor: '十万美金深水之巅。济州玄武岩托着纯金三叉戟，从此牌桌上再无人敢把你当作线上来的过客。',
-    condition: '在生涯第 5-2 章「Triton $100K 超级豪客主赛」摘冠。',
   },
   {
     id: 'bracelet',
@@ -62,7 +49,7 @@ export const GRAND_SLAM_TROPHIES = Object.freeze([
     plaque: 'WSOP · MAIN',
     title: '世界冠军金手链',
     event: 'WSOP $10,000 世界锦标赛主赛',
-    crown: '大满贯终冠 · 世界冠军',
+    crown: '第三座奖杯 · 世界冠军',
     craft: '18K 金古巴链环 · 密镶白钻冠徽 · 乌金珐琅黑桃 A · 酒红绒枕',
     flavor: '万人主赛的终极答案。把金手链扣在手腕上走进维加斯晨光，一路所有筹码终于落下定音。',
     condition: '在生涯终章第 5-4 章「WSOP $10,000 主赛决赛桌」夺得世界冠军。',
@@ -169,24 +156,10 @@ export function resolveTrophySpec({ stageId = '', quickId = '', trophyLabel = ''
     const byLabel = GRAND_SLAM_TROPHIES.find(t => t.matchLabels.includes(trophyLabel));
     if (byLabel) return byLabel;
   }
-  // Story-matched trophy silhouettes for non-Grand-Slam 1st-place career stages
+  // Legacy stage cups saved by pre-v4 careers (v4 only awards the three crowns above)
   const st = STAGES.find(s => s.id === stageId || s.title === trophyLabel || s.crownTitle === trophyLabel);
   const sid = stageId || st?.id || '';
   const name = trophyLabel || st?.crownTitle || st?.title || '巡回分站冠军杯';
-  if (sid === '1-3') {
-    return {
-      id: 'q-pko',
-      group: 'stage',
-      stageId: sid,
-      plaque: 'STAGE · 1-3',
-      title: name,
-      event: st?.title || '线上周日赏金赛',
-      crown: '生涯分站冠军',
-      craft: '黑金猎手徽盾 · 线上首冠纪念款',
-      flavor: '那个通宵把 ID 打进榜单第一页的黎明，桌边只有一杯凉透的咖啡。',
-      condition: '在生涯第 1-3 章夺得第 1 名。',
-    };
-  }
   if (sid === '4-1') {
     return {
       id: 'q-hu',
@@ -224,7 +197,7 @@ export function resolveTrophySpec({ stageId = '', quickId = '', trophyLabel = ''
     event: st?.title || name,
     crown: '生涯分站冠军',
     craft: '暗红漆木座 · 鎏金高脚冠军杯',
-    flavor: '每一座分站冠军，都是通往四大满贯路上的稳固基石。',
+    flavor: '旧存档里留下的一座分站冠军杯。',
     condition: '在生涯赛场夺得冠军。',
   };
 }
@@ -296,47 +269,6 @@ export function ensureTrophyDefs() {
 
 // ------------------------------------------------------------------ sculptures (viewBox 0 0 140 164)
 
-function drawTaipei(locked) {
-  const m = locked ? 'url(#trLockedMetal)' : 'url(#trSilverH)';
-  const g = locked ? '#4a4238' : 'url(#trGoldH)';
-  const j = locked ? 'url(#trLockedBase)' : 'url(#trJade)';
-  const w = locked ? '#171412' : 'url(#trWalnut)';
-  const hi = locked ? 'rgba(235,220,190,.12)' : 'rgba(255,255,255,.55)';
-  return `
-    ${locked ? '' : '<ellipse cx="70" cy="76" rx="54" ry="52" fill="url(#trHalo)"/>'}
-    <!-- Ground shadow -->
-    <ellipse cx="70" cy="150" rx="44" ry="7" fill="rgba(0,0,0,.55)"/>
-    <!-- Stepped walnut & Taiwanese celadon-jade plinth -->
-    <path d="M28 144h84l4 6H24z" fill="${w}"/>
-    <path d="M33 130h74l5 14H28z" fill="${j}" stroke="${hi}" stroke-width=".6" stroke-opacity=".35"/>
-    <path d="M40 123h60l4 7H36z" fill="${j}"/>
-    <rect x="52" y="133.5" width="36" height="7" rx="1" fill="${g}"/>
-    ${locked ? '' : '<line x1="56" y1="137" x2="84" y2="137" stroke="#2c1d08" stroke-width=".9" stroke-opacity=".65"/>'}
-    <!-- Twin S-scroll dragon/cloud handles -->
-    <path d="M42 52C20 48 16 68 25 80c6 8 15 8 19 15" fill="none" stroke="${m}" stroke-width="5.2" stroke-linecap="round"/>
-    <path d="M42 52C20 48 16 68 25 80c6 8 15 8 19 15" fill="none" stroke="${g}" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".7"/>
-    <path d="M98 52c22-4 26 16 17 28-6 8-15 8-19 15" fill="none" stroke="${m}" stroke-width="5.2" stroke-linecap="round"/>
-    <path d="M98 52c22-4 26 16 17 28-6 8-15 8-19 15" fill="none" stroke="${g}" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".7"/>
-    <circle cx="24" cy="56" r="3" fill="${g}"/>
-    <circle cx="116" cy="56" r="3" fill="${g}"/>
-    <!-- Pedestal foot & ringed stem -->
-    <path d="M49 123c3-8 10-12 13-19h16c3 7 10 11 13 19z" fill="${m}"/>
-    <rect x="61" y="96" width="18" height="8" rx="3" fill="${g}"/>
-    <path d="M58 96h24l-3 5H61z" fill="${m}"/>
-    <!-- Fluted lotus-petal chalice body -->
-    <path d="M35 42h70c-2 29-11 49-24 55H59C46 91 37 71 35 42z" fill="${m}"/>
-    <!-- Flared rim & interior bowl depth -->
-    <ellipse cx="70" cy="42" rx="35.5" ry="7.2" fill="${g}"/>
-    <ellipse cx="70" cy="42.5" rx="31.5" ry="5" fill="${locked ? '#131110' : '#2a241c'}"/>
-    <path d="M37 49c11 3.2 55 3.2 66 0" fill="none" stroke="${g}" stroke-width="2.4"/>
-    <!-- Sculpted lotus flutes & central Asian crest -->
-    <path d="M53 56c2 18 6 30 9 37M70 55v40M87 56c-2 18-6 30-9 37" fill="none" stroke="${hi}" stroke-width="1.1" stroke-opacity=".45"/>
-    <polygon points="70,60 77,69 70,79 63,69" fill="${g}" opacity=".9"/>
-    <polygon points="70,64 73.5,69 70,74 66.5,69" fill="${locked ? '#24201c' : '#fdf6dc'}" opacity=".85"/>
-    <!-- Specular blade highlight -->
-    <path d="M46 47c1 20 6 35 12 45" fill="none" stroke="${hi}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`;
-}
-
 function drawBarcelona(locked) {
   const left = locked ? '#322e2a' : 'url(#trSilverL)';
   const right = locked ? '#221f1c' : 'url(#trChampagne)';
@@ -368,36 +300,6 @@ function drawBarcelona(locked) {
     <polygon points="70,63 76,74 70,84 64,74" fill="${g}"/>
     <!-- Crisp vertical center ridge highlight -->
     <line x1="70" y1="22" x2="70" y2="100" stroke="${hi}" stroke-width="1.3" stroke-opacity=".75"/>`;
-}
-
-function drawTrident(locked) {
-  const g = locked ? 'url(#trLockedMetal)' : 'url(#trGoldH)';
-  const g2 = locked ? '#3c3630' : 'url(#trGold)';
-  const b = locked ? 'url(#trLockedBase)' : 'url(#trBasalt)';
-  const hi = locked ? 'rgba(235,220,190,.12)' : 'rgba(255,248,220,.78)';
-  return `
-    ${locked ? '' : '<ellipse cx="70" cy="68" rx="54" ry="56" fill="url(#trHalo)"/>'}
-    <ellipse cx="70" cy="151" rx="42" ry="7" fill="rgba(0,0,0,.6)"/>
-    <!-- Hexagonal Jeju volcanic basalt pedestal -->
-    <polygon points="35,148 44,122 96,122 105,148" fill="${b}" stroke="${g2}" stroke-width=".8" stroke-opacity=".5"/>
-    <polygon points="55,148 59,122 81,122 85,148" fill="rgba(255,255,255,.04)"/>
-    <rect x="42" y="120" width="56" height="4.5" rx="1" fill="${g}"/>
-    <rect x="52" y="133" width="36" height="6.5" rx="1" fill="${g}"/>
-    <!-- Trident fluted golden shaft & wave collar -->
-    <path d="M64 120l2-44h8l2 44z" fill="${g}"/>
-    <path d="M51 82c7-6 13-3 19-9 6 6 12 3 19 9-6 5-12 7-19 7s-13-2-19-7z" fill="${g2}" stroke="${hi}" stroke-width=".6" stroke-opacity=".4"/>
-    <!-- Left barbed sweeping prong -->
-    <path d="M66 84C52 80 39 70 36 52l-3-22 11 14-5 3c2 15 11 23 27 28z" fill="${g2}"/>
-    <path d="M33 30l-5 15 8-3z" fill="${g}"/>
-    <!-- Right barbed sweeping prong -->
-    <path d="M74 84c14-4 27-14 30-32l3-22-11 14 5 3c-2 15-11 23-27 28z" fill="${g2}"/>
-    <path d="M107 30l5 15-8-3z" fill="${g}"/>
-    <!-- Central razor-faceted spearhead -->
-    <path d="M70 14l9 22-4 5 2 39H63l2-39-4-5z" fill="${g}"/>
-    <path d="M70 14l9 22-4 5 2 39H70z" fill="rgba(0,0,0,.18)"/>
-    <line x1="70" y1="16" x2="70" y2="118" stroke="${hi}" stroke-width="1.3" stroke-opacity=".75"/>
-    <!-- Core obsidian jewel at the fork -->
-    <polygon points="70,74 75,81 70,88 65,81" fill="${locked ? '#181513' : 'url(#trObsidian)'}" stroke="${hi}" stroke-width=".9"/>`;
 }
 
 function drawBracelet(locked) {
@@ -531,11 +433,10 @@ function drawCircuit(id, locked) {
     <path d="M45 56c12 3.5 38 3.5 50 0" fill="none" stroke="${hi}" stroke-width="1.6" stroke-opacity=".5"/>`;
 }
 
-/** Inline sculpted SVG for any Grand Slam, Circuit, or Stage trophy. */
+/** Inline sculpted SVG for any career crown, Circuit, or Stage trophy. */
 export function trophySVG(id, { locked = false, compact = false } = {}) {
-  const body = id === 'taipei' ? drawTaipei(locked)
+  const body = id === 'sunday' ? drawCircuit('q-pko', locked)
     : id === 'barcelona' ? drawBarcelona(locked)
-    : id === 'trident' ? drawTrident(locked)
     : id === 'bracelet' ? drawBracelet(locked)
     : drawCircuit(id, locked);
   return `<svg class="trophy-svg ${locked ? 'is-locked' : 'is-won'} ${compact ? 'is-compact' : ''}" viewBox="0 0 140 164" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -609,8 +510,8 @@ export function renderTrophyHall(root, { career, session, sound } = {}) {
     <div class="trophy-hall">
       <div class="th-group">
         <div class="th-subhead">
-          <h4>四大满贯殿堂</h4>
-          <span class="num">${data.grandWon} / 4</span>
+          <h4>三座奖杯</h4>
+          <span class="num">${data.grandWon} / ${data.grandSlam.length}</span>
         </div>
         <div class="trophy-grid is-grand">${grandCards}</div>
       </div>

@@ -70,10 +70,9 @@ const CAST_META = [
   ['llin', 'Tony Lin', '1-3', '线上赏金赛对手', '留意他如何用大筹码施压短码。'],
   ['oldRay', '老 Ray', '2-1', '维加斯牌桌前辈', '会等对手下注，再看他收回手的节奏。'],
   ['sora', 'Sora', '2-1', '带着胶片相机的牌友', '少说话，记得每个人在转牌的下注尺寸。'],
-  ['yeGe', '烨哥', '2-3', '直播桌对手', '有位置时愿意跟一枪，把决定留到转牌。'],
-  ['marcus', 'Marcus', '3-1', '比佛利私局的常客', '前位平跟的底池尤其值得记下来。'],
-  ['victor', 'Victor', '3-1', '洛杉矶私局牌友', '身后还有跟注者时，小心他的挤压加注。'],
-  ['elena', 'Elena', '3-2', '私局东道主', '开口报价前会把整桌人的筹码数一遍。'],
+  ['vivian', '黎姐', '2-2', '直播局组局人', '笑着拿垃圾牌全下，三条街的故事常常对不上。'],
+  ['yeGe', '烨哥', '2-2', '直播桌对手', '有位置时愿意跟一枪，把决定留到转牌。'],
+  ['marcus', 'Marcus', '3-1', '黎姐的刀手', '前位平跟的底池尤其值得记下来。'],
   ['llinus', 'Linus Loeliger', '4-1', '线上高额桌对手', '大底池里，价值下注与诈唬看起来几乎一样。'],
   ['galfond', 'Phil Galfond', '4-1', '单挑桌对手', '河牌前会重新检查整条下注线。'],
   ['jungleman', 'Jungleman', '4-1', '高额单挑对手', '连续过牌后仍可能打出高强度反击。'],
@@ -87,10 +86,9 @@ const CAST_META = [
 ];
 
 const CROWNS = [
-  ['4-2', 'taipei', 'WPT/APT 台北主赛冠军', '青玉鎏银双耳尊 · 亚洲王冠'],
-  ['4-3', 'barcelona', 'EPT 巴塞罗那主赛冠军', '曜银黑桃尖碑 · 欧洲王冠'],
-  ['5-2', 'trident', 'Triton $100K 超级豪客主赛', '玄武岩纯金三叉戟'],
-  ['5-4', 'bracelet', 'WSOP $10,000 世界锦标赛主赛', '世界冠军金手链'],
+  ['1-3', 'sunday', 'GGPoker $525 周日赏金猎人赛', '黑金猎手徽盾 · 第一座奖杯'],
+  ['4-3', 'barcelona', 'EPT 巴塞罗那主赛冠军', '曜银黑桃尖碑 · 第二座奖杯'],
+  ['5-4', 'bracelet', 'WSOP $10,000 世界锦标赛主赛', '世界冠军金手链 · 第三座奖杯'],
 ];
 
 function careerPage(career) {
@@ -99,7 +97,7 @@ function careerPage(career) {
   return `<section class="dossier-record"><h4>Justin <small>ID · Justinian</small></h4>
     <dl><div><dt>生涯资金</dt><dd>$${money(career.bankroll)}</dd></div>
     <div><dt>已过关卡</dt><dd>${STAGES.filter(s => cleared.has(s.id)).length} / 16</dd></div></dl>
-    <h5>四项大满贯</h5><ol>${CROWNS.map(([id, trophyId, name, prize]) => `<li class="${cleared.has(id) ? 'won' : ''}">
+    <h5>三座奖杯</h5><ol>${CROWNS.map(([id, trophyId, name, prize]) => `<li class="${cleared.has(id) ? 'won' : ''}">
       <span class="dossier-seal dossier-trophy" aria-hidden="true">${trophySVG(trophyId, { locked: !cleared.has(id), compact: true })}</span><div><strong>${name}</strong>
       <small>${prize} · ${id}</small></div><em>${cleared.has(id) ? '已夺冠' : '待夺冠'}</em></li>`).join('')}</ol></section>`;
 }

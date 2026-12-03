@@ -4,6 +4,7 @@
 // secret redaction, and retrospective backfill for existing saves.
 
 import { scoreCards, categoryOf, rankOf, suitOf, parseCard } from './cards.mjs';
+import { canonicalEndingId, CROWN_STAGE_IDS } from './story/canon-v4.mjs';
 
 export const ACHIEVEMENT_CATEGORIES = [
   { id: 'story',    label: '公路生涯', desc: '跨越五幕十六章的公路里程碑与世界冠军王冠' },
@@ -48,9 +49,9 @@ const RAW_ACHIEVEMENTS = [
     category: 'story',
     tier: 'silver',
     title: '二十三块二毛',
-    subtitle: '遭遇河牌绝杀跌至 $23.20 谷底，携黑色硬壳方格本杀回一楼车库清台',
-    flavor: '把傲慢咽回肚里，翻开方格本第一页，每一颗跌进泥里的筹码都算数。',
-    conditionHint: '经历第 1-2 章清零谷底后携方格本杀回清台并结清借款或通关 1-2',
+    subtitle: '遭遇河牌绝杀跌至 $23.20 谷底，第二晚先看一个钟头，再杀回一楼车库清台',
+    flavor: '把傲慢咽回肚里，坐在小板凳上看完一个钟头，每一颗跌进泥里的筹码都算数。',
+    conditionHint: '经历第 1-2 章清零谷底后杀回清台并结清借款或通关 1-2',
     secret: false,
     progressMax: null,
   },
@@ -95,10 +96,10 @@ const RAW_ACHIEVEMENTS = [
     iconId: 'stopwatch_480',
     category: 'story',
     tier: 'gold',
-    title: '四点八秒掉马',
-    subtitle: '焦点桌零重开或以第一名收官，凭 4.80 秒肌肉记忆抓诈惊动全场',
-    flavor: '暗室里练成骨髓节拍的 4.80 秒，在聚光灯下只响了一拍，便惊动整座赛场。',
-    conditionHint: '以第 1 名或零重开通关第 2-3 章《四点八秒》',
+    title: '尼卡',
+    subtitle: '世界大赛六人焦点桌拆穿名将三枪，围栏外第一次有人喊出你的 ID',
+    flavor: '同一场暴动在梦里又放了一遍，这一次画面里多了一个人。',
+    conditionHint: '以第 1 名或零重开通关第 2-3 章《尼卡》',
     secret: false,
     progressMax: null,
   },
@@ -131,10 +132,10 @@ const RAW_ACHIEVEMENTS = [
     iconId: 'crown_taipei',
     category: 'story',
     tier: 'gold',
-    title: '台北冬雨 · 亚洲王冠',
-    subtitle: '十一月雨夜杀入最终单挑并登顶，捧起 WPT/APT 台北主赛金杯',
-    flavor: '一碗滚烫的半筋半肉牛肉面驱散旧日寒意，阳光裁判桌上的第一座金杯分量刚好。',
-    conditionHint: '以第 1 名夺冠通关第 4-2 章《台北冬雨》',
+    title: '八德路木头鸡',
+    subtitle: '台北主赛止步三人圈，冬雨里的牛肉面摊上学会不急',
+    flavor: '柱子上那只木头公鸡看了一整夜，十万美金跟碗里的卤蛋一个分量。',
+    conditionHint: '通关第 4-2 章《纪渻子》',
     secret: false,
     progressMax: null,
   },
@@ -143,7 +144,7 @@ const RAW_ACHIEVEMENTS = [
     iconId: 'crown_barcelona',
     category: 'story',
     tier: 'gold',
-    title: '地中海白帆 · 欧洲王冠',
+    title: '地中海白帆 · 第二座奖杯',
     subtitle: '在海滨电视主舞台力压群雄夺魁，摘下 EPT 巴塞罗那桂冠',
     flavor: '奥林匹克港的海风与刺眼白墙之间，所有旧账都摊开在明亮的公共牌面上。',
     conditionHint: '以第 1 名夺冠通关第 4-3 章《巴塞罗那阳光》',
@@ -155,10 +156,10 @@ const RAW_ACHIEVEMENTS = [
     iconId: 'crown_trident',
     category: 'story',
     tier: 'diamond',
-    title: '西归浦玄武岩 · 三叉戟',
-    subtitle: '在济州岛全球直播聚光灯下单挑夺魁，高举 Triton 十万刀主赛三叉戟',
-    flavor: '黑色火山岩海岸线外海浪翻涌，八路镜头见证旧敌落幕与纯金三叉戟加冕。',
-    conditionHint: '以第 1 名夺冠通关第 5-2 章《三叉戟》',
+    title: '输得起',
+    subtitle: '十万美金豪客主赛第一天就撞上一手冷牌出局',
+    flavor: '没有阴谋，没有故事，就是德州扑克。走廊里那张登机牌是真的。',
+    conditionHint: '通关第 5-2 章《三叉戟》',
     secret: true,
     progressMax: null,
   },
@@ -167,12 +168,12 @@ const RAW_ACHIEVEMENTS = [
     iconId: 'grand_slam_bracelet',
     category: 'story',
     tier: 'prismatic',
-    title: '查士丁尼大满贯',
-    subtitle: '集齐台北、巴塞罗那、济州岛三冠，再于拉斯维加斯主赛夺魁加冕金手链',
-    flavor: '合上那本从阿罕布拉一楼车库带出来的黑色方格本，四座巅峰王冠尽数归位。',
-    conditionHint: '通关全部四座大满贯主赛（4-2 / 4-3 / 5-2 / 5-4）并在第 5-4 章夺冠',
+    title: '三座奖杯',
+    subtitle: '线上周日赛、巴塞罗那主赛、世界主赛金手链',
+    flavor: '架子上只有三座杯子，剩下的都在那部手机里。',
+    conditionHint: '拿下第 1-3、4-3、5-4 章的三座奖杯',
     secret: false,
-    progressMax: 4,
+    progressMax: 3,
   },
 
   // ============================ 2. MYSTERY · 暗线抉择 (10) ============================
@@ -243,7 +244,7 @@ const RAW_ACHIEVEMENTS = [
     tier: 'diamond',
     title: '十二点与三点的暗记',
     subtitle: '复盘钟面护牌筹码方位，还原三人迷局真相',
-    flavor: '十二点与三点两道无声指针，把那夜半山迷雾里的牌桌玄机钉在了方格本上。',
+    flavor: '十二点与三点两道无声指针，把那夜半山迷雾里的牌桌玄机钉进了记忆。',
     conditionHint: '在复盘工具中完成钟面护牌筹码推理并锁定暗记真相',
     secret: true,
     progressMax: null,
@@ -265,10 +266,10 @@ const RAW_ACHIEVEMENTS = [
     iconId: 'white_civic_dawn',
     category: 'mystery',
     tier: 'prismatic',
-    title: '驶离喧嚣',
-    subtitle: '两杯热美式与白色旧思域，驶向莫哈韦晨光公路',
-    flavor: '避开喧闹的香槟与闪光灯，把整座不夜城留在后视镜里，清晨公路刚好只容得下两个人。',
-    conditionHint: '达成终章真结局《驶离喧嚣》',
+    title: '秘史',
+    subtitle: '破晓时点开她的稿子：写吧，写全',
+    flavor: '白天写战记，夜里写秘史。一条往西的公路，或者街角咖啡馆里碰一下纸杯。',
+    conditionHint: '达成终章结局《秘史》',
     secret: true,
     progressMax: null,
   },
@@ -277,10 +278,10 @@ const RAW_ACHIEVEMENTS = [
     iconId: 'ice_spade_throne',
     category: 'mystery',
     tier: 'diamond',
-    title: '孤高寒峰',
-    subtitle: '关掉满屏祝贺独揽荒漠日出，立于最高最冷之巅',
-    flavor: '当年怕摔碎的年轻人，终究亲手把自己锻造成了牌坛最高、也最冷的一座山峰。',
-    conditionHint: '达成终章结局《孤高寒峰》',
+    title: '紫袍与空宫',
+    subtitle: '披上那件深紫色外套坐上主位，或者什么都不点，独坐干涸的泳池',
+    flavor: '战绩页上是一份完美的战记，没有人替他写秘史。',
+    conditionHint: '达成终章结局《紫袍》或《空宫》',
     secret: true,
     progressMax: null,
   },
@@ -289,10 +290,10 @@ const RAW_ACHIEVEMENTS = [
     iconId: 'beijing_boarding_pass',
     category: 'mystery',
     tier: 'gold',
-    title: '卸甲归京',
-    subtitle: '卸下传奇盔甲踏上归家航程，或与生死战友清茶道别',
-    flavor: '仗已经打赢了，把金手链收进旧双肩包，该飞回北京陪二老吃顿热饭，或与战友各赴高处。',
-    conditionHint: '达成终章《越洋归家》或《清醒独行》结局',
+    title: '沉戒',
+    subtitle: '把奖金填进书房里的窟窿，飞回北京打一手塑料筹码',
+    flavor: '这一次，海没有把戒指还回来。凌晨三点，书房的灯第一次是灭的。',
+    conditionHint: '达成终章结局《沉戒》',
     secret: true,
     progressMax: null,
   },
@@ -493,32 +494,12 @@ const DEFAULT_COUNTERS = {
   coachCorrect: 0,
 };
 
-const TRUE_ENDING_IDS = new Set([
-  'true-ending-drive-away',
-  'true_ending_drive_away',
-  'true-highway',
-  'true_highway',
-]);
-
-const COLD_PEAK_ENDING_IDS = new Set([
-  'lone-summit',
-  'lone_summit',
-  'cold-peak',
-  'cold_peak',
-  'sunlit-horizon',
-  'sunlit_horizon',
-]);
-
-const HOMECOMING_ENDING_IDS = new Set([
-  'homecoming-beijing',
-  'homecoming_beijing',
-  'allies-dawn-coffee',
-  'allies_dawn_coffee',
-  'new-peak-brothers',
-  'new_peak_brothers',
-  'homecoming',
-  'clear-eyed-allies',
-]);
+const ENDING_ACHIEVEMENT = {
+  'ending-secret-history': 'ach_end_true_highway',
+  'ending-purple-robe': 'ach_end_cold_peak',
+  'ending-empty-palace': 'ach_end_cold_peak',
+  'ending-sunken-ring': 'ach_end_homecoming',
+};
 
 // Non-serializing guards so calling evaluateHandAchievements twice on the same
 // completed hand (e.g. hand end + voluntary showBluff) never double-counts stats.
@@ -1100,13 +1081,12 @@ export function evaluateCareerAchievements(session, ctx = {}) {
   if (experienced32) tryUnlock(newlyUnlocked, session, 'ach_ch32_ten_dollar_gas', { stageId: '3-2' });
 
   if (hasStage('4-1')) tryUnlock(newlyUnlocked, session, 'ach_ch41_redline', { stageId: '4-1' });
-  if (wonFirstPlace('4-2')) tryUnlock(newlyUnlocked, session, 'ach_crown_taipei', { stageId: '4-2' });
+  if (hasStage('4-2')) tryUnlock(newlyUnlocked, session, 'ach_crown_taipei', { stageId: '4-2' });
   if (wonFirstPlace('4-3')) tryUnlock(newlyUnlocked, session, 'ach_crown_barcelona', { stageId: '4-3' });
-  if (wonFirstPlace('5-2')) tryUnlock(newlyUnlocked, session, 'ach_crown_trident', { stageId: '5-2' });
+  if (hasStage('5-2')) tryUnlock(newlyUnlocked, session, 'ach_crown_trident', { stageId: '5-2' });
 
   const endingId = career.endingId || summary?.settled?.ending?.id || null;
-  const allFourCrowns = hasStage('4-2') && hasStage('4-3') && hasStage('5-2') && wonFirstPlace('5-4');
-  if (allFourCrowns) {
+  if (CROWN_STAGE_IDS.every(hasStage) && wonFirstPlace('5-4')) {
     tryUnlock(newlyUnlocked, session, 'ach_grand_slam', { stageId: '5-4' });
   }
 
@@ -1176,16 +1156,8 @@ export function evaluateCareerAchievements(session, ctx = {}) {
     tryUnlock(newlyUnlocked, session, 'ach_iron_ledger', { stageId: career.currentStageId || '4-2' });
   }
 
-  if (endingId) {
-    const eid = String(endingId);
-    if (TRUE_ENDING_IDS.has(eid)) {
-      tryUnlock(newlyUnlocked, session, 'ach_end_true_highway', { stageId: '5-4' });
-    } else if (COLD_PEAK_ENDING_IDS.has(eid)) {
-      tryUnlock(newlyUnlocked, session, 'ach_end_cold_peak', { stageId: '5-4' });
-    } else if (HOMECOMING_ENDING_IDS.has(eid)) {
-      tryUnlock(newlyUnlocked, session, 'ach_end_homecoming', { stageId: '5-4' });
-    }
-  }
+  const endingAch = ENDING_ACHIEVEMENT[canonicalEndingId(endingId)];
+  if (endingAch) tryUnlock(newlyUnlocked, session, endingAch, { stageId: '5-4' });
 
   // ---------- 3. Tournament Phoenix Comeback & Retrospective Poker Backfill ----------
   if (summary && summaryPassed && summary.tournament && summary.tournament.format !== 'collusion') {
@@ -1264,7 +1236,7 @@ export function evaluateCareerAchievements(session, ctx = {}) {
 
 function buildProgress(ach, { counters, crownsCleared, quickWinCount, clearedPuzzles, sPuzzles, handsPlayed, coachCorrect, unlocked }) {
   if (ach.progressMax == null) return null;
-  if (ach.id === 'ach_grand_slam') return { current: unlocked ? 4 : Math.min(4, crownsCleared), max: 4 };
+  if (ach.id === 'ach_grand_slam') return { current: unlocked ? CROWN_STAGE_IDS.length : Math.min(CROWN_STAGE_IDS.length, crownsCleared), max: CROWN_STAGE_IDS.length };
   if (ach.id === 'ach_poker_first_pot') return { current: unlocked ? 10 : Math.min(10, counters.handsWon || 0), max: 10 };
   if (ach.id === 'ach_poker_show_bluff') return { current: unlocked ? 3 : Math.min(3, counters.heroBluffsShown || 0), max: 3 };
   if (ach.id === 'ach_poker_soul_read') return { current: unlocked ? 2 : Math.min(2, counters.riverHeroCalls || 0), max: 2 };
@@ -1290,7 +1262,7 @@ export function getAchievementSummary(session) {
   const counters = state.counters || DEFAULT_COUNTERS;
 
   const completedSet = new Set(Array.isArray(career?.completedStages) ? career.completedStages : []);
-  const crownsCleared = ['4-2', '4-3', '5-2', '5-4'].filter(id => completedSet.has(id) || Boolean(career?.stageResults?.[id])).length;
+  const crownsCleared = CROWN_STAGE_IDS.filter(id => completedSet.has(id) || Boolean(career?.stageResults?.[id])).length;
   const quickWinCount = countQuickWins(counters);
   const { clearedCount: clearedPuzzles, sCount: sPuzzles } = getPuzzleStats(career);
   const handsPlayed = Math.max(counters.handsPlayed, countSessionHands(fullSession));

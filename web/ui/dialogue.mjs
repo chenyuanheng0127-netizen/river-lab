@@ -328,7 +328,7 @@ export function createTableDialogue(stageEl) {
       if (inkLine) line = inkLine;
     }
     let forceCollusionBubble = false;
-    if (game.collusionActive && !facing && ['Elena', 'Marcus', 'Victor'].includes(p.name)) {
+    if (game.collusionActive && !facing && ['Sora', '黎姐', 'Elena', 'Marcus', 'Victor'].includes(p.name)) {
       const tellPool = p.name === 'Marcus'
         ? COLLUSION_TELLS.chip_touch
         : COLLUSION_TELLS.drink_pass;

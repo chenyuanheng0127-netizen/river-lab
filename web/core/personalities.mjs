@@ -125,7 +125,7 @@ export const CAREER_CAST = {
     personality: style({ tier: 'genius', open: 1.24, flat: .18, threeBet: 1.48, bluff3: 1.46, fourBet: 1.38, aggression: 1.34, bluff: 1.3, raise: 1.38, trap: .3, thin: .04, overbet: .52, discipline: 1.0, exploit: 1.3, noise: .01, tiltProne: .08, blockerSkill: .95, cappedPunish: .92, tellExploit: .98, checkRaiseProt: .9, icmSkill: .94, bountySkill: .86, tempo: 1.0 }),
   },
   elenaTrap: {
-    id: 'elenaTrap', name: 'Elena', role: '比佛利闭门局庄家（Sora 真身）', color: '#d47c8e', playbook: 'counter', risk: .9, aggression: .94, looseness: .66,
+    id: 'elenaTrap', name: 'Sora', role: '被黎姐强令上桌的女牌手（欠分合约）', color: '#d47c8e', playbook: 'counter', risk: .9, aggression: .94, looseness: .66,
     personality: style({ tier: 'genius', open: 1.3, flat: .26, threeBet: 1.72, bluff3: 1.68, fourBet: 1.52, aggression: 1.4, bluff: 1.38, raise: 1.48, trap: .36, thin: .04, overbet: .58, discipline: 1.0, exploit: 1.32, noise: .009, tiltProne: .04, blockerSkill: .96, cappedPunish: .96, tellExploit: .98, checkRaiseProt: .92, collusionTeam: 'beverly' }),
   },
   marcus: {
@@ -135,6 +135,14 @@ export const CAREER_CAST = {
   marcusTrap: {
     id: 'marcusTrap', name: 'Marcus', role: '比佛利伙牌前位搭档', color: '#7a8ea8', playbook: 'pressure', risk: .88, aggression: .92, looseness: .66,
     personality: style({ tier: 'genius', open: 1.28, flat: .34, threeBet: 1.72, bluff3: 1.65, fourBet: 1.48, aggression: 1.36, bluff: 1.4, raise: 1.45, trap: .32, overbet: .52, discipline: .96, exploit: 1.25, noise: .012, tiltProne: .2, blockerSkill: .88, cappedPunish: .9, tellExploit: .9, checkRaiseProt: .84, collusionTeam: 'beverly' }),
+  },
+  vivian: {
+    id: 'vivian', name: '黎姐', role: '华人社交组局红人 · 双天鹅胸针', color: '#c99a6b', playbook: 'elastic', risk: .82, aggression: .86, looseness: .84,
+    personality: style({ tier: 'pro', open: 1.42, flat: .34, threeBet: 1.1, aggression: 1.24, bluff: 1.48, raise: 1.2, sticky: .3, overbet: .46, discipline: .78, exploit: 1.05, noise: .024, tiltProne: .35, blockerSkill: .6, cappedPunish: .62, tellExploit: .8 }),
+  },
+  vivianTrap: {
+    id: 'vivianTrap', name: '黎姐', role: '穆赫兰道做马庄家', color: '#c99a6b', playbook: 'pressure', risk: .86, aggression: .9, looseness: .8,
+    personality: style({ tier: 'genius', open: 1.36, flat: .3, threeBet: 1.6, bluff3: 1.55, fourBet: 1.3, aggression: 1.3, bluff: 1.42, raise: 1.36, overbet: .5, discipline: .9, exploit: 1.2, noise: .016, blockerSkill: .78, cappedPunish: .8, tellExploit: .86, collusionTeam: 'beverly' }),
   },
   victorTrap: {
     id: 'victorTrap', name: 'Victor', role: '比佛利暖场桌挤压枪手', color: '#b58d6b', playbook: 'pressure', risk: .82, aggression: .88, looseness: .6,

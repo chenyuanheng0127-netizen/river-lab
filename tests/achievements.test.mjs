@@ -698,18 +698,22 @@ test('Story (12): every stage milestone unlocks accurately including #1 crown re
     assert.equal(unlocked.length, 1, `stage ${stageId} alone should unlock only ${achId}, got ${unlocked}`);
   }
 
-  // Crown stage finished #2 does NOT unlock #1 crown achievement
-  const secondPlaceTaipei = makeSession({ completedStages: ['4-2'], stageResults: { '4-2': { rank: 2 } } });
-  assert.deepEqual(idsOf(evaluateCareerAchievements(secondPlaceTaipei)), []);
+  // Crown stage finished #2 does NOT unlock the Barcelona crown achievement
+  const secondPlaceBarcelona = makeSession({ completedStages: ['4-3'], stageResults: { '4-3': { rank: 2 } } });
+  assert.deepEqual(idsOf(evaluateCareerAchievements(secondPlaceBarcelona)), []);
 
-  // Grand slam requires ALL FOUR crowns (4-2, 4-3, 5-2, 5-4 #1), NOT 5-4 alone!
+  // Taipei (3rd place by design) and Triton (Day 1 bust) unlock on clearing the chapter, regardless of rank
+  const thirdPlaceTaipei = makeSession({ completedStages: ['4-2'], stageResults: { '4-2': { rank: 3 } } });
+  assert.deepEqual(idsOf(evaluateCareerAchievements(thirdPlaceTaipei)), ['ach_crown_taipei']);
+
+  // The three-crown medal requires 1-3, 4-3 and 5-4 (#1), NOT 5-4 alone, and no longer needs 4-2 / 5-2
   const only54 = makeSession({ completedStages: ['5-4'], stageResults: { '5-4': { rank: 1 } } });
   assert.ok(!idsOf(evaluateCareerAchievements(only54)).includes('ach_grand_slam'));
-  const all4 = makeSession({
-    completedStages: ['4-2', '4-3', '5-2', '5-4'],
-    stageResults: { '4-2': { rank: 1 }, '4-3': { rank: 1 }, '5-2': { rank: 1 }, '5-4': { rank: 1 } },
+  const all3 = makeSession({
+    completedStages: ['1-3', '4-3', '5-4'],
+    stageResults: { '1-3': { rank: 1 }, '4-3': { rank: 1 }, '5-4': { rank: 1 } },
   });
-  assert.ok(idsOf(evaluateCareerAchievements(all4)).includes('ach_grand_slam'));
+  assert.ok(idsOf(evaluateCareerAchievements(all3)).includes('ach_grand_slam'));
 
   // ach_ch12_twenty_three requires ch12BustoutDone && (originFundRepaid || originLoanRepaid || 1-2 completed)
   const noBustout = makeSession({ completedStages: ['1-2'], axes: { ch12BustoutDone: false, originFundRepaid: true } });
@@ -806,35 +810,36 @@ test('Mystery #13–#19: origin funds, family mirror (FAMILY>=3 + deep talk), wi
   }
 });
 
-test('Endings #20–#22: real resolveEnding() outputs map cleanly to True Highway, Cold Peak, and Homecoming', () => {
-  const crowns = ['4-2', '4-3', '5-2', '5-4'];
-  const sTrue = makeSession({ completedStages: crowns, axes: { zoey: 75, zoeyRomance: true, ego: 40 } });
-  sTrue.career.endingId = resolveEnding(sTrue.career).id;
-  assert.equal(sTrue.career.endingId, 'true-ending-drive-away');
-  const trueIds = idsOf(evaluateCareerAchievements(sTrue));
-  assert.ok(trueIds.includes('ach_grand_slam'));
-  assert.ok(trueIds.includes('ach_end_true_highway'));
-  assert.ok(!trueIds.includes('ach_end_cold_peak') && !trueIds.includes('ach_end_homecoming'));
+test('Endings #20–#22: the four story-v4 dawn endings map onto the three ending medals (legacy ids still count)', () => {
+  const crowns = ['1-3', '4-3', '5-4'];
+  const sSecret = makeSession({ completedStages: crowns, axes: { zoey: 75, zoeyRomance: true, rep: 60, dawnPick: 'secretHistory' } });
+  sSecret.career.endingId = resolveEnding(sSecret.career).id;
+  assert.equal(sSecret.career.endingId, 'ending-secret-history');
+  const secretIds = idsOf(evaluateCareerAchievements(sSecret));
+  assert.ok(secretIds.includes('ach_grand_slam'));
+  assert.ok(secretIds.includes('ach_end_true_highway'));
+  assert.ok(!secretIds.includes('ach_end_cold_peak') && !secretIds.includes('ach_end_homecoming'));
 
-  const sPeak = makeSession({ completedStages: crowns, axes: { zoey: 20, ego: 80, rep: 60 } });
-  sPeak.career.endingId = resolveEnding(sPeak.career).id;
-  assert.equal(sPeak.career.endingId, 'lone-summit');
-  const peakIds = idsOf(evaluateCareerAchievements(sPeak));
-  assert.ok(peakIds.includes('ach_grand_slam'));
-  assert.ok(peakIds.includes('ach_end_cold_peak'));
+  const sPurple = makeSession({ completedStages: crowns, axes: { soraWarmth: 8, ego: 80, dawnPick: 'purpleRobe' } });
+  sPurple.career.endingId = resolveEnding(sPurple.career).id;
+  assert.equal(sPurple.career.endingId, 'ending-purple-robe');
+  assert.ok(idsOf(evaluateCareerAchievements(sPurple)).includes('ach_end_cold_peak'));
 
-  const sHome = makeSession({ completedStages: crowns, axes: { zoey: 30, ego: 40, family: 3, dadOptionTalkDeep: true } });
+  const sEmpty = makeSession({ completedStages: crowns, axes: { zoey: 20, ego: 50, rep: 30 } });
+  sEmpty.career.endingId = resolveEnding(sEmpty.career).id;
+  assert.equal(sEmpty.career.endingId, 'ending-empty-palace');
+  assert.ok(idsOf(evaluateCareerAchievements(sEmpty)).includes('ach_end_cold_peak'));
+
+  const sHome = makeSession({ completedStages: crowns, axes: { zoey: 30, ego: 40, family: 3, dadOptionTalkDeep: true, dawnPick: 'sunkenRing' } });
   sHome.career.endingId = resolveEnding(sHome.career).id;
-  assert.equal(sHome.career.endingId, 'homecoming-beijing');
+  assert.equal(sHome.career.endingId, 'ending-sunken-ring');
   const homeIds = idsOf(evaluateCareerAchievements(sHome));
   assert.ok(homeIds.includes('ach_end_homecoming'));
   assert.ok(homeIds.includes('ach_family_mirror'));
 
-  const sAllies = makeSession({ completedStages: ['5-4'], axes: { zoey: 50, rep: 60, ego: 40, family: 0 } });
-  sAllies.career.endingId = resolveEnding(sAllies.career).id;
-  assert.equal(sAllies.career.endingId, 'allies-dawn-coffee');
-  const alliesIds = idsOf(evaluateCareerAchievements(sAllies));
-  assert.ok(alliesIds.includes('ach_end_homecoming'));
+  const sLegacy = makeSession({ completedStages: ['5-4'] });
+  sLegacy.career.endingId = 'homecoming-beijing';
+  assert.ok(idsOf(evaluateCareerAchievements(sLegacy)).includes('ach_end_homecoming'));
 });
 
 // ============================================================================

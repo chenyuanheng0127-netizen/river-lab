@@ -444,10 +444,11 @@ test('T5.2 Tier 4 Beverly 3-2 collusion trap stage (showcase + cooler climax) & 
     if (g.isCollusionShowcaseHand) showcaseSeen = true;
     if (g.isCoolerClimaxHand) {
       climaxSeen = true;
-      assert.deepEqual(g.players[0].hole.map(cardsMod.cardCode), ['As', 'Ks'], '3-2 climax hand deals As Ks to hero');
-      const elenaSeat = g.players.findIndex(p => p.name === 'Elena');
-      assert.ok(elenaSeat > 0);
-      assert.deepEqual(g.players[elenaSeat].hole.map(cardsMod.cardCode), ['Js', 'Ts'], '3-2 climax hand deals Js Ts to Elena');
+      assert.deepEqual(g.players[0].hole.map(cardsMod.cardCode), ['6s', '5s'], '3-2 god hand deals 6s 5s to hero');
+      const soraSeat = g.players.findIndex(p => p.profile?.id === 'elenaTrap');
+      assert.ok(soraSeat > 0);
+      assert.equal(g.players[soraSeat].name, 'Sora');
+      assert.deepEqual(g.players[soraSeat].hole.map(cardsMod.cardCode), ['Js', 'Ts'], '3-2 god hand deals Js Ts to Sora');
       let guard = 0;
       while (g.street !== 'complete' && ++guard < 120) {
         if (g.actor === 0) {
@@ -496,7 +497,7 @@ test('T5.3 createLocalController exposes startEndgameChallenge, skipTutorial, an
     ctl.on('onBlindUp', () => { hookCalls.onBlindUp++; });
     ctl.on('onBubbleOrKey', () => { hookCalls.onBubbleOrKey++; });
 
-    ctl.startCareerStage('2-1');
+    ctl.startCareerStage('2-3');
     assert.ok(hookCalls.onStageArrive >= 1, `onStageArrive hook must fire on startCareerStage (got ${hookCalls.onStageArrive})`);
 
     // Advance one hand to flop/complete and trigger blind-up + bubble spot cleanly
@@ -516,9 +517,9 @@ test('T5.3 createLocalController exposes startEndgameChallenge, skipTutorial, an
       await new Promise(r => setTimeout(r, 40));
     }
 
-    assert.equal(t.status, 'playing', '2-1 must remain playing so ctl.next() triggers blind-up');
+    assert.equal(t.status, 'playing', '2-3 must remain playing so ctl.next() triggers blind-up');
     t.handsPlayed = t.handsPerLevel;
-    assert.equal(ctl.game.street, 'complete', '2-1 hand must complete before calling ctl.next()');
+    assert.equal(ctl.game.street, 'complete', '2-3 hand must complete before calling ctl.next()');
     assert.equal(ctl.next(), true, 'ctl.next() must advance to next hand and fire onBlindUp');
 
     assert.ok(hookCalls.onHandComplete >= 1, `onHandComplete hook must fire (got ${hookCalls.onHandComplete})`);

@@ -413,7 +413,7 @@ export function botAction(g, rng = Math.random) {
         }
         return { type: legal.canCheck ? 'check' : (legal.toCall <= g.bigBlind * 4 ? 'call' : 'fold'), reason: 'collusion check pause' };
       }
-      // Back partner (Elena or Victor) executes the coordinated squeeze!
+      // Back partner (Sora or 黎姐) executes the coordinated squeeze!
       g.lastCollusionTell = { seat: g.actor, kind: 'drink_pass', actor: actorP.name };
       if (legal.canRaise && (g.street === 'preflop' || g.street === 'flop')) {
         const base = Math.max(g.currentBet || g.bigBlind, g.bigBlind * 2.5);
@@ -429,8 +429,8 @@ export function botAction(g, rng = Math.random) {
   if (g.isCoolerClimaxHand) {
     const actorP = g.players[g.actor];
     const legal = legalActions(g);
-    if (actorP?.name === 'Elena') {
-      g.lastCollusionTell = { seat: g.actor, kind: 'drink_pass', actor: 'Elena' };
+    if (actorP?.profile?.id === 'elenaTrap' || actorP?.name === 'Elena') {
+      g.lastCollusionTell = { seat: g.actor, kind: 'drink_pass', actor: actorP.name };
       if (g.street === 'river' && legal.canRaise) return { type: 'raise', amount: legal.maxRaiseTo, reason: 'cooler river jam' };
       if (legal.toCall === 0 && legal.canRaise) {
         const unit = g.chipUnit || 10;

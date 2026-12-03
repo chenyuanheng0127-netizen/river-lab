@@ -90,7 +90,7 @@ assert.equal(graphCheck.ok, true, `Narrative state graph errors: ${graphCheck.er
   assert.equal(passRes.passed, true);
   assert.equal(c.currentStageId, '1-2');
   assert.ok(c.completedStages.includes('1-1'));
-  assert.equal(c.trophies.length, 1);
+  assert.equal(c.trophies.length, 0, 'story v4 only awards the three crowns (1-3, 4-3, 5-4)');
 }
 
 // 4) Collusion Probe (`3-1`) + Beverly Slaughterhouse (`3-2`) -> $140 reset + @sora.35mm vanishes -> `4-1` Danny +$360 lifeline & APT Taipei satellite -> Rewind to Act 1!
@@ -160,18 +160,18 @@ assert.equal(graphCheck.ok, true, `Narrative state graph errors: ${graphCheck.er
   assert.equal(c.currentStageId, '5-3');
 }
 
-// 6) All 4 Grand Slam Endings (`dual-monarchs-19f`, `lone-summit`, `new-peak-brothers`, `sunlit-horizon`) are reachable & friendReviewHand uses natural slang.
+// 6) All 4 story-v4 dawn endings are reachable via the first thing he opens, & friendReviewHand uses natural slang.
 {
   const cases = [
-    { axes: { dannyBond: 2, elenaTension: 2, soraWarmth: 6, coldness: 1 }, flags: { elenaRouteUnlocked: true }, expect: 'dual-monarchs-19f' },
-    { axes: { dannyBond: -1, elenaTension: 2, soraWarmth: 0, coldness: 5 }, expect: 'lone-summit' },
-    { axes: { dannyBond: 4, elenaTension: 1, soraWarmth: 2, coldness: 1 }, expect: 'new-peak-brothers' },
-    { axes: { dannyBond: 1, elenaTension: 1, soraWarmth: 2, coldness: 1 }, expect: 'sunlit-horizon' },
+    { axes: { soraWarmth: 7, ego: 70, dawnPick: 'purpleRobe' }, expect: 'ending-purple-robe' },
+    { axes: { zoey: 60, rep: 55, dawnPick: 'secretHistory' }, expect: 'ending-secret-history' },
+    { axes: { family: 3, dawnPick: 'sunkenRing' }, expect: 'ending-sunken-ring' },
+    { axes: { zoey: 60, rep: 55, family: 3, dawnPick: 'emptyPalace' }, expect: 'ending-empty-palace' },
+    { axes: { zoey: 15, rep: 35, family: 0, soraWarmth: 0 }, expect: 'ending-empty-palace' },
   ];
   for (const tc of cases) {
     const c = createCareerState();
-    c.axes = tc.axes;
-    if (tc.flags) Object.assign(c, tc.flags);
+    c.axes = { ...c.axes, ...tc.axes };
     assert.equal(resolveEnding(c).id, tc.expect);
   }
   const sampleWinHand = {
@@ -416,8 +416,8 @@ assert.equal(graphCheck.ok, true, `Narrative state graph errors: ${graphCheck.er
   assert.equal(rSquid.status, 'passed', 'Squid profit goal clears immediately');
   assert.equal(tSquid.game.players[dwanSeat].name, 'Tom Dwan', 'Squid must not overwrite Tom Dwan with Kevin');
 
-  // (b) 2-3 HCL cash busting 烨哥 triggers cash rebuy without Kevin replacement
-  const s23 = getStage('2-3');
+  // (b) 2-2 stream cash busting 烨哥 triggers cash rebuy without Kevin replacement
+  const s23 = getStage('2-2');
   const t23 = createTournament({ ...s23, seed: 203 });
   const yeSeat = t23.game.players.findIndex(p => p.name === '烨哥');
   assert.ok(yeSeat > 0, '2-3 HCL seats 烨哥');
