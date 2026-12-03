@@ -135,17 +135,6 @@ export const PHONE_CLIPS = {
   vo_vm_ray_3_1: { name: '老 Ray', duration: 14, lines: [[0,'小子，是 Ray。没回信，手机大概已经进了半山的橡胶袋。'],[6,'要是两个人提前弃牌，把护牌码放在牌边上摆成表盘刻度，'],[11,'立刻起身走人。']] },
 };
 
-export const NOTEBOOK_PAGES = [
-  { stage:'1-2', n:1, title:'一楼卷帘门', type:'garage', heading:'门牌 688', note:'陈叔见 6 / 8 跟死三条街。下次看他的手，别看他的脸。' },
-  { stage:'1-3', n:3, title:'四点八秒律令', type:'pulse', heading:'4.80 s', note:'同一拍再按。仓位到凯利上限的一半，先起身喝水。' },
-  { stage:'2-1', n:5, title:'赌城老江湖', type:'ray', heading:'Ray 的手', note:'戒掉抓诈前捏顶码。指腹先动，牌就已经给人看了。' },
-  { stage:'3-2', n:8, title:'谷底那一手', type:'clock', heading:'油印 $4.99', note:'山谷大道汽车旅馆。油从烤鸡的纸袋慢慢洇到这里。' },
-  { stage:'4-1', n:11, title:'裂屏十四万手', type:'redline', heading:'142,800 hands', note:'Linus 的转牌极化，Galfond 的薄价值，Jungleman 的河牌超池。', image:photo('twoplustwo_redline_graph') },
-  { stage:'4-2', n:13, title:'君子拆股与防线', type:'swap', heading:'口头拆股', note:'台北，老臧，15%。一杯茶作见证。' },
-  { stage:'5-1', n:16, title:'西归浦八路镜头', type:'rfid', heading:'RFID · 转牌圈', note:'八台镜头同时对准桌面。失去弃牌暗号，Marcus 的转牌二枪频率塌了下去。' },
-  { stage:'5-4', n:19, title:'母舰舞台终章', type:'final', heading:'Final Nine', note:'第一页写陈叔，最后一页坐在世界冠军中间。', image:photo('wsop_bracelet_dawn') },
-];
-
 export const LEDGER_CASES = {
   CASE_3_1_DANNY_800U: {stage:'3-1', title:'Danny · 中转流水', date:'2026-07-19', zone:'PDT', offset:'-07:00', asOf:'15:40:00', rows:[
     ['0x8c30...77e1',61904412,'02:14:09','0xVictor_Cage_HotWallet','0xDanny_Relay_88','+34,000.00','Transfer','Cage settlement'],

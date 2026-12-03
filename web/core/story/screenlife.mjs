@@ -531,7 +531,7 @@ export const OS_LIFE_STATE = {
     safari: {
       autofill: ['Triton Poker Live YouTube Justinian', 'WSOP $10,000 Main Event Las Vegas July schedule'],
       tabs: [
-        { title: 'Reddit r/poker · [Live Thread] Ex-Google SWE Justinian Going for Crown #3 in Triton $100K!', url: 'reddit.com/r/poker', snippet: '4.8k upvotes · First he felted Marcus & Victor on stream, now heads-up for the Trident...' }
+        { title: 'Reddit r/poker · [Live Thread] Ex-Google SWE Justinian Going for Crown #3 in Triton $100K!', url: 'reddit.com/r/poker', snippet: '5.1k upvotes · First he felted Marcus & Victor on stream, now heads-up for the Trident...' }
       ]
     },
     mail: [
@@ -1266,7 +1266,7 @@ export const SCREENLIFE_SEQUENCES = {
     id: 'sl_1_2_s2_bustout_loan',
     stageId: '1-2',
     eyebrow: '23:55 → 09:12 · 余额 $23.20 与清晨四选一筹款 $2,000',
-    title: '见底与重买 · 黑色硬壳方格本第一页',
+    title: '见底与重买',
     clock: '23:55',
     bgmCue: 'bgm_103_sixty_days',
     silentStart: true,
@@ -1278,7 +1278,7 @@ export const SCREENLIFE_SEQUENCES = {
         sceneShift: 'ch1_alhambra_night_skyline',
         bgmCue: 'bgm_103_sixty_days',
         navTitle: 'Chase $23.20 & 四选一筹款 $2,000',
-        fallbackSummary: '深码夜 A♠ A♥ 被陈叔 8♦ 6♦ 河牌买两对清零至 $23.20；清晨从前女友 Zoey、室友 Danny、29.99% 信用卡套现或北京父母四条路径筹得 $2,000，并在黑色硬壳方格本第一页画下座位剥削图。',
+        fallbackSummary: '深码夜 A♠ A♥ 被陈叔 8♦ 6♦ 河牌买两对清零至 $23.20；清晨从前女友 Zoey、室友 Danny、29.99% 信用卡套现或北京父母四条路径筹得 $2,000；第二晚回到车库，先坐在周叔泡茶的小板凳上看了一个钟头。',
         fallbackChoices: [
           { label: '找前女友 Zoey 周转 $2,000（核验暗号后秒转）', effects: { zoey: 20, ego: -4, originFund: 'FUND_ZOEY', bankrollDelta: 2000 } },
           { label: '找室友 Danny 周转 $2,000（掏出车险储备金救急）', effects: { danny: 16, dannyBond: 3, ego: -2, originFund: 'FUND_DANNY', bankrollDelta: 2000 } },

@@ -638,7 +638,7 @@ export function createLocalController({ storage = globalThis.localStorage, view,
     if (game.actor !== 0 || ['complete', 'runout'].includes(game.street)) {
       return {
         ...base,
-        note: coachBeats[0] || (tier === 'advanced' ? '观察前位动作与筹码深度，轮到你时对照方格本决策。' : '先观察对手动作，轮到你说话时 Danny 会在身旁提示。'),
+        note: coachBeats[0] || (tier === 'advanced' ? '观察前位动作与筹码深度，轮到你时再决策。' : '先观察对手动作，轮到你说话时 Danny 会在身旁提示。'),
       };
     }
 

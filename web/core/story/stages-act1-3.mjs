@@ -282,10 +282,9 @@ export const STAGES_ACT_1_3 = {
     sceneId: 'sgv_rainy_cardroom',
     tableTheme: 'sgv_night_mtt_gold',
     broadcast: false,
-    roomCaption: '黑色硬壳方格本第一页画好了一楼车库座位图与粘池阈值，卷帘门底下再次透出暖黄灯光与洗牌声。',
-    leaveLabel: '合上黑色硬壳方格本，弯腰钻进一楼车库清台 →',
+    roomCaption: '卷帘门底下再次透出暖黄灯光与洗牌声。今晚他没急着坐下，先拎了周叔泡茶那张小板凳。',
+    leaveLabel: '弯腰钻进一楼车库，先坐小板凳看一个钟头 →',
     lockNotifs: [
-      { app: 'safari', title: '黑色方格本 · 第 1 页', time: '19:45', body: '3号位烧腊陈叔（门牌688）：见 6/8 死跟三条街——砍光诈唬，顶对以上打满重价值' },
       { app: 'msg', title: 'Danny', time: '20:20', body: '我先溜去东边打两把，今晚你在楼下替哥好好治治陈叔！', contact: 'Danny' }
     ],
     introMessages: [],
@@ -334,7 +333,7 @@ export const STAGES_ACT_1_3 = {
         speaker: '周叔',
         speakerId: 'UncleZhou',
         pose: 'corridor_lean',
-        line: '服晒你啦大工程师！滴酒唔沾拿本黑皮簿仔记数，一晚将陈叔同老赵刮得干干净净——我呢间小车库以后真系唔敢接你飞刀啦！',
+        line: '服晒你啦阿廷！坐喺我张矮凳睇足成个钟先落场，一晚将陈叔同老赵刮得干干净净——我呢间小车库以后真系唔敢接你飞刀啦！',
         choices: [
           {
             label: '多谢周叔这几周热茶照顾，这顿宵夜我请街坊',
@@ -381,7 +380,7 @@ export const STAGES_ACT_1_3 = {
             ],
             choices: [
               {
-                label: '按方格本全砍了诈唬，刚连收他两锅实牌价值',
+                label: '先坐边上看了一个钟头，诈唬全砍了，刚连收他两锅实牌价值',
                 sendText: '把空气偷鸡全砍了，只拿强顶对打满三条街，刚从陈叔手里收回来两锅',
                 replyBeats: [
                   '牛逼！！我就知道你睡一觉起来肯定进化🔥',
@@ -442,7 +441,7 @@ export const STAGES_ACT_1_3 = {
       }
     ],
     tableMilestones: {
-      arrival: ['20:45 · 合上黑色硬壳方格本第一页，两千美金深码在绿绒布桌沿码成整整齐齐两摞。'],
+      arrival: ['20:45 · 小板凳搁在陈叔身后，第一个钟头一手牌不打，只看他沾了对子肯不肯扔。'],
       midGame: ['21:30 · 砍掉一切虚荣偷鸡之后，烧腊陈叔每一次好奇跟注都在替你的强成牌买单。'],
       bubble: ['22:30 · 铁皮卷帘门外夜风微凉，桌上散碎塑料筹码正一摞接一摞汇向你的座位。'],
       headsUp: ['23:15 · 又一次与烧腊陈叔单挑相对——这一回，概率与筹码都在你掌心！']
@@ -882,7 +881,7 @@ export const STAGES_ACT_1_3 = {
         speakerId: 'boundless',
         variant: 'Boundless',
         pose: 'sitting',
-        line: '（被你用单张黑桃高张阻断牌秒抓河牌两倍超池诈唬后，死死盯着你推筹码的手势愣了三秒）等一下……这个卡在读秒第 4.8 秒单颗筹码跟注的习惯……上帝，你就是线上那个「Justinian」？！',
+        line: '（被你用单张黑桃高张阻断牌抓住河牌两倍超池诈唬后，盯着你愣了两秒）等一下……你是那个 Justinian？周日那把葫芦。',
         choices: [
           {
             label: '手气好 刚好挡住你的同花组合而已',
@@ -950,7 +949,7 @@ export const STAGES_ACT_1_3 = {
             id: 'root',
             beats: [
               '卧槽Justin你掉马了！！！',
-              '刚隔壁厅休息刷手机 推上扑克圈大V全在疯转你4.8秒单颗筹码抓鸡的切片',
+              '刚在隔壁厅刷手机，推上扑克圈大V全在转你单颗筹码抓鸡那段切片',
               '评论区已经把「前Google工程师 = 线上魔王Justinian」扒了个底朝天！！'
             ],
             choices: [
@@ -1015,7 +1014,7 @@ export const STAGES_ACT_1_3 = {
     ],
     tableMilestones: {
       arrival: ['六人短桌节奏快如骤雨，翻前 3-bet 与冷 4-bet 几乎每一圈都在擦枪走火。'],
-      midGame: ['读秒第 4.8 秒，你用黑桃阻断牌单指推出跟注筹码——护栏外的手机镜头瞬间记录下「Justinian」掉马的一刻！'],
+      midGame: ['你用黑桃阻断牌单指推出跟注筹码——护栏外的手机镜头记下了「Justinian」掉马的一刻。'],
       bubble: ['仅取前 6 进圈的短桌泡沫，你借全场忌惮你新曝光的魔王名号连偷三轮盲注。'],
       headsUp: ['二度冲击手链虽止步前三，但爆红切片已将你推向拉斯维加斯大道直播演播厅的聚光灯中心！']
     },

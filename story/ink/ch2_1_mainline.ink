@@ -3,9 +3,8 @@
 // Showcases Inkle `ink` Engine Native Strengths:
 //   1. `LIST` finite-state algebra (`VegasClues`, `TellDiscipline`) + `LIST_COUNT` synthesis
 //   2. Automatic weave/knot visit counters (`countAllVisits`: `{s2_old_ray_tell.asked_cap}`, `{disc_21_room206_hal}`)
-//   3. Parameterized reusable Tunnels (`=== tunnel_notebook_log(entry) === ... ->->`)
-//   4. Stopping/sequence text (`{!首次|复访}`) + Cross-chapter `EXTERNAL` queries (`get_bankroll`, `get_axis`, `has_flag`)
-//   5. Dual Photo `ⓘ` EXIF Re-entry Unlocks (`sora_wasabi_choices` & `danny_garage_c41_choices` with `# exif_unlock`)
+//   3. Stopping/sequence text (`{!首次|复访}`) + Cross-chapter `EXTERNAL` queries (`get_bankroll`, `get_axis`, `has_flag`)
+//   4. Dual Photo `ⓘ` EXIF Re-entry Unlocks (`sora_wasabi_choices` & `danny_garage_c41_choices` with `# exif_unlock`)
 // Strict Editorial Calibration:
 //   - Single playthrough path per knot: 2~3 choice turns, 18~25 crisp short bubbles
 //   - Young-person single bubble strictly <= 18 chars; verbatim choice strictly 4~16 chars
@@ -31,13 +30,6 @@ VAR c41_loan_mode = "none"
 
 === function is_zoey_warm() ===
 ~ return has_flag("zoeyWarm") or get_axis("zoey") >= 15
-
-// Ink Native Parameterized Tunnel: Black Hardcover Grid Notebook Micro-Staging
-=== tunnel_notebook_log(page_note) ===
-# tell: {拔开0.4mm极细黑笔帽，翻开黑色硬壳方格本新起一页记下|指尖按住黑色硬壳方格本页脚，在空白格里补上一行}——「{page_note}」
-->->
-
--> s1_danny_drained_pool
 
 // ============================================================================
 // S1-A · 后街 $69 干泳池老酒店与三大牌室温差摸底（3 轮 · 21~23 气泡）
@@ -296,11 +288,11 @@ Danny: 九号桌那帮老头不是挺好打的吗
     # slot: s21-vent-r1a-3
     Danny: 卧槽？？牌背不会有问题吧
 
-* [四秒八节奏卡得死死的……到底哪儿漏了破绽？]
+* [出手节奏卡得死死的……到底哪儿漏了破绽？]
     # draft_erase: 难道线下发牌机跟那帮老常客有什么猫腻
     # hesitate_ms: 1020
     # slot: s21-vent-r1b-1
-    我: 出手时间全卡在四秒八，一秒没差
+    我: 出手快慢强弱牌都一个样
     # slot: s21-vent-r1b-2
     我: 可我一拿真牌他就像长了透视眼
     # delay_ms: 820
@@ -360,7 +352,7 @@ Danny: 你在春山路哪家面馆？待会儿捎我
 
 // ============================================================================
 // S2-A · 春山路拉面馆点破“左手大拇指掐顶码”后老 Ray 短信（2 轮 · 18~20 气泡）
-// 【心境配额 4/12】：老 Ray ISTP-A 绿气泡 SMS，植入 Ink Tunnel 方格本记录与 `(asked_cap)` 访问记忆
+// 【心境配额 4/12】：老 Ray ISTP-A 绿气泡 SMS，植入 `(asked_cap)` 访问记忆
 // ============================================================================
 === s2_old_ray_tell ===
 ~ VegasClues += ray_thumb_tell
@@ -429,11 +421,10 @@ Danny: 你在春山路哪家面馆？待会儿捎我
 # slot: s21-ray-mid-5
 老 Ray: 晚饭后八点半，周末能一路打到天亮。
 
-* [记下了，强牌空气全走一套动作]
+* [记住了，强牌空气全走一套动作]
     ~ TellDiscipline = stoic_uniform
-    -> tunnel_notebook_log("P.14 · 虎口侧面平推，强牌空气同速同尺") ->
     # slot: s21-ray-r2a-1
-    我: 记进方格本了，强弱牌全走同一套动作
+    我: 记住了，强弱牌全走同一套动作
     # delay_ms: 950
     # effect: rep=2,thumbTellFixed=true,metOldRay=true
     # slot: s21-ray-r2a-2
@@ -443,7 +434,6 @@ Danny: 你在春山路哪家面馆？待会儿捎我
 
 * (asked_cap) [戴棒球帽的姑娘？永利那边的熟客？]
     ~ TellDiscipline = stoic_uniform
-    -> tunnel_notebook_log("P.14 · 永利10/25留神棒球帽超池常客阻断牌") ->
     # slot: s21-ray-r2b-1
     我: 戴棒球帽的姑娘？是永利头牌常客？
     # delay_ms: 950
@@ -788,13 +778,13 @@ Zoey: 大都会运输署的传统艺能😂
 # slot: s21-zoey-mid2-2
 Zoey: 那边名利场水深，你自己心里有数
 
-* [放心，进出止损线都记本子上呢]
+* [放心，进出止损线都设死了]
     {
         - disc_21_room206_hal:
-            # tell: 想起隔壁206老教授提过的私局买马盘，把方格本拉链合紧了些
+            # tell: 想起隔壁206老教授提过的私局买马盘，打字的手停了半秒
     }
     # slot: s21-zoey-r3a-1
-    我: 放心，进出止损都记在方格本上呢
+    我: 放心，进出止损线都设死了
     # delay_ms: 800
     # effect: zoey=3,zoeyVegasDinnerHook=true
     # slot: s21-zoey-r3a-2
@@ -915,7 +905,6 @@ Danny: 求你了廷哥，回LA前一定连本还清
 
     * * [锁死取现额度，最多给五千回2/5]
         ~ c41_loan_mode = "exif_strict_5k"
-        -> tunnel_notebook_log("P.21 · Danny上头重买-$9,000，锁死ATM限额转$5,000") ->
         # card: zelle_out_5000_danny
         # banner: chase :: Chase · Zelle® :: 已向 DANNY ZHOU 转出 -$5,000.00 · 备注：锁限额封顶本金
         # effect: danny=1,rep=6,bankrollDelta=-5000,c41LoanMode=exif_strict_5k,dannyTiltedCaught=true
@@ -931,7 +920,6 @@ Danny: 求你了廷哥，回LA前一定连本还清
 
     * * [连取现单都瞒我，牌本一分不能再借]
         ~ c41_loan_mode = "exif_refuse_0"
-        -> tunnel_notebook_log("P.21 · 拆穿02:18重买单，停发牌本包食宿止血") ->
         # effect: danny=-6,rep=7,ego=2,c41LoanMode=exif_refuse_0,dannyTiltedCaught=true
         # slot: s21-gar-exif-b1
         我: 上头瞒账还敢借一万，借你等于害死你
@@ -999,9 +987,9 @@ Danny: 求你了廷哥，回LA前一定连本还清
 # stamp: [ANCHOR: S5_DAWN_VOUCH_50_100]
 {
     - clue_count() >= 4:
-        # tell: 清晨五点翻过方格本上记满的{clue_count()}条大道笔记，指尖停在Sora留下的周五直播局时间上
+        # tell: 清晨五点把这几周在大道上攒下的{clue_count()}条线索过了一遍，停在Sora说的周五直播局上
     - else:
-        # tell: 清晨五点沙漠天际泛起冷青色，合上方格本点开老Ray的短信框
+        # tell: 清晨五点沙漠天际泛起冷青色，点开老Ray的短信框
 }
 # slot: s21-vouch-1
 我: Ray叔，早。
@@ -1058,7 +1046,6 @@ Danny: 求你了廷哥，回LA前一定连本还清
 老 Ray: 丑话说前头，输光这五万自己滚回10/25。
 
 * [一定守死止损线，周五账房见]
-    -> tunnel_notebook_log("P.22 · 周五19:00永利账房验资$50,000，单枪止损绝不重买") ->
     # slot: s21-vouch-r2a-1
     我: 记死了，只带一枪五万，绝不补码
     # slot: s21-vouch-r2a-2
@@ -1195,7 +1182,7 @@ Prof. Hal · 206: 先喂两口甜头，等深水一刀宰净。
 烧腊陈叔: 阿廷，去咗赌城大场威水啦？
 # delay_ms: 960
 # slot: d21-chen-3
-烧腊陈叔: 周叔寻日过嚟斩鸭髀仲提起你本黑皮簿仔
+烧腊陈叔: 周叔寻日过嚟斩鸭髀仲提起你
 # delay_ms: 980
 # slot: d21-chen-4
 烧腊陈叔: 话你后生仔沉得住气，唔似阿Dan咁心急火燎
@@ -1270,7 +1257,7 @@ Prof. Hal · 206: 先喂两口甜头，等深水一刀宰净。
 -> DONE
 
 // ============================================================================
-// 【伴随自主发现支线 3】校友 Oliver 技术复盘：线上 4.8s 节拍器 vs 线下活人马脚
+// 【伴随自主发现支线 3】校友 Oliver 技术复盘：线上牌桌 vs 线下活人马脚
 // （2 轮 · 18~20 气泡 · 【心境配额 12/12】· INTP-A 极客声口，联动 `TellDiscipline`）
 // ============================================================================
 === disc_21_oliver_vegas_meta ===
@@ -1282,7 +1269,7 @@ Prof. Hal · 206: 先喂两口甜头，等深水一刀宰净。
 Oliver: 刚刷两加两论坛永利10/25专帖
 # delay_ms: 800
 # slot: d21-oli-2
-Oliver: 有人提七号桌来了个默数四秒八的华人
+Oliver: 有人提七号桌新来个话很少的华人
 # delay_ms: 780
 # slot: d21-oli-3
 Oliver: 一猜就是你小子杀去大道了

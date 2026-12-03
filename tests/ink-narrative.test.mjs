@@ -101,7 +101,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   assert.notEqual(ray1, ray2, 'Storylet bucket should advance without immediate repeat');
 
   const soraTimer = queryInkTableStorylet('Sora', { potBb: 30, timer48: true }, career);
-  assert.ok(soraTimer.includes('节拍器'), `Unexpected Sora timer48 line: ${soraTimer}`);
+  assert.ok(soraTimer.length > 0 && !/节拍器|四秒八|4\.8/.test(soraTimer), `story v4: 4.8s belongs to 1-3 only, got Sora line: ${soraTimer}`);
 }
 
 function walkKnotFirstChoices(session) {
@@ -237,7 +237,7 @@ function walkKnotFirstChoices(session) {
     'countAllVisits weave memory should adapt Sora #draft_erase when s2_old_ray_tell.asked_cap was visited',
   );
 
-  // Verify Danny IOU EXIF `ⓘ` re-entry gate (`danny_garage_c41_choices`) + tunnel_notebook_log
+  // Verify Danny IOU EXIF `ⓘ` re-entry gate (`danny_garage_c41_choices`)
   const danCareer = { bankroll: 96400, axes: {}, flags: {}, inkStates: {} };
   const danSession = createInkSession(CH2_1_MAINLINE_INK, { storyId: 'ch2_1_danny_exif', career: danCareer });
   danSession.jumpTo('s5_danny_garage_10k');
@@ -254,7 +254,7 @@ function walkKnotFirstChoices(session) {
   assert.equal(danSubChoices.choices.length, 2, 'Confronting Danny opens 2 nested weave discipline choices');
   const danResolved = danSession.choose(0);
   assert.ok(danResolved.beats.some((b) => b.tags.effects?.dannyTiltedCaught === true));
-  assert.ok(danResolved.beats.some((b) => String(b.tags.tell || '').includes('P.21')));
+  assert.ok(!danResolved.beats.some((b) => /方格本|P\.\d+/.test(String(b.tags.tell || ''))), 'story v4: no notebook page tells');
 }
 
 // 4. MCP Server (`--mcp`) JSON-RPC 2.0 initialize + ink_check_qa call

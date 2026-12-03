@@ -1,6 +1,6 @@
 // Interactive Two-Tier Poker Academy HUD + Reusable 13×13 Preflop Range Matrix
 // Tier 1 (Stage 1-1): Danny's Garage Beginner Academy (Position wheel, Best-5, 9-Outs 4-2 Rule, Flush>Straight, 72o discipline)
-// Tier 2 (Stage 1-2): Justin's Black Grid Notebook Pro Trainer (Interactive 13×13 RFI Matrix, Dry C-Bet & SPR, BB Pot Odds Scale, Domination X-Ray)
+// Tier 2 (Stage 1-2): Pro Trainer (Interactive 13×13 RFI Matrix, Dry C-Bet & SPR, BB Pot Odds Scale, Domination X-Ray)
 
 import { bestFive, evaluate, classOf, className, classFromName, classInfo, parseCard, rankOf, suitOf } from '../core/cards.mjs';
 import { OPEN_PCT, DEFEND_PCT, RFI_WIDTH, EQ_VS_RANDOM } from '../core/preflop.mjs';
@@ -37,7 +37,7 @@ export function handClassAtCell(r, c) {
 
 /**
  * Reusable interactive 13×13 Preflop Range Heatmap powered by real solver OPEN_PCT / DEFEND_PCT.
- * Shared between Stage 1-2 Black Notebook HUD and the Codex "范围与赔率" explorer.
+ * Shared between Stage 1-2 HUD and the Codex "范围与赔率" explorer.
  */
 export function renderRangeMatrixHTML({
   selectedPos = 'BTN',
@@ -436,7 +436,7 @@ export function evaluateTutorialAction(hint, actType, amount, game, legal) {
     if (street === 'preflop' && normalizedAct !== 'raise') {
       return {
         grade: 'leak',
-        title: '方格本红灯：庄位 K♠ T♠ 落在 46% 绿色开池区！',
+        title: '庄位 K♠ T♠ 落在 46% 绿色开池区！',
         detail: '放弃庄位开池权等于把免费底池和翻后位置优势拱手相让——2.5BB 果断加注开池！',
         suggestedAct: 'raise',
         suggestedLabel: '↩ 改选：庄位开池 2.5BB',
@@ -721,7 +721,7 @@ export function createTutorialCoach(host, { sound, onOpenCodex, onExecuteAction,
       return `<i class="tah-pip ${done ? 'done' : ''} ${cur ? 'cur' : ''}"></i>`;
     }).join('');
 
-    const mentorTag = isAdv ? '黑色方格本 · 进阶实战课' : 'Danny · 车库新手课';
+    const mentorTag = isAdv ? '进阶实战课' : 'Danny · 车库新手课';
     const visualHTML = buildVisualWidget(s, hint);
     const quizHTML = renderQuizHTML(hint.quiz);
     const fbHTML = renderFeedbackHTML();

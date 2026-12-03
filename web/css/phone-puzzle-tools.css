@@ -156,8 +156,6 @@
 .pz-password label { font-size: 12px; }
 .pz-password input { width: 11.5em; height: 2.4em; padding-left: .65em; border: 0; outline-offset: 2px; text-align: left; font: 19px ui-monospace,monospace; letter-spacing: 1.22em; color: #f9e8c3; background: repeating-linear-gradient(90deg,#323538 0 15.4%,transparent 15.4% 16.67%); }
 .pz-inventory { margin: 15px; padding: 5px 15px; background: #e2d6b9; color: #362f28; border-left: 3px solid var(--pz-gold); }
-.pz-book { padding: 10px 9px 12px 12px; margin: 12px 6px 0; border: 1px solid #42434a; border-radius: 3px 9px 9px 3px;
-  background: repeating-linear-gradient(117deg,#0c1017 0 1px,#22252a 1px 2px,#111820 2px 5px); box-shadow: inset 4px 0 #131515,2px 5px 15px #0008; }
 .pz-page {
   position: relative; padding: 15px 13px 13px 18px; color: #263638; background-color: #e7dbc0;
   background-image: linear-gradient(90deg,#715b3780,transparent 6%,transparent 90%,#93794720),
@@ -212,8 +210,5 @@
 .pz-camera-roll { display: grid; gap: 4px; }
 #iosViewport .pz-shell.pz-camera { display: block; overflow-y: auto; }
 .pz-shot { width: 100%; max-height: 390px; display: block; object-fit: contain; background: #090d14; }
-.pz-kelly { border-collapse: collapse; width: 100%; color: #344448; font: 12px/1.5 Georgia,serif; }
-.pz-kelly caption { text-align: left; font-style: italic; }
-.pz-kelly :is(th,td) { text-align: right; border-bottom: 1px solid #8d8a7760; padding: 2px 5px; }
 .pz-clock-share { display: flex; flex-wrap: wrap; gap: 4px; }
 :is(#iosViewport,body) .pz-clock-share button { color: #31454b; background: #f3e6c9; border: 1px solid #ae9a79; }

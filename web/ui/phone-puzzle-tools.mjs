@@ -1,5 +1,5 @@
 import {
-  CAMERA_SCAN_TARGETS, FORENSIC_PHOTOS, PHONE_DIAL_ROUTES, PHONE_CLIPS, NOTEBOOK_PAGES,
+  CAMERA_SCAN_TARGETS, FORENSIC_PHOTOS, PHONE_DIAL_ROUTES, PHONE_CLIPS,
   LEDGER_CASES, AUTH_NOTICES, ACROSTIC, PAWN_THREAD, CLOCK_THREADS, sanitizePuzzleEffects, normalizeNumber, wifiMatches,
 } from '../core/phone-puzzles-data.mjs';
 
@@ -396,7 +396,7 @@ export function createPhonePuzzleTools(deps = {}) {
         recordFlag(selected.flag,record.art==='watch'?'MYS1_03_PAWNSHOP':null);
       }
       save();
-      showReview(selected?`光学字迹已提取，已存入相册与方格本。${selected.text}`:'现场照片已保存。');
+      showReview(selected?`光学字迹已提取，已存入相册。${selected.text}`:'现场照片已保存。');
       if(selected && !locator(view,'roll')) view.querySelector('.pz-camera-roll').insertAdjacentHTML('beforebegin',button('roll','最近拍摄'));
     }
     range.addEventListener('input',()=>setZoom(range.value),{signal});
@@ -626,7 +626,7 @@ export function createPhonePuzzleTools(deps = {}) {
     }
     return `<div class="pz-dial"><input class="pz-number" data-pz="number" type="tel" aria-label="电话号码" inputmode="tel" maxlength="24" value="${esc(number)}" placeholder="输入号码">
       ${pad()}<div class="pz-dial-actions">${button('call','呼叫','class="pz-call-key"')}${button('erase','退格','aria-label="删除最后一位"')}</div>
-      ${flag('mys1_saw_dial_760') && since('1-2')?button('dial-stored','方格本 · 760-555-0198','data-number="7605550198" class="pz-list-row"'):''}</div>${tabs}`;
+      ${flag('mys1_saw_dial_760') && since('1-2')?button('dial-stored','相册 · 翼牛石墙 · 760-555-0198','data-number="7605550198" class="pz-list-row"'):''}</div>${tabs}`;
   }
   function renderPhoneKeypadMarkup(tab='keypad') {
     if(Object.hasOwn(tabNames,tab)) phoneTab=tab;
@@ -819,83 +819,7 @@ export function createPhonePuzzleTools(deps = {}) {
     },{signal}));
   }
 
-  function notebookDiagram(type) {
-    const line=(d,color='currentColor')=>`<path d="${d}" stroke="${color}" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const label=(x,y,value,size=13)=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" fill="currentColor">${esc(value)}</text>`;
-    let drawing='';
-    if(['garage','rfid','final'].includes(type)){
-      const labels=type==='garage'?['1','2','3 陈叔','4','5','6','7','8']:type==='final'?['Justin','Ivey','Negreanu','Chidwick','老臧','Tony Lin','Fedor','Koon','Mateos']:['1','2','3','4','5','Marcus','7','8','9'];
-      drawing=line('M69 42 C110 21 229 24 254 52 Q284 91 238 111 C183 137 80 126 56 100 Q32 63 69 42Z');
-      drawing+=label(155,82,type==='garage'?'#688':type==='rfid'?'RFID · 8 CAM':'HORSESHOE',16);
-      labels.forEach((name,i)=>{
-        const a=i*Math.PI*2/labels.length-Math.PI/2,x=153+124*Math.cos(a),y=76+59*Math.sin(a);
-        drawing+=label(x,y,name,12);
-        if((type==='garage' && i===2) || (type==='rfid' && i===5)) drawing+=`<ellipse cx="${x}" cy="${y-3}" rx="20" ry="11" transform="rotate(-8 ${x} ${y-3})" fill="none" stroke="#983d2c" stroke-width="2"/>`;
-      });
-    } else if(type==='pulse'){
-      drawing=line('M13 81 L44 80 48 43 53 103 58 79 111 77 116 39 121 103 126 78 177 78 183 40 188 104 194 76 249 75 254 40 259 105 265 76 301 75');
-      drawing+=line('M50 117v9m0-4h67m0-6v10','#9b4635')+label(82,145,'4.80 s')+label(211,27,'½ Kelly');
-    } else if(type==='ray'){
-      for(let i=0;i<5;i++) drawing+=`<ellipse cx="${105+i*3}" cy="${94-i*9}" rx="44" ry="12" fill="#e8dbba" stroke="currentColor" stroke-width="2"/>`;
-      drawing+=line('M256 18q-57 4-83 26l-29 21q-10 9 0 13l35-14q-13 20-2 24l28-25 54-14')+line('M141 34l17 11m-15 1 17-11','#993e2d')+label(208,126,'先松开食指');
-    } else if(type==='clock'){
-      for(const [x,n] of [[85,12],[217,3]]){
-        drawing+=`<circle cx="${x}" cy="73" r="40" fill="none" stroke="currentColor" stroke-width="2"/>`;
-        if(flag('CLUE_CLOCK_TELL')) drawing+=line(n===12?`M${x} 73v-34`:`M${x} 73h34`,'#923e2f');
-        drawing+=label(x,140,n===12?'Seat 4':'Seat 2');
-      }
-      if(!g1()) drawing+=line('M15 109L111 35 62 123 188 12 127 129 246 29 190 118 283 47','#443a30');
-    } else if(type==='redline'){
-      drawing=line('M23 12v113h270')+line('M30 111l25-10 14 4 12-14 13 6 27-22 13 9 14-25 17 7 21-21 17 2 10-16 11 6 22-15 39-7','#953e32')+label(223,149,'142,800 hands');
-    } else {
-      drawing=line('M32 80L149 38 271 81 156 117Z')+label(149,26,'Justin')+label(45,102,'台北 · 15%')+label(265,103,since('4-4')?'澳门 · 25%':'签字栏')+label(155,143,'两边各留一份');
-    }
-    return `<svg class="pz-ink" viewBox="0 0 310 155" role="img" aria-label="钢笔手绘图">${drawing}</svg>`;
-  }
   const auth=()=>flag('C9_2_AUTH') || career().axes?.dannyAuthority;
-  function availablePages() {
-    const c=storyClock();
-    if(stage()==='1-2' && (c.date<'2026-03-21' || (c.date==='2026-03-21' && c.time<'19:40'))) return [];
-    return NOTEBOOK_PAGES.filter(p=>since(p.stage));
-  }
-  function renderBlackNotebookMarkup(pageIndex=0) {
-    const pages=availablePages();
-    if(!pages.length) return empty('notebook','黑色硬壳方格本','文具店的橱窗里摆着一本黑色方格本。');
-    const index=Math.trunc(clamp(pageIndex,0,pages.length-1)),p=pages[index];
-    const marginal=[];
-    if(index===0 && flag('mys1_saw_dial_760')) marginal.push('翼牛左翼：760-555-0198');
-    if(index===1 && (flag('whistleblowMark8841') || flag('mys4_decoded_sec_foia'))) marginal.push('绝不打抽水 80% 的期权外行桌。');
-    if(index===2 && flag('BUFF_204_FIBER')) marginal.push(flag('vegasFishSchedule')?'Hal · 鱼群时刻表，凌晨两点散桌。':'Hal · 把对面分成蠢货和强盗，借钱前先分清楚。');
-    if(index===3 && flag('CLUE_CLOCK_TELL')) marginal.push(`12 点 · A${spade} DEAD / 3 点 · J${spade} DEAD`);
-    if(index===5) {
-      if(since('4-4')) marginal.push('澳门八号风球，口头换股 25%。');
-      if(Object.hasOwn(AUTH_NOTICES,auth())) marginal.push(`财务防线 · ${{full_power:'全权代理',limited_audit:'仅限对账',salary_only:'只领工资'}[auth()]}`);
-    }
-    for(const r of CAMERA_SCAN_TARGETS.filter(r=>r.stage===p.stage)) {
-      if(flag(r.spots[0].flag) && r.art!=='wall') marginal.push(r.spots[0].text);
-    }
-    if(index===2 && since('2-3')) marginal.push('WSOP · Table 42');
-    const chip=index===7 && (flag('ITEM_MOJAVE_GHOST_CHIP') || flag('itemGhostChip'));
-    const imageSrc=p.image || (index===2 && since('2-3')?'assets/photos/wsop_seat_card_table42.jpg':'');
-    return shell('notebook','黑色硬壳方格本',`<div class="pz-book"><article class="pz-page pz-leaf" data-page="${index}">
-      <small>Justin · 手记 ${index+1} / ${pages.length}</small><h2>${esc(p.title)}</h2><div class="pz-ink-title">${esc(p.heading)}</div>
-      ${notebookDiagram(p.type)}${index===0?'<p class="pz-red"><s>诈唬</s>　6 / 8 三条街。</p>':''}
-      ${index===1?'<table class="pz-kelly"><caption>等赔率 · 凯利仓位线</caption><thead><tr><th>胜率</th><th>全凯利</th><th>半凯利</th></tr></thead><tbody><tr><td>50%</td><td>0%</td><td>停手</td></tr><tr><td>52%</td><td>4%</td><td>2%</td></tr><tr><td>55%</td><td>10%</td><td>5%</td></tr></tbody></table>':''}
-      <p>${esc(p.note)}</p>${marginal.map(t=>`<p class="pz-red">${esc(t)}</p>`).join('')}
-      ${imageSrc?`<img class="pz-paste" alt="${esc(p.title)}的照片" src="${esc(asset(imageSrc))}">`:''}
-      <footer>P.${p.n}</footer>${chip?button('chip','<span>1998</span><small>NEVER FOLD<br>TO THIEVES</small>','class="pz-chip" aria-label="敲响 1998 幽灵银芯泥码"'):''}</article></div>
-      <nav class="pz-toolbar">${button('prev','‹ 上一页',index?'':'disabled')}${button('next','下一页 ›',index===pages.length-1?'disabled':'')}</nav>`);
-  }
-  function mountBlackNotebook(root) {
-    const binding=bind(root,'notebook',action=>{
-      if(action==='chip') {play('ghost_chip_clink');return;}
-      if(action==='prev' || action==='next'){
-        play('notebook_page');
-        const index=Number(binding.view.querySelector('[data-page]').dataset.page);
-        replacePanel(binding.view,renderBlackNotebookMarkup(index+(action==='next'?1:-1)),mountBlackNotebook);
-      }
-    });
-  }
   function ledgerCase(id) {
     const value=String(id || '').replaceAll('…','...').toLowerCase();
     return Object.entries(LEDGER_CASES).find(([key,c])=>(key.toLowerCase()===value || c.stage===value || c.rows.some(row=>row[0].toLowerCase()===value)) && since(c.stage))?.[1];
@@ -967,7 +891,7 @@ export function createPhonePuzzleTools(deps = {}) {
     return {ok:true,minutes:[...ACROSTIC.minutes],letters:[...ACROSTIC.letters],sequence:'S-E-C-F-O-I-A',solution:ACROSTIC.solution};
   }
   return {renderCameraMarkup,mountCamera,renderPhotoExifMarkup,mountPhotoExif,renderPhoneKeypadMarkup,mountPhoneKeypad,dialNumber,
-    renderLockedNoteMarkup,mountLockedNote,renderClockTellBoardMarkup,mountClockTellBoard,renderBlackNotebookMarkup,mountBlackNotebook,
+    renderLockedNoteMarkup,mountLockedNote,renderClockTellBoardMarkup,mountClockTellBoard,
     renderLedgerExplorerMarkup,mountLedgerExplorer,verifyWifiCipher,inspectAcrosticPost};
 }
 

@@ -556,7 +556,7 @@ function doorway(m, s) {
   for (const x of [-1.18, 0.08]) m.block(x, 1.22, -2.72, 0.09, 2.44, 0.22, walnut, 'walnut', 0.012);
   m.block(-1.66, 1.18, -2.27, 1.26, 2.34, 0.065, walnut, 'walnut', 0.012, 0.72);
   bench(m, -0.03, 0.83, 0.32, 2.16, 0.98);
-  // Takeout paper bag & two hot cups set down on the entry table beside the notebook
+  // Takeout paper bag & two hot cups set down on the entry table
   m.moving(3, () => {
     const bx = -0.78,
       bz = 0.22;
@@ -578,24 +578,6 @@ function doorway(m, s) {
     m.block(bx + 0.032, 1.00, bz + 0.078, 0.068, 0.092, 0.004, ivory, 'plaster', 0, -0.05);
   });
   cup(m, 0.62, 0.835, 0.26, 0.074, ivory, false);
-  m.block(-0.18, 0.852, 0.32, 0.48, 0.041, 0.56, '#d3bd92', 'leather', 0.012);
-  m.block(-0.18, 0.876, 0.32, 0.467, 0.013, 0.544, ivory, 'gridPaper', 0.006);
-  sign(m, s, '随身手记', -0.18, 0.884, 0.145, 0.51, 0.064, '#35403b', { flat: true, ink: true });
-  for (let i = 0; i < 4; i++)
-    m.block(
-      -0.25 + i * 0.023,
-      0.885,
-      0.232 + i * 0.063,
-      0.18 + i * 0.019,
-      0.002,
-      0.003,
-      '#65594d',
-      'plaster',
-      0,
-      0.06 * i
-    );
-  rod(m, [0.17, 0.856, 0.44], [0.37, 0.856, 0.1], 0.014, '#363b3e');
-  rod(m, [0.37, 0.856, 0.1], [0.39, 0.855, 0.066], 0.009, brass);
   m.moving(1, () => chip(m, -0.58, 0.835, 0.5, 0.071, '#b83035'));
 }
 
@@ -1476,25 +1458,6 @@ const flatInk = { flat: true, ink: true };
 function inscription(m,s,text,x,y,z,w,h,color,options) {
   // The atlas has one centered line per row, with empty margins for shorter lines.
   sign(m,s,text,x,y,z,w * 512 / Math.min(492,Math.max(28,text.length*26)),h*1.35,color,options);
-}
-
-function notebook(m,s,x,y,z,seats=8) {
-  m.placed(x,y,z,-.12,() => {
-    for (const side of [-1,1]) {
-      m.block(side*.071,.003,0,.142,.006,.21,'#18181a','leather',.003);
-      m.block(side*.070,.011,0,.137,.012,.203,'#e7dfcc','plaster',.004);
-      // The engine paper material adds fibre; the ruled lines retain actual 5 mm spacing.
-      m.block(side*.070,.018,0,.135,.001,.201,'#ece6d7','gridPaper');
-      for (let i=-13;i<=13;i++) m.block(side*.070+i*.005,.0186,0,.00018,.0001,.20,'#bdbaae','plaster');
-      for (let i=-20;i<=20;i++) m.block(side*.070,.0187,i*.005,.135,.0001,.00018,'#c2beb2','plaster');
-    }
-    m.block(.126,.004,.076,.005,.008,.054,'#262427','felt');
-    const vertex=i=>[-.07+.052*Math.cos(i*tau/seats),.0194,.060*Math.sin(i*tau/seats)];
-    for(let i=0;i<seats;i++) rod(m,vertex(i),vertex(i+1),.0008,'#475768','plaster',5);
-    const [cx,,cz]=vertex(2);
-    m.lathe(cx,.0196,cz,[[.007,0],[.008,0]],'#ac4136','plaster',1,15);
-    if (s.labels?.includes('688')) inscription(m,s,'688',cx,.0198,cz,.012,.004,'#944336',flatInk);
-  });
 }
 
 function ghostChip(m,s,x,y,z) {
@@ -3182,8 +3145,6 @@ function grind(m,s){
     const b=(j+1)*tau/11;
     rod(m,ray(.030,0),[broken[0]+.030*Math.cos(b),broken[1]+.0186*Math.sin(b),broken[2]],.00065,'#c2c8bd','metal',4);
   }
-  notebook(m,s,.225,.665,.10);
-  inscription(m,s,'4.80s',.006,.746,-.086,.059,.015,'#f3b16a');
 }
 
 function backstreet(m,s){
@@ -3242,7 +3203,6 @@ function mothership(m,s){
   }
   m.block(.15,.842,-.73,.21,.042,.15,'#472c35','felt',.014);
   trophy(m,'bracelet',.15,.865,-.73);
-  notebook(m,s,-.62,.823,-.43,9);
   inscription(m,s,'FINAL NINE',0,2.15,-5.28,4.41,.53,goldLeaf);
   inscription(m,s,'$10,000,000',0,1.70,-5.28,2.9,.25,ivory);
 }
@@ -3382,7 +3342,7 @@ const painters = {
     {palette:desertFirstLight,key:[-5,4,1.2],day:.42}),
   cg_3_2_bulletproof_gas_window: narrative(gasWindow,[-.28,1.71,1.99],[.20,1.39,-.31],[.22,1.42,.81],[.14,1.09,-.01],['$10','DECLINED','02:08 AM'],
     {key:[-.79,2.56,.25],glassZ:-.49,rain:.96,downpour:1,shaft:.23,haze:.032}),
-  cg_4_1_cracked_laptop_grind: narrative(grind,[.24,1.06,.93],[-.05,.80,-.03],[.07,.95,.57],[-.087,.79,-.01],['688','4.80s'],
+  cg_4_1_cracked_laptop_grind: narrative(grind,[.24,1.06,.93],[-.05,.80,-.03],[.07,.95,.57],[-.087,.79,-.01],[],
     {key:[-.62,1.4,-.4],crestLight:true,glassZ:-1.43,rain:.28}),
   cg_5_4_horseshoe_backstreet_mist: narrative(backstreet,[-.68,1.49,3.65],[.04,1.85,-7.2],[.38,.65,2.10],[.29,.42,-3.4],['JUSTINIAN','05:12 AM'],
     {key:[-.97,4.49,-3.4],keyAim:[.55,0,-5],haze:.057,shaft:.76,animate:steaming}),
@@ -3469,11 +3429,11 @@ const painters = {
     [0.14, 1.33, 1.26],
     [-0.3, 0.904, 0.26],
     {
-      labels: ['随身手记'],
+      labels: [],
       key: [-0.47, 2.16, -2.94],
       fill: [-0.62, 1.5, 0.64],
       animate(t) {
-        // The release starts at Danny's fingertips. Leave the chip on the page-side mark.
+        // The release starts at Danny's fingertips. Leave the chip on the bench.
         const flight = Math.min(1, Math.max(0, (t - 0.52) / 0.82));
         const remaining = 1 - flight;
         const bounce = Math.min(1, Math.max(0, (t - 1.34) / 0.22));
@@ -3781,7 +3741,6 @@ function deskMatrix(m,s){
       for(let j=0;j<6;j++)m.block(x+.091*Math.cos(tau*j/6),y+.050*Math.sin(tau*j/6),-.633,.019,.008,.002,'#c3ad7c','lamp');
     }
   }
-  inscription(m,s,'4.80s',.544,1.073,-.628,.121,.033,ivory);
 }
 function chickenTray(m){
   m.block(.078,.699,-.64,.30,.030,.211,'#b7b5ab','metal',.012,-.09);
@@ -3821,7 +3780,7 @@ function cabinWindow(m,s){
 const rearRooms={
   car_rain:plateFallbacks.bay_campus_rain_windshield,
   alhambra_sofa:plateFallbacks.alhambra_balcony_day,
-  sgv_desk:fixedRoom(deskMatrix,[-.02,1.31,.72],[-.03,1.22,-.66],['03:12','4.80s'],{key:[-.48,1.24,-.59],focal:1.43}),
+  sgv_desk:fixedRoom(deskMatrix,[-.02,1.31,.72],[-.03,1.22,-.66],['03:12'],{key:[-.48,1.24,-.59],focal:1.43}),
   motel_dark:fixedRoom(motel,[.26,1.15,.07],[.021,.74,-.64],['VACANCY','1:48','204'],{key:[.54,1.54,-1.24],rain:.83,glassZ:-1.64}),
   macau_suite:fixedRoom(stormBridge,[-.29,8.16,-.34],[.1,4.17,-21],[],{rain:.97,storm:1,glassZ:-1.12,shaft:.29}),
   hero_plane:fixedRoom(cabinWindow,[0,1.57,.59],[0,1.54,-.94],[],{palette:desertFirstLight,day:.64,haze:.019,shaft:.23}),

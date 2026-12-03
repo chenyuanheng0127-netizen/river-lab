@@ -188,7 +188,7 @@ function feed(c, s) {
     [2, 'bayarea_layoff_leak', '西雅图 VP 在凌晨转了六次表，一条比一条准时。', 'leak'],
     [3, 'barstow_scanner', '2025-09-19 · Baker 134 英尺温度计故障，寒流中卡死在 088°F。Barstow 发现弃置的银色皮卡。'],
     [done('2-3') ? 6 : 7, 'StripHighStakes', 'Justin 在转牌圈顶住 Victor Hale。最后一池 $138,000。'],
-    [6, 'PokerGO', `Tony Lin 拍了桌子：“四点八秒。你就是 Justinian。” ${hand?.caption || (hand ? `第 ${hand.handNo ?? String(hand.key || '').split('|').pop()} 手 · 河牌${hand.action === 'raise' ? '加注' : '跟注'}` : '现场切片 · 河牌镜头回放。')}`],
+    [6, 'PokerGO', `Tony Lin 拍了桌子：“你是那个 Justinian？周日那把葫芦。” ${hand?.caption || (hand ? `第 ${hand.handNo ?? String(hand.key || '').split('|').pop()} 手 · 河牌${hand.action === 'raise' ? '加注' : '跟注'}` : '现场切片 · 河牌镜头回放。')}`],
     [done('4-1') ? 9 : 10, 'PhilGalfond', '五千手单挑结束。Justinian 赢了 Linus，也赢了我。那条非摊牌红线值得一看。'],
     [9, 'junglemandan', '九点开桌。看看那条红线遇到真人还往不往上走。'],
     [13, 'zoey_wang_nyt', `Vespera Ridge LP：从半山私桌到开曼母基金。${g3Won(c) ? '检方与金管局联合冻结账户，Marcus 提交原始日志。' : '律所发函否认，记者要求出示原始底单。'}`],

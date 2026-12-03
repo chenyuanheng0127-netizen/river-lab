@@ -822,7 +822,7 @@ export const CH12_DEEPENING_TREES = [
           {
             label: '正好请教陈叔，昨晚那手河牌您怎么猜出我真是葫芦的？',
             sendText: '正好请教陈叔，昨晚那手河牌您怎么猜出我真是葫芦的？',
-            replyBeats: ['你摸到真大牌会低头望一眼只黑皮簿仔啰！快啲过嚟啦！'],
+            replyBeats: ['你摸到真大牌就成晚唔望阿叔一眼啰！快啲过嚟啦！'],
             effects: { rep: 1, ego: -2, chenBond: 1, chen_roast_duck_bond: true },
             endChat: true,
           },
@@ -1082,7 +1082,7 @@ export const CH12_DEEPENING_TREES = [
           },
         ],
       },
-      // Branch C: $23.20 & Black Notebook
+      // Branch C: $23.20
       {
         id: 'C2',
         clockTime: '23:22',
@@ -1136,8 +1136,8 @@ export const CH12_DEEPENING_TREES = [
             endChat: true,
           },
           {
-            label: '先不投了，靠一本三块五的方格本在常规桌抓对手范围破绽攒点子弹',
-            sendText: '先不投了，大厂HC全冻着，靠一本三块五的方格本在常规桌抓对手范围破绽攒点子弹',
+            label: '先不投了，在牌桌上盯对手范围破绽攒点子弹',
+            sendText: '先不投了，大厂HC全冻着，先在牌桌上盯对手破绽攒点子弹',
             nextId: 'C4_TableCode',
             effects: { ego: -1, rep: 2, ajieKnowsPoker: true },
           },
@@ -1146,13 +1146,8 @@ export const CH12_DEEPENING_TREES = [
       {
         id: 'C4_TableCode',
         clockTime: '23:29',
-        attachment: {
-          type: 'photo',
-          src: 'assets/photos/justin_notebook_wanglaoji.jpg',
-          alt: '黑色硬壳方格本翻开的一角记着对手下注范围与习惯批注，旁边放着红罐王老吉',
-        },
         beats: [
-          '我操……这字迹这范围复盘，味儿太冲了🔥',
+          '我操……你这是把风控那套搬牌桌上了',
           '行，保密！等哪天你在电视直播桌上把华尔街那帮人清光了，记得让师弟吹一辈子牛逼！',
         ],
         choices: [
@@ -1597,7 +1592,6 @@ export const MYSTERY_1_STEP_2 = {
   wide: 'assets/backdrops/ch1_2_citadel_i5_drive.jpg',
   flag: 'mys1_saw_dial_760',
   dialNumber: '760-555-0198',
-  notebookNote: '翼牛左翼：760-555-0198 · * PIN = TALLEST °F + FROZEN NIGHT #',
 };
 
 export const CH12_MYSTERY_THREADS = [

@@ -772,7 +772,7 @@ async function sunsetZoey(ui) {
 }
 
 // ============================================================================
-// B · S2B–S3 · 23:55 $23.20 → 09:12 [C1.2 · T3] 四选一借 $2,000 → 19:40 黑色硬壳方格本
+// B · S2B–S3 · 23:55 $23.20 → 09:12 [C1.2 · T3] 四选一借 $2,000
 // ============================================================================
 const FRI = '3月20日 星期五';
 const SAT = '3月21日 星期六';
@@ -867,11 +867,8 @@ async function bustoutLoan(ui) {
   else if (picked.id === 'FUND_CARD') await fundCreditCard(ui);
   else await fundParents(ui);
 
-  ui.controls(next('合上手机，下午去山谷大道文具店买个本子 →', 'to-notebook'));
+  ui.controls(next('合上手机，晚上下楼，先坐周叔那张小板凳看一个钟头 →', 'to-garage'));
   await ui.input();
-
-  // ---- Beat 3 · 19:40 · 黑色硬壳方格本 · 第 1 页
-  await notebookPage(ui);
 }
 
 // Route A · Zoey · anti-hack ramen check → instant $2,000 Zelle
@@ -1163,79 +1160,6 @@ async function fundParents(ui) {
     { incoming, sendDraft, hesitateDraft, dropBanner, incomingCard, composer, choice, waitChoiceId },
     { storyId: 'ch1_2_funding', initialContact: '老陈头' },
   );
-}
-
-// 黑色硬壳方格本 · 第 1 页 · Uncle Zhou's 8-seat garage table
-const NB_SEATS = [
-  [1, '物流老赵', '翻前乱跟 · 翻后一有下注就跑', 70, 46],
-  [2, '贴膜阿强', '紧 · 一加注就是大对子', 150, 30],
-  [3, '烧腊陈叔', '', 230, 46],
-  [4, '月嫂林姐', '短码 · 一言不合全下', 266, 104],
-  [5, '阿Ken', '河牌小注试探', 230, 162],
-  [6, '我', '', 150, 178],
-  [7, '空', 'Danny 的位子', 70, 162],
-  [8, '空', '', 34, 104],
-];
-const NB_FIX = '粘池底对王 · 6/8 必跟到底 → 0% 空气偷鸡，顶对以上打满三条街重注收价值';
-function notebookSketch() {
-  const seats = NB_SEATS.map(
-    ([n, name, , x, y]) =>
-      `<g class="ch-nb-seat${n === 3 ? ' ch-nb-target' : ''}${n === 6 ? ' ch-nb-me' : ''}"><circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y + 4}" text-anchor="middle">${n}</text>` +
-      `<text class="ch-nb-name" x="${x}" y="${y + (y > 104 ? 27 : -18)}" text-anchor="middle">${name}</text></g>`,
-  ).join('');
-  return `<svg class="ch-nb-sketch" viewBox="0 0 300 210" role="img" aria-label="一楼车库八人座位图，3 号位是烧腊陈叔">
-    <ellipse class="ch-nb-felt" cx="150" cy="104" rx="98" ry="56"/>
-    <ellipse class="ch-nb-felt-inner" cx="150" cy="104" rx="80" ry="42"/>
-    <text class="ch-nb-dealer" x="150" y="108" text-anchor="middle">庄 · 周叔发牌</text>
-    ${seats}
-    <path class="ch-nb-arrow" d="M244 52q22-12 34-34"/>
-  </svg>`;
-}
-async function notebookPage(ui) {
-  syncBeat(ui, {
-    time: '19:40',
-    power: 58,
-    dateLabel: SAT,
-    sceneId: 'ch1_alhambra_night_skyline',
-    eyebrow: '19:40 · 阿罕布拉二楼 · 黑色硬壳方格本',
-    title: '第 1 页：一楼车库座位图',
-    bgmCue: 'bgm_106_garage_felt',
-    stemStage: 0,
-  });
-  const notes = NB_SEATS.filter(([n, , note]) => note || n === 3)
-    .map(([n, name, note]) =>
-      n === 3
-        ? `<li class="ch-nb-line ch-nb-chen"><b>3 号位 · 烧腊陈叔（门牌 688）</b><span class="ch-nb-old">三枪空气诈唬</span><span class="ch-nb-fix" aria-live="polite"></span></li>`
-        : `<li class="ch-nb-line"><b>${n} 号位 · ${name}</b><span>${note}</span></li>`,
-    )
-    .join('');
-  ui.page(
-    'ch-notebook ch-anim-open',
-    '',
-    `<article class="ch-nb-book" aria-label="黑色硬壳方格本 · 第 1 页">
-      <header class="ch-nb-head"><b>黑色硬壳方格本 · 第 1 页</b><small>$3.50 · Valley Blvd 文具店 · 3/21</small></header>
-      ${notebookSketch()}
-      <ol class="ch-nb-notes">${notes}</ol>
-    </article>`,
-    next('划掉「三枪空气诈唬」，改写陈叔这一行', 'strike'),
-  );
-  await ui.input();
-  ui.controls('');
-  ui.sfx?.('ios_key', 0);
-  ui.screen.querySelector('.ch-nb-old')?.classList.add('ch-nb-struck');
-  ui.screen.querySelector('.ch-nb-chen')?.classList.add('ch-nb-locked');
-  await ui.beat(380);
-  const fix = ui.screen.querySelector('.ch-nb-fix');
-  if (fix) {
-    for (let i = 1; i <= NB_FIX.length; i++) {
-      fix.textContent = NB_FIX.slice(0, i);
-      if (i % 3 === 0) ui.sfx?.('ios_key', 56);
-      await ui.beat(38);
-    }
-  }
-  ui.onEffect?.({ hasBlackNotebook: true });
-  ui.controls(next('合上方格本，揣着 $2,000 杀回一楼车库清台 →', 'close-book'));
-  await ui.input();
 }
 
 // ============================================================================

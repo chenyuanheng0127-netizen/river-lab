@@ -1201,19 +1201,19 @@ const CHAPTER_CURTAIN_META = {
   '1-1': { chapterEn: 'CHAPTER I', title: '第一章 · 一楼卷帘门', subtitle: '2026.02 — 2026.03 · 南湾 — 阿罕布拉' },
   '1-2': { chapterEn: 'CHAPTER II', title: '第二章 · 见底与黄筹码', subtitle: '2026.03 — 2026.04 · 圣盖博谷 — 商业城' },
   '1-3': { chapterEn: 'CHAPTER III', title: '第三章 · 查士丁尼', subtitle: '2026.04 · 阿罕布拉次卧双屏' },
-  '2-1': { chapterEn: 'CHAPTER IV', title: '第四章 · 摩根银元', subtitle: '拉斯维加斯 · 夏季深筹赛' },
-  '2-2': { chapterEn: 'CHAPTER V', title: '第五章 · 十五秒掉马', subtitle: '拉斯维加斯 · 六人桌锦标赛' },
-  '2-3': { chapterEn: 'CHAPTER VI', title: '第六章 · 聚光灯下', subtitle: '拉斯维加斯大道 · 焦点直播桌' },
-  '3-1': { chapterEn: 'CHAPTER VII', title: '第七章 · 半山玻璃房', subtitle: '比佛利山 · 穆赫兰道暖场局' },
-  '3-2': { chapterEn: 'CHAPTER VIII', title: '第八章 · 死张猎杀', subtitle: '穆赫兰道 · 地下闭门局' },
-  '4-1': { chapterEn: 'CHAPTER IX', title: '第九章 · 百万擂台', subtitle: '204 号汽车旅馆 · 线上单挑' },
-  '4-2': { chapterEn: 'CHAPTER X', title: '第十章 · 破除心魔', subtitle: '台北 · 亚洲巡回主赛' },
-  '4-3': { chapterEn: 'CHAPTER XI', title: '第十一章 · 奥林匹克港', subtitle: '巴塞罗那 · 欧洲主赛' },
-  '4-4': { chapterEn: 'CHAPTER XII', title: '第十二章 · 八号风球', subtitle: '澳门 · 五月台风豪客赛' },
-  '5-1': { chapterEn: 'CHAPTER XIII', title: '第十三章 · 阳光清算', subtitle: '济州岛 · 超高额揭幕战' },
-  '5-2': { chapterEn: 'CHAPTER XIV', title: '第十四章 · 三叉戟', subtitle: '济州岛 · 传奇主赛' },
-  '5-3': { chapterEn: 'CHAPTER XV', title: '第十五章 · 泡沫窒息', subtitle: '重返维加斯 · 主赛 Day 7' },
-  '5-4': { chapterEn: 'CHAPTER XVI', title: '终章 · 世界冠军决赛桌', subtitle: '拉斯维加斯 · 冲击四大满贯' },
+  '2-1': { chapterEn: 'CHAPTER IV', title: '第四章 · 大道现金桌', subtitle: '2026.05 · 拉斯维加斯大道' },
+  '2-2': { chapterEn: 'CHAPTER V', title: '第五章 · 黄金注', subtitle: '2026.05 · 五十/一百直播局 — 卡波' },
+  '2-3': { chapterEn: 'CHAPTER VI', title: '第六章 · 尼卡', subtitle: '2026.06 · 世界大赛六人桌' },
+  '3-1': { chapterEn: 'CHAPTER VII', title: '第七章 · 波吕克拉底之戒', subtitle: '2026.06 · 穆赫兰道玻璃房' },
+  '3-2': { chapterEn: 'CHAPTER VIII', title: '第八章 · 米迪尔之局', subtitle: '2026.07 · 穆赫兰道地下酒窖' },
+  '4-1': { chapterEn: 'CHAPTER IX', title: '第九章 · 裂屏九十天', subtitle: '2026.07 — 2026.10 · 阿罕布拉次卧' },
+  '4-2': { chapterEn: 'CHAPTER X', title: '第十章 · 纪渻子', subtitle: '2026.11 · 台北冬雨' },
+  '4-3': { chapterEn: 'CHAPTER XI', title: '第十一章 · 巴塞罗那阳光', subtitle: '2027.03 · 奥林匹克港' },
+  '4-4': { chapterEn: 'CHAPTER XII', title: '第十二章 · 那罗王传', subtitle: '2027.05 · 澳门八号风球' },
+  '5-1': { chapterEn: 'CHAPTER XIII', title: '第十三章 · 贝利撒留', subtitle: '2027.05 · 济州岛西归浦' },
+  '5-2': { chapterEn: 'CHAPTER XIV', title: '第十四章 · 三叉戟', subtitle: '2027.05 · 济州岛' },
+  '5-3': { chapterEn: 'CHAPTER XV', title: '第十五章 · 帕拉墨得斯', subtitle: '2027.07 · 重返维加斯' },
+  '5-4': { chapterEn: 'CHAPTER XVI', title: '终章 · 普罗科匹厄斯', subtitle: '2027.07 · 马蹄铁主舞台 · 十九小时' },
 };
 
 function enterCareerRoom(playStoryboard = true) {
@@ -2005,13 +2005,6 @@ function showCinematicStageFinale(summary) {
       phone?.deliverCh12Nodes?.({ immediate: true, trigger: 'night_return', peek: false });
       careerCore.ensureFinancialState(c);
       if (!c.seenScreenlife?.sl_1_2_s4a_script_repay) {
-        careerCore.recordLedgerEntry(c, {
-          id: 'ch12-notebook',
-          stageId: '1-2',
-          label: 'Valley Blvd 文具店 · 黑色硬壳方格本',
-          amount: -3.50,
-          category: 'expense',
-        });
         const targetPostGarage = (c.axes?.originFund === 'FUND_CARD' && !c.axes?.originLoanRepaid) ? 5928.50 : 5828.50;
         careerCore.reconcileBankrollTo(c, targetPostGarage, {
           id: 'ch12-s3-garage-9nights',

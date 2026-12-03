@@ -106,28 +106,7 @@ export function authoredPhoneState(stageId, c = null) {
     return base11;
   }
   if (stageId === '1-2' && c && !c.axes?.uncleChenCleared && story.OS_LIFE_STATE.la_1_2_pre) {
-    const pre12 = story.OS_LIFE_STATE.la_1_2_pre;
-    if (c.axes?.ch12BustoutDone) {
-      return {
-        ...pre12,
-        topNoteTitle: '黑色硬壳方格本 · 第 1 页（3号位陈叔）',
-        topNoteSnippet: '688号门牌6/8死跟 · 砍光空气诈唬，顶对以上连打三条街重价值',
-        notes: [
-          {
-            id: 'note-la12-notebook-p1',
-            title: '黑色硬壳方格本 · 第 1 页（烧腊陈叔）',
-            updated: '今天 19:20',
-            lines: [
-              { text: '3号位烧腊陈叔：铺头门牌688，见6/8或买花死不弃牌', crossed: false },
-              { text: '铁律一：对陈叔纯空气诈唬频率直接砍到 0%', crossed: false },
-              { text: '铁律二：击中顶对强踢脚以上，翻牌/转牌/河牌打满重价值', crossed: false },
-            ],
-          },
-          ...(pre12.notes || []),
-        ],
-      };
-    }
-    return pre12;
+    return story.OS_LIFE_STATE.la_1_2_pre;
   }
   if (stageId === '2-1') {
     const vg = story.OS_LIFE_STATE.vegas;
@@ -941,7 +920,6 @@ export function createPhoneApps({ getCareer, getStage, unreadCount, openThread, 
   const noteTools = {
     locked:['加密备忘录','renderLockedNoteMarkup','mountLockedNote','NOTE_BARSTOW_19',2],
     clock:['钟面画板','renderClockTellBoardMarkup','mountClockTellBoard',undefined,8],
-    book:['黑色硬壳方格本','renderBlackNotebookMarkup','mountBlackNotebook',0,2],
   };
   function noteToolPage(c,stage) {
     const picks=Object.entries(noteTools).filter(([,a])=>stage.order>=a[4]);

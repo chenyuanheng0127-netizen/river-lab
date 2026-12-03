@@ -26,7 +26,7 @@ export const IN_PERSON_VO_EN = {
   '1-2-arrive-chen': beat('后生仔有骨气！昨晚对尖俾阿叔八六河杀都面不改色，今晚睇下系你部硅谷电脑准，定系阿叔六八八门牌旺！'),
   '1-2-mid-1': beat('咦，阿廷今晚换晒打法啵——一手虚火都唔开，每次加重注翻开全部系硬货，陈叔面前叠码薄咗一半啦！'),
   '1-2-mid-2': beat('邪门啰……点解你每次推重注都系顶对大踢脚或者暗三条㗎？连偷一把鸡都唔俾阿叔抓！'),
-  '1-2-exit-win': beat('服晒你啦大工程师！滴酒唔沾拿本黑皮簿仔记数，一晚将陈叔同老赵刮得干干净净——我呢间小车库以后真系唔敢接你飞刀啦！',
+  '1-2-exit-win': beat('服晒你啦阿廷！坐喺我张矮凳睇足成个钟先落场，一晚将陈叔同老赵刮得干干净净——我呢间小车库以后真系唔敢接你飞刀啦！',
     exchange("Thanks for all the warm tea these past weeks, Uncle Zhou. Late-night snacks are on me tonight—I'll still drop by for tea.", '哈哈有情有义！去外头正规大场放心飞啦后生仔！'),
     exchange("The garage ledger's settled with interest. I've hit the ceiling on neighborhood stakes—time for bigger tables.", '犀利！眼界早就唔系一块两块嘅人啦！')),
   '1-2-exit-bust': beat('深码台波动大唔出奇，你套数学路子已经稳咗好多，饮杯热铁观音定定神再来过！'),
