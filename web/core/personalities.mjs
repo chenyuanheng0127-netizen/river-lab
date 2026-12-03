@@ -192,6 +192,38 @@ export const CAREER_CAST = {
     id: 'ivey', name: 'Phil Ivey', role: '十冠时期的 WSOP 传奇 · 现场读牌大师', color: '#a797b4', playbook: 'counter', risk: .85, aggression: .88, looseness: .60,
     personality: style({ tier: 'genius', flat: .22, threeBet: 1.40, fourBet: 1.36, trap: .34, bluff: 1.25, overbet: .56, thin: .04, discipline: 1, exploit: 1.36, noise: .006, tiltProne: .03, blockerSkill: 1.0, tellExploit: 1.0, cappedPunish: .97, icmSkill: .94, tempo: 1.18 }),
   },
+  brenner: {
+    id: 'brenner', name: 'Lukas Brenner', role: '主赛决赛桌筹码第一 · 德国线上常规桌出身', color: '#7f93b0', playbook: 'pressure', risk: .80, aggression: .90, looseness: .58,
+    personality: style({ tier: 'genius', open: 1.2, threeBet: 1.45, fourBet: 1.3, aggression: 1.35, bluff: 1.2, overbet: .5, thin: .04, discipline: 1, exploit: 1.2, noise: .01, blockerSkill: .92, cappedPunish: .9, icmSkill: .96, tempo: .82 }),
+  },
+  park: {
+    id: 'park', name: 'Park Ji-ho', role: '主赛决赛桌 · 韩国年轻牌手', color: '#8aa39a', playbook: 'creative', risk: .86, aggression: .9, looseness: .66,
+    personality: style({ tier: 'genius', open: 1.3, threeBet: 1.5, bluff3: 1.5, aggression: 1.38, bluff: 1.36, discipline: .9, exploit: 1.1, noise: .016, tiltProne: .3, icmSkill: .8 }),
+  },
+  vidal: {
+    id: 'vidal', name: 'Ana Vidal', role: '主赛决赛桌 · 唯一第二次坐上这张桌子的人', color: '#a88b9c', playbook: 'counter', risk: .62, aggression: .78, looseness: .44,
+    personality: style({ tier: 'genius', open: 1.0, flat: .2, threeBet: 1.15, trap: .32, thin: .045, discipline: 1, exploit: 1.28, noise: .008, tiltProne: .04, blockerSkill: .95, tellExploit: .96, icmSkill: .98, tempo: 1.12 }),
+  },
+  rocha: {
+    id: 'rocha', name: 'Mateus Rocha', role: '主赛决赛桌 · 巴西深码老手', color: '#7da07a', playbook: 'elastic', risk: .74, aggression: .8, looseness: .6,
+    personality: style({ tier: 'genius', open: 1.15, flat: .3, float: .5, small: .6, thin: .04, discipline: .96, exploit: 1.18, noise: .012, checkRaiseProt: .86, icmSkill: .9 }),
+  },
+  kowalski: {
+    id: 'kowalski', name: 'Dale Kowalski', role: '主赛决赛桌 · 俄亥俄业余选手', color: '#b49a7c', playbook: 'elastic', risk: .58, aggression: .48, looseness: .7,
+    personality: style({ tier: 'pro', open: 1.12, flat: .42, sticky: .32, aggression: .9, bluff: .8, discipline: .86, exploit: .95, noise: .03, tiltProne: .22, icmSkill: .72 }),
+  },
+  gallagher: {
+    id: 'gallagher', name: 'Niamh Gallagher', role: '主赛决赛桌 · 爱尔兰锦标赛常客', color: '#c08a6e', playbook: 'pressure', risk: .78, aggression: .86, looseness: .55,
+    personality: style({ tier: 'genius', open: 1.18, threeBet: 1.36, aggression: 1.28, bluff: 1.18, overbet: .42, discipline: .98, exploit: 1.22, noise: .011, blockerSkill: .9, icmSkill: .95 }),
+  },
+  hale: {
+    id: 'hale', name: 'Walter Hale', role: '两条金手链 · 终局单挑的对手', color: '#a08a72', playbook: 'counter', risk: .84, aggression: .86, looseness: .58,
+    personality: style({ tier: 'genius', flat: .24, threeBet: 1.38, fourBet: 1.34, trap: .36, bluff: 1.22, overbet: .55, thin: .045, discipline: 1, exploit: 1.36, noise: .006, tiltProne: .02, blockerSkill: 1.0, tellExploit: 1.0, cappedPunish: .97, icmSkill: .96, tempo: 1.2 }),
+  },
+  haddad: {
+    id: 'haddad', name: 'Samir Haddad', role: '主赛决赛桌 · 法国豪客赛老将', color: '#9a96a8', playbook: 'counter', risk: .66, aggression: .76, looseness: .48,
+    personality: style({ tier: 'genius', open: 1.02, threeBet: 1.2, trap: .3, thin: .04, discipline: 1, exploit: 1.24, noise: .009, blockerSkill: .9, icmSkill: .97, tempo: 1.05 }),
+  },
   negreanu: {
     id: 'negreanu', name: 'Daniel Negreanu', role: '六冠时期的 WSOP 名将 · 健谈的薄价值高手', color: '#c89576', playbook: 'elastic', risk: .70, aggression: .78, looseness: .68,
     personality: style({ tier: 'genius', open: 1.23, flat: .28, threeBet: 1.14, small: .66, thin: .05, overbet: .25, float: .24, discipline: .98, exploit: 1.31, noise: .013, blockerSkill: .87, tellExploit: .95, checkRaiseProt: .86, icmSkill: .95, tempo: 1.13 }),

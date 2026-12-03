@@ -12,7 +12,7 @@ import { drawInfo } from './probability.mjs';
 import { getStageScript } from './story/index.mjs';
 import { isContactReachable } from './story/state-graph.mjs';
 import { snapshotAxisState, collectCoreAxisDeltas, emitAxisDelta } from './axis-events.mjs';
-import { resolveDawnEnding } from './story/canon-v4.mjs';
+import { resolveDawnEnding, FINAL_TABLE_OPPONENTS } from './story/canon-v4.mjs';
 
 const clone = v => JSON.parse(JSON.stringify(v));
 
@@ -671,14 +671,13 @@ export const STAGES = [
     id: '5-4', act: 5, order: 16, city: 'vegas', sceneId: 'jeju_b1_obsidian', tableTheme: 'wspt_tv_baller', tableStyle: '3d',
     dealerType: 'human', format: 'mtt', tier: 'genius', difficultyTier: 5, broadcast: true,
     title: '终章 · WSOP $10,000 主赛世界冠军决赛桌（第三座奖杯）', subtitle: '马蹄铁主舞台十九小时 · 什么都不带',
-    buyIn: 0, staked: true, fieldSize: 9, startStack: 80000, baseBB: 400, handsPerLevel: 11, paidPlaces: 4,
+    buyIn: 0, staked: true, fieldSize: 8, startStack: 80000, baseBB: 400, handsPerLevel: 11, paidPlaces: 4,
     crownTitle: 'WSOP 世界冠军金手链',
     isFinalStage: true,
     passGoal: { type: 'topN', n: 1, label: '赢下最后一手，拿到第三座奖杯——然后破晓时拿回手机' },
     guideFocus: '没有神之手，没有固定牌局：公对面打薄价值，河牌小注诱捕反推',
-    skillFocus: '终局：无钦定单一反派，坦然面对翻前五五开跑马，对健谈的老将抠一粒踢脚极薄价值，用三分之一阻挡注诱捕裸 A 全下。',
-    opponents: ['ivey', 'negreanu', 'chidwick', 'arron', 'llin', 'fedor', 'koon'],
-    reserveOpponents: ['mateos'],
+    skillFocus: '终局：无钦定单一反派，坦然面对翻前五五开跑马；最后的单挑对手 Walter Hale 双手从不离开桌沿，只能从下注尺度里读他。',
+    opponents: FINAL_TABLE_OPPONENTS,
     actionSellAllowed: false,
     introMessages: [],
     outroMessages: [],

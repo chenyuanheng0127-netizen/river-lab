@@ -392,13 +392,13 @@ assert.equal(graphCheck.ok, true, `Narrative state graph errors: ${graphCheck.er
   }
 }
 
-// 14) Regression guards: 5-4 WSOP Final Table seats Phil Ivey & Daniel Negreanu; non-MTT formats skip outer-table Kevin balancer (Squid busting Tom Dwan & 2-3 Strip cash rebuy) & rookie handNo<=6 0 voluntary jams.
+// 14) Regression guards: 5-4 WSOP Final Table seats the story-v4 final-table cast; non-MTT formats skip outer-table Kevin balancer (Squid busting Tom Dwan & 2-3 Strip cash rebuy) & rookie handNo<=6 0 voluntary jams.
 {
   // (a) 5-4 WSOP Main Event Final Table seats world legends; non-MTT Squid format busting Tom Dwan clears immediately without Kevin replacement
   const s54 = getStage('5-4');
   const t54 = createTournament({ ...s54, seed: 504 });
-  assert.ok(t54.game.players.findIndex(p => p.name === 'Phil Ivey') > 0, '5-4 seats Phil Ivey');
-  assert.ok(t54.game.players.findIndex(p => p.name === 'Daniel Negreanu') > 0, '5-4 seats Daniel Negreanu');
+  assert.ok(t54.game.players.findIndex(p => p.name === 'Walter Hale') > 0, '5-4 seats Walter Hale (the heads-up opponent)');
+  assert.equal(t54.game.players.filter(p => !p.out && !p.busted).length, 8, '5-4 starts eight-handed after Park Ji-ho is out');
 
   const tSquid = createTournament({
     id: 'q-squid', title: 'KPC 济州岛血战鱿鱼超高额局', format: 'squid', tier: 'genius', city: 'jeju',

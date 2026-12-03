@@ -95,6 +95,21 @@ export function interludeBeforeStage(stageId) {
   return FRAME_INTERLUDES.find(i => i.beforeStageId === stageId) || null;
 }
 
+// The nine-handed Main Event final table (docs/scripts/0-prologue-bible.md §2.3). Seats run clockwise from the dealer's left.
+// The engine is 8-max, so 5-4 is played from eight-handed: Park Ji-ho is the first elimination, before the playable hands.
+export const FINAL_TABLE = Object.freeze([
+  { seat: 1, castId: 'brenner', name: 'Lukas Brenner', from: 'GER', age: 31 },
+  { seat: 2, castId: 'park', name: 'Park Ji-ho', from: 'KOR', age: 27, firstOut: true },
+  { seat: 3, castId: 'vidal', name: 'Ana Vidal', from: 'ESP', age: 44 },
+  { seat: 4, castId: 'rocha', name: 'Mateus Rocha', from: 'BRA', age: 35 },
+  { seat: 5, castId: 'kowalski', name: 'Dale Kowalski', from: 'USA', age: 52 },
+  { seat: 6, castId: 'gallagher', name: 'Niamh Gallagher', from: 'IRL', age: 38 },
+  { seat: 7, castId: 'hero', name: 'Justin Chen', from: 'CHN', age: 29 },
+  { seat: 8, castId: 'hale', name: 'Walter Hale', from: 'USA', age: 40, headsUp: true },
+  { seat: 9, castId: 'haddad', name: 'Samir Haddad', from: 'FRA', age: 46 },
+]);
+export const FINAL_TABLE_OPPONENTS = Object.freeze(FINAL_TABLE.filter(p => p.castId !== 'hero' && !p.firstOut).map(p => p.castId));
+
 // Act 4 chapter map = the time-zone table under the glass on his father's desk.
 export const WORLD_TOUR_MAP = Object.freeze([
   { stageId: '4-2', city: '台北', beijingOffsetHours: 0 },
