@@ -1,22 +1,26 @@
-# 序幕《密码没换》· 美术质感导演脚本（v4 · 第三版）
+# 序幕《密码没换》· 导演脚本（v4 · 第四版）
 
-> 依据：`docs/story_master_outline.md` 第二节「叙事骨架」与第六节「序幕」、`CLAUDE.md` §3.1 / §5。
-> 第三版改动：删去脚步闪回，第二乐章改为一个不切断的跟拍长镜头。
-> 时长：CG 约 1 分 40 秒，后接一手可玩牌局、定格和"十七个月前"报幕。
-> 关键帧由 Codex CLI 生图（`tools/gen-prologue-keyframes.mjs`），视频由 CDS2.5 图生视频，配乐、解说、呼吸与音效由 ElevenLabs 生成。资产落盘 `web/assets/cg/prologue/`。
+> 视觉唯一依据：`docs/scripts/0-prologue-bible.md`（画风研究、人物定妆、场馆平面图、灯光分区、连续性规则）。生图描述块：`tools/prologue-bible.mjs`。
+> 第四版改动：全片改为长镜头结构；**画面里没有任何人开口说话**；人物与场景全部按设定集重做。
+> 时长：CG 约 1 分 50 秒，后接一手可玩牌局、定格和"十七个月前"报幕。
+> 生产：关键帧由 Codex CLI 生图；视频由 Seedance 2.5 图生视频（按条计费、单条 4～30 秒，所以每个长镜头都一条生成，不拆碎）；配乐、解说、画外音由 ElevenLabs 生成。
 
 ---
 
 ## 一、这场戏要做到什么
 
-这是玩家打开游戏看到的第一分钟，它要同时完成四件事：
-
-1. **结果先给**：他坐上了世界主赛决赛桌。全剧的悬念从这一刻起不是"他能不能赢"，而是"这一路花掉了什么"。
-2. **一个人从黑暗里走出来**：一个不切断的跟拍长镜头，镜头在他前面倒退、越拉越长，直到他停在 Zoey 面前。不插闪回、不解释他是谁，情绪只靠呼吸、脚步和越来越清楚的转播解说。
+1. **结果先给**：他坐上了世界主赛决赛桌。从这一刻起，悬念不是"他能不能赢"，而是"这一路花掉了什么"。
+2. **一个人从黑暗里走出来**：一个接一个的长镜头，镜头离他远、放得低，画面大半是暗的。不插闪回，不解释他是谁。
 3. **手机离手**：他没有把手机放进主办方的封条袋，而是隔着天鹅绒绳交给了 Zoey。
-4. **一刀切回现实**：配乐在荷官发牌那一帧冲到顶点，然后彻底切断——连混响尾巴都不留，只剩空调声和一枚筹码的轻响。
+4. **一刀切回现实**：配乐在荷官发牌那一帧冲到顶点，然后彻底切断，连混响尾巴都不留。
 
-**硬性约束**：序幕零 Sora；锁屏通知内容不可读；不出现方格本；对白只有四句。
+**硬性约束**：
+- 画面里没有任何人开口。Zoey 全片不说话。Justin 的两句话是画外音，出声时他的嘴不在画面里。
+- 序幕零 Sora。
+- 锁屏通知内容不可读。
+- 不出现方格本。
+- **冷暖对比就是那道幕布**：幕布以西是冰冷的黑夜，幕布以东是尽可能真实还原的直播舞台（明亮、有赞助商、有观众、有直播机位）。
+- 观众真实存在，但始终在景深之外，表情和动作自然，没有人尖叫或对镜头做夸张反应。
 
 ---
 
@@ -24,140 +28,120 @@
 
 | 要素 | 真实情况 | 本场用法 |
 | :-- | :-- | :-- |
-| 禁电子设备规则 | 2025 WSOP 官方规则第 64 条 c 款：进入最后三桌后，所有电子设备必须移除（[规则 PDF](https://wsop.gg-global-cdn.com/wsop/pdfs/2025-WSOP-Tournament-Rules.pdf)）；第 63 条：转播决赛桌选手须离开赛区才能用手机 | 封条袋手机筐；他不放进去 |
-| 决赛桌场馆 | 2026 年马蹄铁启用全新主赛决赛桌场馆，约 25,000 平方英尺，环形 LED 屏与灯光装置，业内称"母舰"；搭建期由高大的黑色幕墙遮挡（[WSOP.com](https://www.wsop.com/news/brand-new-wsop-main-event-final-table-set-revealed-at-the-2026-wsop/)） | 黑色幕墙走廊；第四乐章母舰全景 |
-| 安检与围栏 | 决赛日入场须翻包并过手持金属探测器；亲友凭手环上围栏（[poker.org](https://www.poker.org/latest-news/mizrachi-bags-monster-chip-lead-for-final-day-of-2025-wsop-main-event-ax7Tk4Z9orwI/)） | 后台折叠桌上的探测器；媒体围栏 |
-| 现金与金手链 | 历年决赛桌把 5 万美元一捆的现金砖码成金字塔，金手链摆在台前（[PokerNews 2023](https://www.pokernews.com/tours/wsop/2023-wsop/main-event/)） | 台前玻璃展台 |
-| 转播 | 2026 年起主赛回到 ESPN 直播 | 两位英文解说（虚构人物），中文字幕 |
-| 风格母版 | Axis Studios《The Tall Grass》（官方图链接被 CDN 403 拦截，改用项目内已按该风格定稿的成图作风格锚点） | 见第三节 |
+| 禁电子设备规则 | 2025 WSOP 官方规则第 64 条 c 款：进入最后三桌后，所有电子设备必须移除（[规则 PDF](https://wsop.gg-global-cdn.com/wsop/pdfs/2025-WSOP-Tournament-Rules.pdf)） | 封条袋手机筐；他不放进去 |
+| 决赛桌场馆 | 2026 年马蹄铁启用全新主赛决赛桌场馆，约 25,000 平方英尺，环形 LED 与灯光装置，业内称"母舰"；搭建期由高大的黑色幕墙遮挡（[WSOP.com](https://www.wsop.com/news/brand-new-wsop-main-event-final-table-set-revealed-at-the-2026-wsop/)） | 黑幕走廊、LED 光环 |
+| 安检与围栏 | 决赛日入场须翻包并过手持金属探测器；亲友凭手环上围栏（[poker.org](https://www.poker.org/latest-news/mizrachi-bags-monster-chip-lead-for-final-day-of-2025-wsop-main-event-ax7Tk4Z9orwI/)） | 走廊折叠桌上的探测器 |
+| 现金与金手链 | 决赛桌把 5 万美元一捆的现金砖码成金字塔，金手链摆在台前（[PokerNews 2023](https://www.pokernews.com/tours/wsop/2023-wsop/main-event/)） | 台前玻璃展台 |
 
-*虚构处理*：现实中主赛决赛桌下午开打、分两天；本作设定为上午十点开打、一口气打到次日破晓。
+*虚构处理*：现实中主赛决赛桌下午开打、分两天；本作设定为上午十点开打、一口气打到次日破晓。引擎最多 8 座，所以游戏内 5-4 从八人开打（Park Ji-ho 第一个出局）；序幕画面里仍是完整的九人桌。
 
 ---
 
-## 三、美术总纲
+## 三、画面总则
 
-### 3.1 视觉母本：《高草丛》的四条规矩
-
-1. **刀削块面**：脸、手、幕布褶、水泥地、筹码，全部用硬朗的折面转折塑形，不要圆滑过渡。
-2. **可见笔触**：明暗交界保留方向性的油画刀厚涂和干刷，画面放大后能看见颜料的走向。
-3. **一刀暖光切深冷**：琥珀 `#E88B28` / 钨丝金 `#F4A940` 的轮廓光，切开普鲁士深靛 `#0D1B2A` 和冷青煤烟 `#1B3A4B`；环境漫射光压到最暗，画面里永远只有一个明确的光源方向。
-4. **35mm 胶片颗粒**：所有帧叠加有机颗粒和高反差 S 曲线。
-
-### 3.2 色彩脚本
-
-| 乐章 | 时间 | 主色 | 光 | 情绪 |
-| :-- | :-- | :-- | :-- | :-- |
-| 一 · 黑暗 | 00:00–00:12 | 纯黑 → 深靛 | 幕墙缝里一条琥珀细线 | 屏住 |
-| 二 · 走 | 00:12–00:36 | 深靛幕墙走廊，越往前琥珀越多 | 前方幕墙开口漏进来的光 | 不快，但停不下来 |
-| 三 · 停 | 00:36–01:04 | 冷青煤烟 | 笔记本屏幕冷光 + 远处钨丝金溢光 | 两个人之间的停顿 |
-| 四 · 母舰 | 01:04–01:30 | 琥珀白过曝 → 回落到暖金 | 环形 LED 顶光极硬 | 被吞进去 |
-| 五 · 现实 | 01:30–01:40 | 去饱和到约 20% | 只剩牌桌顶灯 | 安静得发冷 |
-
-### 3.3 镜头语言
-
-- **焦段**：24mm（走廊横移）、35mm（双人）、50mm（中近景）、85mm（眼神特写）、100mm 微距（手、手机、牌）。
-- **运镜只有四种**：横移跟拍、引导式斯坦尼康倒退、升降臂下摇、固定机位。禁止手持晃动、甩镜、快速变焦。
-- **剪辑**：第二乐章是一个整段不切的长镜头（两段视频在他转身迎向镜头时无缝衔接），脚步与配乐的 66 bpm 对齐，一步约 0.91 秒；第三乐章用正反打，镜头时长拉到 3～4 秒，让眼神留够时间；第四乐章跟着解说点名一人一刀；第五乐章一刀切。
-
-### 3.4 人物定妆（每张有人物的关键帧都带上参考图）
-
-- **Justin Chen（陈廷）**：29 岁，偏瘦，颧骨利落；短黑发略乱；细黑框长方形眼镜；纯炭灰圆领针织衫，**没有任何赞助商贴标**；黑挂绳挂 WSOP 选手证；黑色帆布鞋，鞋头磨白。参考图 `web/assets/photos/justin_6max_river_call_35mm.jpg`。
-- **Zoey（王知微）**：29 岁，深色微卷发松松盘起，一支圆珠笔斜插在发髻里；细金丝圆框眼镜；黑衬衫袖子挽到小臂；蓝色 MEDIA 记者证挂绳。参考图 `web/assets/photos/ig_zoey_newsroom_late.jpg`。
-- **决赛桌对手**（虚构，第四乐章各给一刀）：
-  - **Lukas Brenner**（1 号位，德国，筹码第一）：三十出头，灰色连帽衫，下颌紧，码筹码的动作像机器。
-  - **Ana Vidal**（3 号位，西班牙）：四十岁，头发一丝不乱地扎起，只喝水，全场唯一来过这张桌子的人。
-  - **Rusty Coleman**（5 号位，德州业余玩家）：五十岁，卡车司机帽，笑得最响，身后围栏挤满了他整个小镇的人。
-  - **Walter Hale**（8 号位，两条金手链的老宗师）：六十三岁，银发，老花镜挂在细绳上，**双手交叠放在桌沿一动不动**——他是终幕单挑的对手，也是"木头鸡"的第一次露面。
-- 场景风格锚点：`web/assets/photos/vegas_convention_corridor.jpg`、`web/assets/photos/wsop_bracelet_dawn.jpg`。
-
-### 3.5 画面里必须清晰可读的文字
-
-| 帧 | 文字 |
-| :-- | :-- |
-| 封条袋手机筐 | 覆膜告示 `RULE 64` / `FINAL THREE TABLES` / `ALL ELECTRONIC DEVICES MUST BE REMOVED`；纸胶带 `SEAT 2`、`SEAT 5`、`SEAT 8`（**没有 SEAT 7**） |
-| 后台道具箱 | 模板喷字 `WSOP MAIN EVENT · FINAL TABLE` |
-| 7 号位 | 亚克力名牌 `JUSTIN CHEN` |
-| Zoey 的笔记本 | 文档标题行只看得清 `JUSTINIAN` |
-
-### 3.6 绝对禁止
-
-日漫、赛璐璐、磨皮塑料脸、光滑写实摆拍；任何可读的锁屏通知；Sora；任何闪回或往事画面；方格本或任何笔记本；微信界面；赞助商 logo；夸张大字横幅。
-
-### 3.7 生图母版前缀与定妆串
-
-```text
-PREFIX: In the signature painted visual style of Axis Studios' "The Tall Grass" (Love, Death + Robots): stylized American neo-noir oil illustration, every frame a painting. Sculpted angular planar geometry, chiseled facial and architectural facets, rich visible impasto brushwork and dry-brush canvas texture, dramatic chiaroscuro rim lighting with warm sodium-amber (#E88B28 / #F4A940) and tungsten gold cutting against deep Prussian indigo (#0D1B2A) and slate teal (#1B3A4B). Tactile 35mm film grain, atmospheric haze. Match the brushwork, palette and faceting of the attached style reference images. Strictly NO anime, NO cel-shading, NO glossy airbrushed skin, NO flat vector art, NO watermark, NO extra text beyond what is specified.
-JUSTIN_LOCK: Justin Chen, a lean 29-year-old East Asian man with angular cheekbones, slightly messy short black hair, thin black rectangular glasses, wearing a plain charcoal crewneck knit sweater with no logos or sponsor patches, a black lanyard with a WSOP player credential, and worn black canvas sneakers; same face as the attached Justin reference image
-ZOEY_LOCK: Zoey Wang, a 29-year-old East Asian woman with dark wavy hair in a loose low bun with a ballpoint pen pushed through it, thin gold round wire glasses, a black button-up shirt with sleeves rolled to the forearm, a blue MEDIA credential lanyard; same face as the attached Zoey reference image
-```
+- **画幅**：2.39:1 宽银幕。视频按 21:9 出，剪辑时再加 2.39 遮幅。关键帧先按 1536×1024 生成，人物和关键物体全部放在中间横带内。
+- **画风**：完全按设定集第一节。雕塑化的人物、手绘贴图加笔触着色。
+  - 后台：小而暗的实景光源，冷得像夜里。
+  - 场馆：电视转播级别的明亮暖白主光，加上青绿和紫色的 LED。
+- **机位**：放低，离人物远，画面大半是暗的。运镜只用四种：横移跟拍、引导式倒退跟拍、缓慢推近、固定。禁止手持晃动、甩镜、快速变焦。
+- **表演**：所有人表情中性，动作很少。情绪只在眼神、停顿和姿态里。
+- **一致性**：每张关键帧、每条视频都必须带上设定集里对应的人物定妆图和场景总景图。方向、光向、服装、道具按设定集第四节逐条核对。
 
 ---
 
-## 四、分镜（逐镜头）
+## 四、镜头表（9 个长镜头）
 
-画幅 16:9。关键帧按 1536×1024 生成后居中裁成 1536×864，**主体放在画面中间 84% 高度内**。视频 24fps、1080p。"视频"列标"静帧"的镜头不走图生视频，剪辑时用 3% 慢推做出呼吸感。
+每个镜头的"视频提示词"末尾统一追加：*Mouths closed, no lip movement, nobody speaks. Slow, restrained, cinematic; no camera shake.*
 
-### 第一乐章 · 黑暗（00:00–00:12）
+### L1 · 黑暗（00:00–00:12）
 
-| # | 时间 | 镜头 | 画面 | 声音 | 关键帧 / 视频 |
-| :-- | :-- | :-- | :-- | :-- | :-- |
-| 1.1 | 00:00–00:06 | 纯黑 | 什么都没有 | 近距离收音的呼吸，慢、克制、带一点鼻音；隔着墙、像在水下的转播解说，低通到 300Hz，一个字都听不清 | 无 |
-| 1.2 | 00:06–00:12 | 85mm 大特写，固定 | 黑暗里一双眼睛睁开。幕墙缝透进来的一条琥珀细线横切过镜框和鼻梁，镜片上有极小的 LED 光点 | 呼吸继续；解说开始漏出零星词："…nine left…"；一个钢琴单音 D 落下，长混响 | `k01_eyes_dark` · 视频：眼睛缓慢睁开，镜片上的光点轻轻跳动 |
+- **00:00–00:04**：纯黑。只有近距离收音的呼吸，慢、克制；隔着墙、像在水下的转播解说，一个字都听不清。
+- **00:04–00:12 · 85mm 大特写，固定**：后台走廊的黑暗里，他的一双眼睛慢慢睁开。东边幕布缝漏进来的一条琥珀细线横切过镜框和鼻梁，镜片上有极小的光点。
+- **关键帧**：`L1_eyes`
+- **视频（8 秒）**：眼睛缓慢睁开，镜片上的光点轻轻颤动，除此之外什么都不动。
+- **声音**：呼吸继续；解说开始漏出零星的词（"…nine left…"）；一个钢琴单音 D 落下，长混响。
 
-### 第二乐章 · 走（00:12–00:36）· 一个长镜头，不切
+### L2 · 走廊横移（00:12–00:22）
 
-| # | 时间 | 镜头 | 画面 | 声音 | 关键帧 / 视频 |
-| :-- | :-- | :-- | :-- | :-- | :-- |
-| 2.1 | 00:12–00:20 | 24mm 横移跟拍 | 他侧身从画左走到画右，穿过黑色幕墙夹出的走廊，只有身体轮廓被琥珀边光勾出来；摄影机与他同速平移。走到画面中线时他转身，迎向镜头 | 脚步落在水泥地上，干、硬，一拍一步；大提琴主旋律在第一步落地时进来 | `k02_corridor_walk` · 视频 |
-| 2.2 | 00:20–00:33 | 引导式斯坦尼康倒退 | 衔接 2.1 的转身，看不出剪辑点：摄影机退在他前面，他朝镜头走来，镜头一路拉长。道具箱上的 `WSOP MAIN EVENT · FINAL TABLE`、折叠桌上的金属探测器和塑料筐从两侧掠过，前方幕墙开口的光越来越亮 | 解说越来越清楚、越来越大，到 00:30 已能听清："…and the players are making their way out now…"；中提琴加入对位 | `p01_backstage_start` · 视频 |
-| 2.3 | 00:33–00:36 | 50mm，他的主观视角 | 媒体围栏后的 Zoey 低头看笔记本，然后抬起眼。他的脚步慢下来，停住 | 他停下的那一步，配乐撤得只剩一根小提琴泛音；呼吸也停住半拍 | `p03_zoey_rail_start` · 视频 |
+- **24mm，横移跟拍**：摄影机在走廊南侧、面朝北，与他同速平移。他从画左（西）走到画右（东），身体只被东边来的琥珀光勾出一圈轮廓。前景里，南侧的黑色道具箱和折叠桌的剪影缓缓滑过。
+- **关键帧**：`L2_corridor_lateral`
+- **视频（10 秒）**：他匀速走过，脚步一拍一步，前景剪影与背景幕布形成视差。
+- **声音**：帆布鞋落在水泥地上，干、硬，一拍一步；他第一步落地时大提琴主旋律进来。
 
-### 第三乐章 · 停（00:36–01:04）
+### L3 · 倒退跟拍（00:22–00:36）
 
-| # | 时间 | 镜头 | 画面 | 声音 / 台词 | 关键帧 / 视频 |
-| :-- | :-- | :-- | :-- | :-- | :-- |
-| 3.1 | 00:36–00:39 | 35mm 过肩双人 | 他停在天鹅绒绳前。两人对视，谁都没先开口 | 只有空调声；解说压成底噪 | `p04_handoff_start`（停顿段） |
-| 3.2 | 00:39–00:42 | 85mm Zoey 眼神特写 | 她的视线越过他的肩，落在后面那筐封条袋上 | **Zoey**："Not putting it in the bag?"（字幕：不放袋子里？） | `k04_zoey_eyes` · 视频：视线移动，再回到他脸上 |
-| 3.3 | 00:42–00:44 | 50mm 插入 | 封条袋手机筐和第 64 条告示，没有 7 号位 | 塑料封条袋轻响 | `p02_rule64_start` · 视频：他的手悬在筐上方，收回 |
-| 3.4 | 00:44–00:49 | 35mm 过肩双人 | 他把手机隔着绳子递过去。她没接 | **Justin**："Hold this for me."（字幕：帮我拿着。） | `p04_handoff_start` · 视频 |
-| 3.5 | 00:49–00:52 | 85mm Justin 眼神特写 | 他看着她，等。镜片上映着远处的 LED | 停顿约 2 秒 | `k05_justin_eyes` · 视频：几乎不动，只眨一次眼 |
-| 3.6 | 00:52–00:55 | 85mm Justin 眼神特写（续） | 同上 | **Justin**："Same passcode."（字幕：密码没换。） | 同上 |
-| 3.7 | 00:55–00:59 | 100mm 微距 | 她的手握住手机，他的手指还停在边上，然后松开 | 一声很轻的呼气 | `p04_handoff_end` · 视频 |
-| 3.8 | 00:59–01:04 | 100mm 微距 | 黑屏手机躺在她掌心，像一面镜子，映出他转身走远的身影 | **Zoey**（很轻）："…I know."（字幕：……我知道。） | `p05_black_glass_start` · 视频 |
+- **35mm，引导式倒退**：摄影机在他前面，面朝西，随他前进一路后退。暖光从摄影机身后（东边）打在他脸上，身后的走廊沉进黑暗。道具箱和折叠桌在画左（南侧）掠过，筐上贴着第 64 条告示。前方越来越亮。结尾他放慢脚步，停住，视线转向画右（北侧）。
+- **关键帧**：`L3_corridor_leading`
+- **视频（14 秒）**：他一直走向镜头，镜头一直后退；最后两秒他停下，目光落向画右。
+- **声音**：解说越来越清楚、越来越大，到他停下时已能听清："…and the players are making their way out now…"；他停下的那一步，配乐撤得只剩一根小提琴泛音。
 
-**表演原则**：两个人都不笑，不叹气，不做多余的手部动作。"密码没换"之后她的停顿比他长。她那句"我知道"是在他已经转身之后说的，他没有回头。
+### L4 · 前厅（00:36–01:06）· 一个长镜头 + 四个插入
 
-### 第四乐章 · 母舰（01:04–01:30）
+主体是一个 **28 秒的宽幅长镜头**，中间穿插四个插入镜头。
 
-| # | 时间 | 镜头 | 画面 | 声音 | 关键帧 / 视频 |
-| :-- | :-- | :-- | :-- | :-- | :-- |
-| 4.1 | 01:04–01:08 | 35mm，从 Zoey 的位置看 | 场务拉开幕布，琥珀白的光灌进来，他成了一道剪影，走进去 | 幕布一开，观众声和配乐一起爆开 | `p06_spotlight_start` → `p06_spotlight_end` · 视频 |
-| 4.2 | 01:08–01:14 | 升降臂高位下摇 | 母舰全景：环形舞台、九人桌、头顶 LED 光环、看台、台前金手链和现金砖金字塔 | **解说 A**："Welcome to the Horseshoe in Las Vegas. Ten thousand and forty-one entries. Nine players left." | `p07_mothership_start` · 视频 |
-| 4.3 | 01:14–01:17 | 85mm 肖像 | Lukas Brenner 低头码筹码 | **A**："Seat one, the chip leader, Lukas Brenner." | `k07_brenner` · 视频 |
-| 4.4 | 01:17–01:19 | 85mm 肖像 | Ana Vidal 拧开一瓶水，看向镜头外 | **解说 B**："Ana Vidal. The only one here who's sat at this table before." | `k08_vidal` · 视频 |
-| 4.5 | 01:19–01:21 | 50mm 肖像 + 后景 | Rusty Coleman 回头冲围栏举了举手，后面一片人跟着喊 | **A**："Rusty Coleman, and that's most of his hometown on the rail." | `k09_coleman` · 视频 |
-| 4.6 | 01:21–01:24 | 85mm 肖像 | Walter Hale 双手交叠放在桌沿，一动不动，只有眼睛在看人 | **B**："Walter Hale. Two bracelets. Watch his hands. They don't move." | `k10_hale` · 视频：除眼珠外整个人静止 |
-| 4.7 | 01:24–01:26 | 100mm 插入 | 回到媒体区：桌上那部手机的锁屏亮了一下（内容虚焦），又暗下去 | 一声很轻的震动 | `p08_lockscreen_start` · 视频 |
-| 4.8 | 01:26–01:30 | 50mm | Justin 在 7 号位坐下，名牌 `JUSTIN CHEN`。他不看看台 | **A**："And in seat seven, a former software engineer from the Bay Area. Online, he plays as Justinian." | `k11_seat_seven` · 视频 |
+- **L4 主镜头 · 40mm，从前厅西侧顺着天鹅绒绳向东看，缓慢推近**：绳子从画面前景一直延伸到景深，东端的幕布缝在画面深处正中，是唯一的暖光，从背后给两人勾出轮廓。Zoey 在绳子北侧（画左），身后是记者桌和几台亮着的笔记本；Justin 在绳子南侧（画右），面朝北。两人都是侧影。他用右手把手机递过去，她没接。很长的静止。她终于用左手接过。他转身，背对镜头朝那道光缝走进景深。
+  - **关键帧**：`L4_vestibule_wide`
+  - **视频（28 秒，剪辑时取用其中几段）**：动作全部极慢、极小。
+- **插入 L4a · 85mm，Zoey 的眼睛**（00:44–00:50）：从 Justin 身后越过他的肩看她。她的视线越过他的肩，落在后面那筐封条袋上，再回到他脸上。
+  - **画外音**（Justin，他的嘴不在画面里）："Hold this for me."（字幕：帮我拿着。）
+  - **关键帧**：`L4a_zoey_eyes`；**视频（6 秒）**。
+- **插入 L4b · 100mm 微距，两人的手**（00:54–01:00）：手机在他手里，悬在绳子上方。她的手伸过来握住手机，他的手指还停在边上，然后松开。
+  - **画外音**（Justin）："Same passcode."（字幕：密码没换。）
+  - **关键帧**：`L4b_hands`；**视频（6 秒）**。
+- **插入 L4c · 100mm 微距，黑色的玻璃**（01:02–01:06）：手机躺在她掌心，黑屏像一面镜子，映出他转身走向幕布口的背影。她的拇指搭在侧键上，没有按下去。
+  - **关键帧**：`L4c_black_glass`；**视频（5 秒）**。
+- **表演**：两个人都不笑，不叹气。"密码没换"之后她的停顿比他长。她什么都没说。
 
-**配乐在 4.1 爆开，一路往上推，4.8 "Justinian"这个词落在最高点之前的最后一拍。**
+### L5 · 穿过幕布（01:06–01:20）
 
-### 第五乐章 · 现实（01:30–01:40）
+- **35mm，跟在他身后**：场务拉开幕布。前景的幕布、场务和他的后背还压在后台的冷黑里，幕布外整个场馆是亮的。摄影机跟着他从暗处走进光里，微微升高，场馆在前方展开：
+  - 头顶是环形 LED 屏，滚动 `WORLD SERIES OF POKER`、`MAIN EVENT · FINAL TABLE`、`GGPOKER`、`CAESARS SPORTSBOOK`。
+  - 下面是黑色椭圆决赛桌，桌边亮着青绿灯带。
+  - 南北看台坐满观众；东端 7 号位身后的站立区挤着各国亲友团，挥着国旗。
+  - ESPN 机位亮着红色 tally 灯，摇臂横过桌子上空。
+  - 右侧（南）是玻璃展台。
+- **关键帧**：`L5_threshold`
+- **视频（14 秒）**：幕布拉开 → 曝光冲高再落下 → 跟着他走进场馆、镜头缓升。
+- **声音**：幕布一开，场馆的声音和全奏配乐一起涌进来：几千人的嘈杂声、零星的掌声、直播导播的倒计时，但没有人对着他尖叫。**解说 A**："Welcome to the Horseshoe in Las Vegas. Ten thousand and forty-one entries. Nine players left."
 
-| # | 时间 | 镜头 | 画面 | 声音 | 关键帧 / 视频 |
-| :-- | :-- | :-- | :-- | :-- | :-- |
-| 5.1 | 01:30–01:33 | 50mm | 荷官的手洗牌、切牌 | **荷官**："Shuffle up and deal." 配乐到达最高点 | 复用 `p09` 的前景 / 视频 |
-| 5.2 | 01:33 | 顶拍微距 | 两张牌滑过绒布，停在名牌前 | **牌停住的那一帧，配乐整体切断，连混响尾巴都不留** | `p09_first_hand_start` · 视频 |
-| 5.3 | 01:33–01:40 | 顶拍微距，固定 | 他的手指压住牌角，轻轻掀起一点，看不到牌面 | 只剩空调声；看台上有人咳嗽；一枚筹码"嗒"一声 | 同上 |
+### L6 · 沿桌横移 · 南侧（01:20–01:30）
+
+- **50mm，桌面高度，从西向东横移**：摄影机在舞台南侧、面朝北。前景是荷官的背影。镜头依次扫过对面坐着的人：西端弧顶的 Park（2 号），北侧长边的 Vidal（3 号）、Rocha（4 号）、Kowalski（5 号）、Gallagher（6 号）。每个人都静坐，最多抬一下眼。
+- **关键帧**：`L6_table_south`
+- **视频（10 秒）**。
+- **解说 B**："Ana Vidal. The only one here who's sat at this table before."
+- **解说 A**："Dale Kowalski, and that's most of his hometown on the rail."
+
+### L7 · 反打 · 北侧（01:30–01:40）
+
+- **50mm，桌面高度，从西向东横移（摄影机面朝南，所以画面从右往左移）**：摄影机在舞台北侧，前景是 3～6 号位的背影。镜头依次扫过 Brenner（1 号）、荷官、Haddad（9 号）、Walter Hale（8 号，双手交叠在桌沿一动不动）。最后停在画左、东端弧顶的 7 号位：Justin 刚坐下，名牌 `JUSTIN CHEN`，他不看看台。
+- **关键帧**：`L7_table_north`
+- **视频（10 秒）**。
+- **解说 A**："Seat one, the chip leader, Lukas Brenner."
+- **解说 B**："Walter Hale. Two bracelets. Watch his hands. They don't move."
+- **解说 A**："And in seat seven, a former software engineer from the Bay Area. Online, he plays as Justinian."
+- 配乐在 "Justinian" 这个词之后继续往上推。
+
+### L8 · 锁屏（01:40–01:43）
+
+- **100mm 插入，固定**：前厅记者桌上，那部手机屏幕朝上放在 Zoey 的笔记本旁。锁屏亮了一下（内容虚焦、不可读），又暗下去。
+- **关键帧**：`L8_lockscreen`；**视频（4 秒）**。
+- **声音**：一声很轻的震动，被配乐盖住。
+
+### L9 · 发牌（01:43–01:50）
+
+- **顶拍微距，固定**：荷官的手把两张牌推过台呢，停在名牌 `JUSTIN CHEN` 前。他的手指压住牌角，轻轻掀起一点，看不到牌面。
+- **关键帧**：`L9_first_hand`
+- **视频（7 秒）**。
+- **声音**：**荷官**（画外，不入画）："Shuffle up and deal." 配乐到达最高点。**牌停住的那一帧，配乐整体切断，连混响尾巴都不留**。之后只剩空调声、看台上一声咳嗽、一枚筹码轻轻落下。
 
 ---
 
 ## 五、界面节拍与交互接缝
 
-1. **可玩 · 第一手**：硬切进真实 `#view-table` 牌桌界面。决赛桌九人局，玩家拿到一手边缘牌（建议 `K♠9♦`，枪口位，前面有人加注）。荷官："Action on seat seven." 不弹任何提示；跟注键可用，但这一手由脚本收在翻牌前。全剧第一个动作就是弃牌。
-2. **定格**：弃牌的瞬间整桌定格，去饱和到约 20%。所有声音抽空，只有解说 B 一句干声，不带任何混响："Seventeen months ago, he'd never played a hand of live poker."（字幕："十七个月前，他还没打过一手现场牌。"）
-3. **报幕**：黑屏，"十七个月前"慢慢浮现、停留、隐去（沿用章节报幕样式）。
+1. **可玩 · 第一手**：硬切进真实 `#view-table` 牌桌界面。玩家拿到一手边缘牌（建议 `K♠9♦`，前面有人加注）。荷官（画外）："Action on seat seven." 不弹任何提示；跟注键可用，但这一手由脚本收在翻牌前。全剧第一个动作就是弃牌。
+2. **定格**：弃牌的瞬间整桌定格，去饱和到约 20%。所有声音抽空，只有解说 B 一句干声："Seventeen months ago, he'd never played a hand of live poker."（字幕：十七个月前，他还没打过一手现场牌。）
+3. **报幕**：黑屏，"十七个月前"慢慢浮现、停留、隐去。
 4. **声音桥**：黑屏里先进雨声，雨打车顶盖过一切，硬切进 `1-1` 的 `sl_1_1_layoff_car`。
 
 **代码挂点**：在 `main.mjs` 的 1-1 开章链最前面插入 `{ type: 'video', id: 'cg_0_prologue' }`，后接可玩节拍、定格与报幕，再进入现有的 `sl_1_1_layoff_car`；以 `seenActCg.prologue_0` 记已看过，可在设置里重看。
@@ -168,31 +152,30 @@ ZOEY_LOCK: Zoey Wang, a 29-year-old East Asian woman with dark wavy hair in a lo
 
 全剧主题动机的第一次出现。之后结局《紫袍》会用同一条旋律的大调版本收尾。
 
-- **调性与速度**：D 多利亚，第四乐章转 D 小调；66 bpm，4/4，**速度锁死在脚步上**（一拍一步）。
-- **配器**：毡音钢琴、独奏大提琴、中提琴声部、弦乐全奏、圆号四支、定音鼓、无词女低音合唱、极低的合成器持续音（30Hz 附近，几乎只能感觉到）。
-- **气质**：阴郁、冷静、悠扬，越推越高，最后一刀切断。不要史诗预告片的鼓点堆砌，不要电子节拍，不要失真吉他。
+- **调性与速度**：D 多利亚，进场后转 D 小调；66 bpm，4/4，速度与他的脚步对齐。
+- **配器**：毡音钢琴、独奏大提琴、中提琴声部、弦乐全奏、圆号四支、定音鼓、无词女低音合唱、极低的合成器持续音。
+- **气质**：阴郁、冷静、悠扬，越推越高，最后一刀切断。不要史诗预告片的鼓点堆砌，不要电子节拍。
 
-| 段落 | 时间 | 小节（66bpm） | 写法 |
-| :-- | :-- | :-- | :-- |
-| A 引子 | 00:06–00:12 | 约 2 小节 | 毡音钢琴单音 D、A，间隔很长，长混响；下面是 30Hz 持续音 |
-| B 行走 | 00:12–00:36 | 约 7 小节 | 他第一步落地时，钢琴给出四分音符的脚步律动，独奏大提琴同时进主旋律（下行四度起句，悠扬、偏低音区）；镜头转为倒退跟拍时中提琴加入对位，弦乐颤音慢慢加厚 |
-| C 停顿 | 00:36–01:04 | 约 8 小节 | 他停下的那一步全部撤掉，只剩一根小提琴高音 A 泛音，pp，几乎听不见；Zoey 说"我知道"时泛音也停 |
-| D 母舰 | 01:04–01:33 | 约 8 小节 | 幕布拉开那一拍全奏进入：弦乐全奏重奏主旋律高八度，圆号托底，女低音合唱无词长音，定音鼓只在每四小节第一拍滚奏；越推越高 |
-| E 切断 | 01:33 | — | 牌停在绒布上那一帧，**全体同时休止，零混响、零尾音**，混音上直接硬切 |
+| 段落 | 时间 | 写法 |
+| :-- | :-- | :-- |
+| A 引子 | 00:04–00:12 | 毡音钢琴单音 D、A，间隔很长，长混响；下面是极低的持续音 |
+| B 行走 | 00:12–00:36 | 他第一步落地时，钢琴给出四分音符的脚步律动，独奏大提琴进主旋律（下行四度起句）；倒退跟拍时中提琴加入对位，弦乐颤音慢慢加厚 |
+| C 停顿 | 00:36–01:06 | 他停下的那一步全部撤掉，只剩一根小提琴高音泛音，几乎听不见；她接过手机时泛音也停 |
+| D 母舰 | 01:06–01:45 | 幕布拉开那一拍全奏进入：弦乐重奏主旋律高八度，圆号托底，女低音合唱无词长音，定音鼓只在每四小节第一拍滚奏；一路推到最高点 |
+| E 切断 | 01:45 | 牌停在台呢上那一帧，全体同时休止，零混响、零尾音 |
 
-**生成提示词（ElevenLabs Music，按段落拼接后在剪辑里对齐脚步）**：
-
-> Dark, restrained cinematic orchestral score in D Dorian at a strict 66 BPM, 4/4. Opens with sparse felt piano single notes (D, A) over a deep sub-bass drone, long reverb. The piano settles into a quiet quarter-note walking pulse; a solo cello enters with a melancholic, lyrical melody starting on a falling fourth in its low-middle register; violas add a counter-line; string tremolo slowly thickens. Then everything drops away to a single, barely audible high violin harmonic. Then a full orchestral entrance in D minor: strings restate the melody an octave higher, four French horns underneath, a wordless alto choir holding long notes, timpani rolls only on the downbeat of every four bars, building steadily to a peak. No epic trailer drums, no electronic beats, no guitars. The cue must end on a hard, dead stop with no reverb tail.
+现有的 `m00_purple_robe.mp3` 是按第三版时间轴生成的（C、D 两段各短约 10 秒），第四版定稿后按上表重新生成一次。
 
 ---
 
 ## 七、声音设计
 
-- **呼吸**：近距离收音，男性，慢、克制，从第一帧起就有，第三乐章他停下时呼吸也停住半拍。
-- **解说**：两位英文转播解说，沿用项目已有的 Lon（主持）与 Nick（评论嘉宾）。处理分三档：00:00–00:20 低通 300Hz、像隔着墙；00:20–00:36 逐渐放开到 3kHz；01:04 起完全清晰、带转播压缩感。第三乐章压成底噪。定格那一句是全片唯一的干声。
-- **脚步**：干硬的帆布鞋底落在水泥地上，一拍一步，和钢琴律动对齐；他停在 Zoey 面前那一步之后再没有脚步声，直到他转身走向幕布。
-- **其余音效**：幕墙后人声（闷）、金属探测器短鸣、塑料封条袋、键盘、幕布拉开、观众声浪、通知震动、洗牌、发牌滑过绒布、看台咳嗽、筹码轻响、雨打车顶。
-- **台词配音**：与全项目一致，对白用英文配音、出中文字幕。Justin 固定 ElevenLabs `Kryuu`（`T7TOOaZZ6tdlmJhBoEjH`），声音低、平、不带情绪；Zoey 用项目已定的 `Lucia`（`EkpXPRVw7LERkOks6f1W`）；荷官沿用 `Sarah`（`EXAVITQu4vr4xnSDxMaL`）；解说 A 用项目里 `Lon` 的声线（`CwhRBWXzGAHq8TQ4Fs17`），解说 B 用 `Nick` 的声线（`JBFqnCBsd6RMkjVDRZzb`）。
+- **呼吸**：近距离收音，男性，慢、克制，从第一帧起就有；他停在 Zoey 面前时呼吸也停住半拍。
+- **解说（旁白）**：两位英文转播解说，沿用项目已有的 Lon（主持）与 Nick（评论嘉宾）。处理分三档：L1～L2 低通、像隔着墙；L3 逐渐放开；L5 起完全清晰、带转播压缩感。L4 压成底噪。定格那一句是全片唯一的干声。
+- **画外音**：只有 Justin 的两句（L4a、L4b），声线 `Kryuu`，低、平、不带情绪，混得很近，像在耳边。
+- **脚步**：帆布鞋落在水泥地上，一拍一步，和钢琴律动对齐；他停在 Zoey 面前之后再没有脚步声，直到他转身走向幕布。
+- **观众**：后台只隔着幕墙听到闷住的嘈杂。幕布一开就是真实场馆的声音：几千人的交谈、零星掌声、亲友团压低的加油声。没有对着镜头的尖叫，到 L9 配乐切断后只剩一声咳嗽。
+- **其余音效**：幕墙后人声（闷）、金属探测器短鸣、塑料封条袋、幕布拉开、通知震动、发牌滑过台呢、看台咳嗽、筹码轻响、雨打车顶。
 
 ---
 
@@ -200,9 +183,10 @@ ZOEY_LOCK: Zoey Wang, a 29-year-old East Asian woman with dark wavy hair in a lo
 
 | 类别 | 内容 | 位置 |
 | :-- | :-- | :-- |
-| 关键帧 | 20 张：`p01`～`p09`（11 张）、`k01`、`k02`、`k04`、`k05`、`k07`～`k11`；第二版的 10 张闪回帧不用，存档在 `_cut/` | `web/assets/cg/prologue/` |
-| 视频 | 按第四节"视频"列逐镜头图生视频，24fps、1080p、H.264 | `web/assets/cg/prologue/video/` |
-| 配乐 | M00《紫袍》，分段生成后按脚步对齐 | `web/assets/bgm/bgm_000_purple_robe.m4a` |
-| 解说与台词 | 解说 A/B 共 7 句，Justin 2 句，Zoey 2 句，荷官 2 句 | `web/assets/voice/` |
-| 音效 | 第七节清单 | `web/assets/sfx/prologue/` |
-| 审片标准 | 逐帧对照第三节四条规矩；人物脸与参考图一致；3.5 文字清晰无错；3.6 零违禁；配乐在 5.2 那一帧硬切 |
+| 设定集 | 11 张人物定妆图 + 2 张场景总景（已完成） | `web/assets/cg/prologue/bible/` |
+| 关键帧 | 12 张：`L1`～`L9`，其中 L4 含 `L4a`、`L4b`、`L4c` | `web/assets/cg/prologue/shots/` |
+| 视频 | 12 条，按上表时长，21:9、720p | `web/assets/cg/prologue/video/` |
+| 配乐 | M00《紫袍》，按第六节时间轴 | `web/assets/bgm/bgm_000_purple_robe.m4a` |
+| 解说与画外音 | 解说 7 句 + 定格 1 句；Justin 画外音 2 句；荷官画外 2 句 | `web/assets/cg/prologue/audio/` |
+| 音效 | 第七节清单（需 ElevenLabs 密钥开通音效权限） | `web/assets/sfx/prologue/` |
+| 审片标准 | 对照设定集第一、四节逐帧核对；画面里无人开口；观众虚焦静止；配乐在 L9 牌停那一帧硬切 |
