@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>cover lab</title>
+<!-- Dev page for the live cover. ?scene=<id or file name in ./scenes>  &t=<seconds> freezes that frame (for screenshots). -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #stage { position: fixed; inset: 0; }
+  .cover-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #note { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: #c8ab6e; opacity: .7; white-space: pre; }
+</style>
+<div id="stage"></div>
+<div id="note"></div>
+<script type="module">
+  import { createCoverDirector, COVER_SCENES } from './director.mjs';
+  const q = new URLSearchParams(location.search);
+  const id = q.get('scene') || COVER_SCENES[0].id;
+  const note = document.getElementById('note');
+  try {
+    const scenes = COVER_SCENES.some(s => s.id === id) ? COVER_SCENES : [{ id, name: id, load: () => import(`./scenes/${id}.mjs`) }];
+    const director = await createCoverDirector({ host: document.getElementById('stage'), scenes, autoplay: !q.has('t'), start: Math.max(0, scenes.findIndex(s => s.id === id)) });
+    window.__cover = director;
+    if (!director) { note.textContent = 'no GPU: the cover falls back to the poster here'; window.__coverReady = 'no-gpu'; }
+    else {
+      if (q.has('t')) window.__coverInfo = await director.seek(id, Number(q.get('t')));
+      window.__coverReady = true;
+      if (q.has('hud')) setInterval(() => { note.textContent = `${director.scene}  ${director.view.width}×${director.view.height}`; }, 500);
+    }
+  } catch (error) {
+    window.__coverError = String(error && error.stack || error);
+    note.textContent = window.__coverError;
+  }
+</script>
+</html>

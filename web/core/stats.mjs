@@ -8,6 +8,13 @@ export const STAT_KEYS = [
   'hands', 'vpip', 'pfr', 'threeBetOpp', 'threeBet', 'foldTo3BetOpp', 'foldTo3Bet', 'allInPre',
   'sawFlop', 'betOpp', 'bets', 'faceBet', 'foldToBet', 'raiseToBet', 'callBet',
   'cbetOpp', 'cbet', 'foldToCbetOpp', 'foldToCbet', 'wtsd', 'wsd', 'riverWeakShows', 'riverValueShows',
+  'bigBetValue', 'bigBetWeak', 'smallBetValue', 'smallBetWeak',
+  'flopCbetTurnOpp', 'flopCbetTurnCheck', 'faceOverbet', 'foldToOverbet',
+  'limpOpp', 'limps', 'limpFaceRaise', 'limpCalls', 'face4Bet', 'foldTo4Bet',
+  'faceSmallBet', 'foldToSmallBet', 'faceBigBet', 'foldToBigBet',
+  'riverBetOpp', 'riverBets', 'defendOpenOpp', 'foldToOpen', 'facePostRaise', 'foldToPostRaise',
+  'flopFaced', 'flopFolds', 'turnFaced', 'turnFolds', 'riverFaced', 'riverFolds',
+  'missedBarrelFaced', 'missedBarrelFolds',
 ];
 
 export function emptyStats() {
@@ -51,16 +58,37 @@ export function normalizeStats(stats, seats = 8) {
 export function recordHand(stats, hand) {
   if (!hand?.result || !Array.isArray(hand.history)) return stats;
   const players = hand.players || [];
-  for (let seat = 0; seat < players.length; seat++) stats[seat].hands++;
+  for (let seat = 0; seat < players.length; seat++) {
+    const row = stats[seat] ||= {};
+    for (const key of STAT_KEYS) row[key] ??= 0;
+  }
+  const activeSeatAtStart = seat => !players[seat]?.out && (hand.startingStacks ? hand.startingStacks[seat] > 0 : !players[seat]?.busted);
+  for (let seat = 0; seat < players.length; seat++) if (activeSeatAtStart(seat)) stats[seat].hands++;
   const pre = hand.history.filter(h => h.street === 'preflop');
-  let raises = 0, opener = -1;
+  let raises = 0, opener = -1, threeBettor = -1;
+  const limpers = new Set();
   const vpip = new Set(), pfr = new Set(), threeOpp = new Set(), fold3Opp = new Set(), allIn = new Set();
   for (const h of pre) {
     if (!['fold', 'check', 'call', 'raise'].includes(h.type)) continue;
     const s = stats[h.seat];
     if (!s) continue;
+    if (raises === 0 && h.toCall > 0) {
+      s.limpOpp++;
+      if (h.type === 'call') { s.limps++; limpers.add(h.seat); }
+    } else if (raises > 0 && limpers.delete(h.seat)) {
+      s.limpFaceRaise++;
+      if (h.type === 'call') s.limpCalls++;
+    }
+    if (raises === 3 && h.seat === threeBettor) {
+      s.face4Bet++;
+      if (h.type === 'fold') s.foldTo4Bet++;
+    }
     if (raises === 1 && h.seat !== opener && !threeOpp.has(h.seat)) {
       threeOpp.add(h.seat); s.threeBetOpp++;
+      if (h.seat === hand.bigBlindSeat) {
+        s.defendOpenOpp++;
+        if (h.type === 'fold') s.foldToOpen++;
+      }
       if (h.type === 'raise') s.threeBet++;
     }
     if (raises === 2 && h.seat === opener && !fold3Opp.has(h.seat)) {
@@ -73,6 +101,7 @@ export function recordHand(stats, hand) {
       if (h.allIn && !allIn.has(h.seat)) { allIn.add(h.seat); s.allInPre++; }
       raises++;
       if (raises === 1) opener = h.seat;
+      if (raises === 2) threeBettor = h.seat;
     }
   }
   const preflopAggressor = pre.filter(h => h.type === 'raise').at(-1)?.seat ?? -1;
@@ -81,11 +110,12 @@ export function recordHand(stats, hand) {
   const sawFlop = new Set();
   if (flopIndex >= 0) {
     const foldedBefore = new Set(hand.history.slice(0, flopIndex).filter(h => h.type === 'fold').map(h => h.seat));
-    for (let seat = 0; seat < players.length; seat++) if (!foldedBefore.has(seat)) { sawFlop.add(seat); stats[seat].sawFlop++; }
+    for (let seat = 0; seat < players.length; seat++) if (activeSeatAtStart(seat) && !foldedBefore.has(seat)) { sawFlop.add(seat); stats[seat].sawFlop++; }
   }
+  let flopCbetSeat = -1;
   for (const street of ['flop', 'turn', 'river']) {
     const acts = hand.history.filter(h => h.street === street && ['fold', 'check', 'call', 'raise'].includes(h.type));
-    let cbetMade = false;
+    let cbetMade = false, lastBetSizeFrac = 0, raised = false, missedBarrel = -1;
     const cbetFaced = new Set(), firstChance = new Set();
     for (const h of acts) {
       const s = stats[h.seat];
@@ -93,20 +123,51 @@ export function recordHand(stats, hand) {
       const facing = (h.toCall || 0) > 0;
       if (!facing) {
         s.betOpp++;
-        if (h.type === 'raise') s.bets++;
+        if (street === 'river') { s.riverBetOpp++; if (h.type === 'raise') s.riverBets++; }
+        if (h.type === 'raise') {
+          s.bets++;
+        }
         if (street === 'flop' && h.seat === preflopAggressor && !firstChance.has(h.seat)) {
           s.cbetOpp++;
-          if (h.type === 'raise') { s.cbet++; cbetMade = true; }
+          if (h.type === 'raise') { s.cbet++; cbetMade = true; flopCbetSeat = h.seat; }
+        }
+        if (street === 'turn' && h.seat === flopCbetSeat && !firstChance.has(h.seat)) {
+          s.flopCbetTurnOpp++;
+          if (h.type === 'check') { s.flopCbetTurnCheck++; missedBarrel = h.seat; }
         }
       } else {
         s.faceBet++;
+        s[street + 'Faced']++;
+        if (h.type === 'fold') s[street + 'Folds']++;
+        if (h.seat === missedBarrel) {
+          s.missedBarrelFaced++;
+          if (h.type === 'fold') s.missedBarrelFolds++;
+          missedBarrel = -1;
+        }
+        if (raised) { s.facePostRaise++; if (h.type === 'fold') s.foldToPostRaise++; }
         if (h.type === 'fold') s.foldToBet++;
         else if (h.type === 'raise') s.raiseToBet++;
         else s.callBet++;
+        if (lastBetSizeFrac <= .45) {
+          s.faceSmallBet++;
+          if (h.type === 'fold') s.foldToSmallBet++;
+        } else if (lastBetSizeFrac >= .8) {
+          s.faceBigBet++;
+          if (h.type === 'fold') s.foldToBigBet++;
+        }
+        if (lastBetSizeFrac >= 1.0) {
+          s.faceOverbet++;
+          if (h.type === 'fold') s.foldToOverbet++;
+        }
         if (street === 'flop' && cbetMade && h.seat !== preflopAggressor && !cbetFaced.has(h.seat)) {
           cbetFaced.add(h.seat); s.foldToCbetOpp++;
           if (h.type === 'fold') s.foldToCbet++;
         }
+      }
+      if (h.type === 'raise') {
+        lastBetSizeFrac = aggressionFraction(h);
+        raised = facing;
+        if (facing) cbetMade = false;
       }
       firstChance.add(h.seat);
     }
@@ -123,7 +184,13 @@ export function recordHand(stats, hand) {
   return stats;
 }
 
-// A river bet that was called and shown down tells us whether that player bets weak hands.
+// A raise is priced by the increment above the call, relative to the pot after calling.
+function aggressionFraction(h) {
+  const call = h.toCall || 0;
+  return (h.amount - call) / Math.max(1, (h.pot || 0) - h.amount + call);
+}
+
+// A river bet that was called and shown down tells us whether that player bets weak hands & sizing tells.
 function recordRiverShowdown(stats, hand) {
   if (hand.board?.length !== 5) return;
   const river = hand.history.filter(h => h.street === 'river' && ['check', 'call', 'raise', 'fold'].includes(h.type));
@@ -137,8 +204,15 @@ function recordRiverShowdown(stats, hand) {
   const k = comboIndex(player.hole[0], player.hole[1]);
   if (!table.live[k]) return;
   const strength = table.hsNow[k]; // percentile against random hands on the final board
-  if (strength < 0.5) stats[lastAggressive.seat].riverWeakShows++;
-  else if (strength >= 0.75) stats[lastAggressive.seat].riverValueShows++;
+  const st = stats[lastAggressive.seat];
+  if (strength < 0.5) st.riverWeakShows++;
+  else if (strength >= 0.75) st.riverValueShows++;
+  const sizeFrac = aggressionFraction(lastAggressive);
+  if (sizeFrac >= 0.85) {
+    if (strength >= 0.75) st.bigBetValue++; else if (strength < 0.5) st.bigBetWeak++;
+  } else if (sizeFrac <= 0.45) {
+    if (strength >= 0.75) st.smallBetValue++; else if (strength < 0.5) st.smallBetWeak++;
+  }
 }
 
 /** HUD summary with small-sample honesty: null where there is no sample. */

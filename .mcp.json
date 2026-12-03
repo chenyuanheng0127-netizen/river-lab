@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "river-lab-inkcheck": {
+      "command": "node",
+      "args": ["tools/ink-pipeline.mjs", "--mcp"]
+    }
+  }
+}

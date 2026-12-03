@@ -1,0 +1,457 @@
+/* The leather roll, rail depth, grain filters and projection come from table.css. */
+
+.app:has(.stage[data-theme="sgv_daily"]), .app[data-theme="sgv_daily"],
+.stage[data-theme="sgv_daily"], .table[data-theme="sgv_daily"] {
+  --felt-hi: #286346; --felt-1: #1a4934; --felt-2: #102f24; --felt-3: #091b15; --back-1: #8c1d29; --back-2: #5a0e17;
+  --carpet-1: #393027; --carpet-2: #211c19; --carpet-0: #0e0b0a;
+  --rail-paint: linear-gradient(180deg, #413a33, #282420 49%, #171412); --rail-grain: .45;
+  --thread: #b5987346; --alloy-shadow: #655238; --alloy-light: #c2ac7c;
+}
+
+.app:has(.stage[data-theme="sgv_night_mtt"]), .app[data-theme="sgv_night_mtt"],
+.stage[data-theme="sgv_night_mtt"], .table[data-theme="sgv_night_mtt"] {
+  --felt-hi: #583944; --felt-1: #402832; --felt-2: #291922; --felt-3: #190f15; --back-1: #593853; --back-2: #362035;
+  --carpet-1: #37292a; --carpet-2: #231a1c; --carpet-0: #100c0e;
+  --rail-paint: linear-gradient(180deg, #463a34, #332720 49%, #201a15); --rail-grain: .38;
+  --thread: #b59b8446; --alloy-shadow: #714d41; --alloy-light: #cdab92;
+}
+
+.app:has(.stage[data-theme="sgv_night_mtt_gold"]), .app[data-theme="sgv_night_mtt_gold"],
+.stage[data-theme="sgv_night_mtt_gold"], .table[data-theme="sgv_night_mtt_gold"] {
+  --felt-hi: #67404b; --felt-1: #4c2a37; --felt-2: #321b27; --felt-3: #1d1118; --back-1: #952f39; --back-2: #581720;
+  --carpet-1: #3d302b; --carpet-2: #271c1b; --carpet-0: #120d0d;
+  --rail-paint: linear-gradient(180deg, #594533, #392a21 49%, #1e1814); --rail-grain: .38;
+  --thread: #c7ae8146; --alloy-shadow: #725d3b; --alloy-light: #e0c997;
+}
+
+.app:has(.stage[data-theme="online_dark_desk"]), .app[data-theme="online_dark_desk"],
+.stage[data-theme="online_dark_desk"], .table[data-theme="online_dark_desk"] {
+  --felt-hi: #354956; --felt-1: #293b47; --felt-2: #1b2b35; --felt-3: #111e26; --back-1: #206579; --back-2: #133d4d;
+  --carpet-1: #263239; --carpet-2: #182127; --carpet-0: #0c1115;
+  --rail-paint: linear-gradient(180deg, #393e44, #22272c 49%, #14181d); --rail-grain: .33;
+  --thread: #839ba246; --alloy-shadow: #586267; --alloy-light: #c5cacc;
+}
+
+.app:has(.stage[data-theme="wspt_convention"]), .app[data-theme="wspt_convention"],
+.stage[data-theme="wspt_convention"], .table[data-theme="wspt_convention"] {
+  --felt-hi: #315b45; --felt-1: #244837; --felt-2: #163325; --felt-3: #0b2019; --back-1: #514383; --back-2: #30244d;
+  --carpet-1: #38362c; --carpet-2: #25241e; --carpet-0: #100f0d;
+  --rail-paint: linear-gradient(180deg, #4b3e30, #302820 49%, #1c1715); --rail-grain: .38;
+  --thread: #c8ae7746; --alloy-shadow: #725d3b; --alloy-light: #e0c997;
+}
+
+.app:has(.stage[data-theme="wspt_convention_deep"]), .app[data-theme="wspt_convention_deep"],
+.stage[data-theme="wspt_convention_deep"], .table[data-theme="wspt_convention_deep"] {
+  --felt-hi: #305044; --felt-1: #233e34; --felt-2: #172c25; --felt-3: #0c1b16; --back-1: #5d4c80; --back-2: #372a4f;
+  --carpet-1: #39352c; --carpet-2: #242219; --carpet-0: #11100c;
+  --rail-paint: linear-gradient(180deg, #514234, #33291f 49%, #1b1713); --rail-grain: .48;
+  --thread: #c7aa7646; --alloy-shadow: #695734; --alloy-light: #cfba86;
+}
+
+.app:has(.stage[data-theme="wspt_6max"]), .app[data-theme="wspt_6max"],
+.stage[data-theme="wspt_6max"], .table[data-theme="wspt_6max"] {
+  --felt-hi: #2c5551; --felt-1: #21403e; --felt-2: #152e2c; --felt-3: #0a1e1b; --back-1: #365f96; --back-2: #1f3b62;
+  --carpet-1: #2b3534; --carpet-2: #1b2422; --carpet-0: #0d1211;
+  --rail-paint: linear-gradient(180deg, #3b3f3d, #2a2e2d 49%, #191c1b); --rail-grain: .33;
+  --thread: #aab9ae46; --alloy-shadow: #586267; --alloy-light: #c5cacc;
+}
+
+.app:has(.stage[data-theme="wspt_tv_baller"]), .app[data-theme="wspt_tv_baller"],
+.stage[data-theme="wspt_tv_baller"], .table[data-theme="wspt_tv_baller"] {
+  --felt-hi: #4d4552; --felt-1: #37313e; --felt-2: #26212d; --felt-3: #14121b; --back-1: #583c67; --back-2: #35243e;
+  --carpet-1: #342c33; --carpet-2: #211b22; --carpet-0: #100d12;
+  --rail-paint: linear-gradient(180deg, #413b3d, #2d292b 49%, #18171b); --rail-grain: .33;
+  --thread: #b3a1ad46; --alloy-shadow: #424747; --alloy-light: #99a6a6;
+}
+
+.app:has(.stage[data-theme="beverly_private"]), .app[data-theme="beverly_private"],
+.stage[data-theme="beverly_private"], .table[data-theme="beverly_private"] {
+  --felt-hi: #5b383b; --felt-1: #42272c; --felt-2: #2a191d; --felt-3: #190f11; --back-1: #662f36; --back-2: #36191e;
+  --carpet-1: #372922; --carpet-2: #241a17; --carpet-0: #110d0c;
+  --rail-paint: linear-gradient(180deg, #684433, #412920 49%, #271915); --rail-grain: .48;
+  --thread: #ccae7e46; --alloy-shadow: #725d3b; --alloy-light: #e0c997;
+}
+
+.app:has(.stage[data-theme="beverly_private_cold"]), .app[data-theme="beverly_private_cold"],
+.stage[data-theme="beverly_private_cold"], .table[data-theme="beverly_private_cold"] {
+  --felt-hi: #3d4d50; --felt-1: #2b3b3f; --felt-2: #1b2a2d; --felt-3: #111c1e; --back-1: #455664; --back-2: #25313a;
+  --carpet-1: #303233; --carpet-2: #202224; --carpet-0: #0e1011;
+  --rail-paint: linear-gradient(180deg, #403e3c, #2c2b2a 49%, #1b1b1b); --rail-grain: .48;
+  --thread: #9ba8a446; --alloy-shadow: #424747; --alloy-light: #99a6a6;
+}
+
+.app:has(.stage[data-theme="road_cardroom"]), .app[data-theme="road_cardroom"],
+.stage[data-theme="road_cardroom"], .table[data-theme="road_cardroom"] {
+  --felt-hi: #626049; --felt-1: #4a4837; --felt-2: #343326; --felt-3: #201f17; --back-1: #885337; --back-2: #51301f;
+  --carpet-1: #403729; --carpet-2: #2a251d; --carpet-0: #14110e;
+  --rail-paint: linear-gradient(180deg, #5b4937, #403123 49%, #251c16); --rail-grain: .38;
+  --thread: #b49a7046; --alloy-shadow: #65553d; --alloy-light: #c7ae7b;
+}
+
+.app:has(.stage[data-theme="road_cardroom_tech"]), .app[data-theme="road_cardroom_tech"],
+.stage[data-theme="road_cardroom_tech"], .table[data-theme="road_cardroom_tech"] {
+  --felt-hi: #2c5060; --felt-1: #223e4a; --felt-2: #172d36; --felt-3: #0d1e26; --back-1: #2a5d76; --back-2: #16384a;
+  --carpet-1: #2e353a; --carpet-2: #1e2529; --carpet-0: #0f1417;
+  --rail-paint: linear-gradient(180deg, #3a4447, #273236 49%, #182227); --rail-grain: .33;
+  --thread: #99abb046; --alloy-shadow: #586267; --alloy-light: #c5cacc;
+}
+
+.app:has(.stage[data-theme="desert_casino"]), .app[data-theme="desert_casino"],
+.stage[data-theme="desert_casino"], .table[data-theme="desert_casino"] {
+  --felt-hi: #4d5d47; --felt-1: #394936; --felt-2: #263424; --felt-3: #192319; --back-1: #a14537; --back-2: #602920;
+  --carpet-1: #46372b; --carpet-2: #2c231b; --carpet-0: #15110e;
+  --rail-paint: linear-gradient(180deg, #694a39, #482f23 49%, #2a1e18); --rail-grain: .48;
+  --thread: #c2a48146; --alloy-shadow: #714d41; --alloy-light: #cdab92;
+}
+
+.app:has(.stage[data-theme="taipei_tour"]), .app[data-theme="taipei_tour"],
+.stage[data-theme="taipei_tour"], .table[data-theme="taipei_tour"] {
+  --felt-hi: #416861; --felt-1: #30514c; --felt-2: #203b37; --felt-3: #122723; --back-1: #386662; --back-2: #21433e;
+  --carpet-1: #343b30; --carpet-2: #232a22; --carpet-0: #101710;
+  --rail-paint: linear-gradient(180deg, #524035, #382c23 49%, #201913); --rail-grain: .38;
+  --thread: #b5ba9f46; --alloy-shadow: #536459; --alloy-light: #b7c6aa;
+}
+
+.app:has(.stage[data-theme="europe_ect"]), .app[data-theme="europe_ect"],
+.stage[data-theme="europe_ect"], .table[data-theme="europe_ect"] {
+  --felt-hi: #354d64; --felt-1: #293b51; --felt-2: #1b2b3e; --felt-3: #0f1b2c; --back-1: #464f89; --back-2: #282e53;
+  --carpet-1: #484137; --carpet-2: #302b24; --carpet-0: #18150f;
+  --rail-paint: linear-gradient(180deg, #655747, #4b3e34 49%, #30271f); --rail-grain: .51;
+  --thread: #c7b69b46; --alloy-shadow: #7c6c55; --alloy-light: #ebddbe;
+}
+
+.app:has(.stage[data-theme="jeju_gpc"]), .app[data-theme="jeju_gpc"],
+.stage[data-theme="jeju_gpc"], .table[data-theme="jeju_gpc"] {
+  --felt-hi: #325760; --felt-1: #25424c; --felt-2: #192f37; --felt-3: #101e26; --back-1: #645736; --back-2: #3f3422;
+  --carpet-1: #343d3b; --carpet-2: #222c29; --carpet-0: #101513;
+  --rail-paint: linear-gradient(180deg, #444540, #30332f 49%, #1c201c); --rail-grain: .33;
+  --thread: #b1b8aa46; --alloy-shadow: #586267; --alloy-light: #c5cacc;
+}
+
+.app:has(.stage[data-theme="jeju_gpc_mystery"]), .app[data-theme="jeju_gpc_mystery"],
+.stage[data-theme="jeju_gpc_mystery"], .table[data-theme="jeju_gpc_mystery"] {
+  --felt-hi: #41545d; --felt-1: #304149; --felt-2: #212f36; --felt-3: #141e24; --back-1: #867044; --back-2: #51432e;
+  --carpet-1: #393b39; --carpet-2: #282826; --carpet-0: #141412;
+  --rail-paint: linear-gradient(180deg, #524839, #372f26 49%, #211c17); --rail-grain: .51;
+  --thread: #cab78e46; --alloy-shadow: #7c6c55; --alloy-light: #ebddbe;
+}
+
+.app:has(.stage[data-theme="jeju_gpc_squid"]), .app[data-theme="jeju_gpc_squid"],
+.stage[data-theme="jeju_gpc_squid"], .table[data-theme="jeju_gpc_squid"] {
+  --felt-hi: #4f3039; --felt-1: #39212a; --felt-2: #28151e; --felt-3: #190e14; --back-1: #7d2237; --back-2: #43101d;
+  --carpet-1: #36292d; --carpet-2: #241a1e; --carpet-0: #120d10;
+  --rail-paint: linear-gradient(180deg, #413234, #2e2024 49%, #1a1415); --rail-grain: .38;
+  --thread: #b1958546; --alloy-shadow: #543839; --alloy-light: #b99584;
+}
+
+.app:has(.stage[data-theme="macau_titan"]), .app[data-theme="macau_titan"],
+.stage[data-theme="macau_titan"], .table[data-theme="macau_titan"] {
+  --felt-hi: #603943; --felt-1: #482730; --felt-2: #301a22; --felt-3: #201117; --back-1: #67562e; --back-2: #3c321c;
+  --carpet-1: #42332d; --carpet-2: #2c211c; --carpet-0: #130f0c;
+  --rail-paint: linear-gradient(180deg, #443a34, #302824 49%, #1b1715); --rail-grain: .48;
+  --thread: #d2b47746; --alloy-shadow: #7f6639; --alloy-light: #ead499;
+}
+
+.app:has(.stage[data-theme="macau_titan_hu"]), .app[data-theme="macau_titan_hu"],
+.stage[data-theme="macau_titan_hu"], .table[data-theme="macau_titan_hu"] {
+  --felt-hi: #423338; --felt-1: #302329; --felt-2: #21181d; --felt-3: #140f12; --back-1: #7a5c28; --back-2: #443215;
+  --carpet-1: #382c28; --carpet-2: #261d19; --carpet-0: #120d0b;
+  --rail-paint: linear-gradient(180deg, #433b37, #302724 49%, #1b1615); --rail-grain: .51;
+  --thread: #cbb07346; --alloy-shadow: #7f6639; --alloy-light: #ead499;
+}
+
+.app:has(.stage[data-theme="macau_titan_main"]), .app[data-theme="macau_titan_main"],
+.stage[data-theme="macau_titan_main"], .table[data-theme="macau_titan_main"] {
+  --felt-hi: #643843; --felt-1: #4d2832; --felt-2: #361a24; --felt-3: #210f17; --back-1: #846b2f; --back-2: #4b3b19;
+  --carpet-1: #48382c; --carpet-2: #30241b; --carpet-0: #17100c;
+  --rail-paint: linear-gradient(180deg, #493a33, #302620 49%, #1a1512); --rail-grain: .48;
+  --thread: #e0c48b46; --alloy-shadow: #886c38; --alloy-light: #f3dfaa;
+}
+
+:is(.stage[data-theme], .table[data-theme]) .table-rail {
+  background: radial-gradient(83% 92% at 43% -12%, #ffe7c71f, transparent 65%), var(--rail-paint);
+}
+:is(.stage[data-theme], .table[data-theme]) .table-rail::before { opacity: var(--rail-grain); }
+:is(.stage[data-theme], .table[data-theme]) .rail-stitch { border-color: var(--thread); }
+:is(.stage[data-theme], .table[data-theme]) .table-trim {
+  background:
+    repeating-linear-gradient(104deg, #ffefcd12 0 .65px, transparent .65px 2.5px),
+    conic-gradient(from 201deg, var(--alloy-shadow), var(--alloy-light) 8%, var(--alloy-shadow) 24%,
+      var(--alloy-light) 42%, var(--alloy-shadow) 57%, var(--alloy-light) 71%, var(--alloy-shadow) 91%);
+}
+:is(.stage[data-theme], .table[data-theme]) .table-felt::after {
+  background:
+    repeating-linear-gradient(24deg, #fff3d304 0 .7px, transparent .7px 2.8px),
+    repeating-linear-gradient(108deg, #100b0806 0 .65px, transparent .65px 2.4px),
+    radial-gradient(52% 65% at 45% 35%, #ffe7bf13, transparent 78%);
+}
+:is(.stage[data-theme], .table[data-theme]) .felt-line {
+  border-width: 1px; border-color: color-mix(in srgb, var(--alloy-light) 25%, transparent);
+}
+:is(.stage[data-theme], .table[data-theme]) .felt-logo { color: color-mix(in srgb, var(--alloy-light) 37%, transparent); }
+:is(.stage[data-theme], .table[data-theme]) .felt-logo small { color: color-mix(in srgb, var(--alloy-light) 28%, transparent); }
+:is(.stage[data-theme], .table[data-theme]) :is(.table-theme-badge, .table-prop-chip) {
+  background: none; border: 0; padding: 0; color: color-mix(in srgb, var(--alloy-light) 40%, transparent);
+}
+.stage[data-theme] .carpet {
+  background:
+    repeating-linear-gradient(58deg, #dac0980b 0 1px, transparent 1px 52px),
+    repeating-linear-gradient(-58deg, #dac0980b 0 1px, transparent 1px 52px),
+    radial-gradient(38% 36% at 48% 47%, var(--carpet-1), var(--carpet-2) 58%, var(--carpet-0));
+}
+
+
+/* Long fibres and oiled wood veneer figure on GPU-composited gradients (zero CPU SVG filter). */
+:is([data-theme="wspt_convention_deep"], [data-theme="beverly_private"], [data-theme="beverly_private_cold"], [data-theme="desert_casino"], [data-theme="macau_titan"], [data-theme="macau_titan_main"]) .table-rail::before {
+  background:
+    radial-gradient(80% 55% at 50% 4%, rgba(255, 224, 178, 0.12), transparent 64%),
+    repeating-linear-gradient(93deg, rgba(255, 226, 184, 0.03) 0 2px, transparent 2px 7px, rgba(0, 0, 0, 0.055) 7px 11px),
+    repeating-linear-gradient(177deg, rgba(255, 220, 170, 0.022) 0 1px, transparent 1px 5px);
+  opacity: .52;
+}
+:is([data-theme="wspt_convention_deep"], [data-theme="beverly_private"], [data-theme="beverly_private_cold"], [data-theme="desert_casino"], [data-theme="macau_titan"], [data-theme="macau_titan_main"]) .rail-stitch { opacity: .22; }
+
+
+:is([data-theme="europe_ect"], [data-theme="jeju_gpc_mystery"], [data-theme="macau_titan_hu"]) .table-rail::after {
+  opacity: .51;
+}
+:is([data-theme="online_dark_desk"], [data-theme="road_cardroom_tech"]) .rail-stitch { opacity: .37; }
+:is([data-theme="jeju_gpc"], [data-theme="jeju_gpc_mystery"]) .table-rail::after {
+  background: repeating-linear-gradient(90deg, transparent 0 83px, #c3c8bc1c 83px 84px, transparent 84px 166px) center top / 100% 9px no-repeat;
+}
+
+.stage[data-theme="jeju_gpc"] [data-props*="mystery_envelope"],
+.table[data-theme="jeju_gpc"] [data-props*="mystery_envelope"],
+.stage[data-theme="jeju_gpc_mystery"] .table-props,
+.table[data-theme="jeju_gpc_mystery"] .table-props {
+  background: conic-gradient(from 236deg at 50% 60%, #b08e5644 0 2deg, #e5ce8c 2deg 120deg, #9b7745 121deg 123deg, #c3a262 124deg) 82% 71% / 30px 17px no-repeat;
+}
+
+/* Small top-down still lifes sit in the unused ends of the betting oval. */
+.stage[data-theme="sgv_daily"] .table-props,
+.table[data-theme="sgv_daily"] .table-props {
+  background:
+    radial-gradient(ellipse, #80979e 0 19%, #b2bec0 23% 33%, #83a1a765 37% 55%, #d9e4e455 60%, transparent 69%) 11% 54% / 17px 22px no-repeat,
+    radial-gradient(ellipse, #484843 25%, #9c9d8870 36% 43%, #636961 50% 56%, transparent 66%) 11% 44% / 29px 21px no-repeat;
+}
+.stage[data-theme="sgv_night_mtt"] .table-props,
+.table[data-theme="sgv_night_mtt"] .table-props {
+  background:
+    radial-gradient(ellipse, #37241c 37%, #765239 44%, #dfd1b5 48% 54%, #a18a75 57% 62%, transparent 66%) 88% 46% / 30px 24px no-repeat,
+    radial-gradient(ellipse, transparent 27%, #ccbaa1 31% 48%, transparent 54%) 89% 47% / 14px 12px no-repeat;
+}
+.stage[data-theme="wspt_convention"] .table-props,
+.table[data-theme="wspt_convention"] .table-props,
+.stage[data-theme="wspt_convention_deep"] .table-props,
+.table[data-theme="wspt_convention_deep"] .table-props {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 4px, #18171980 5px 6px) 11% 49% / 44px 15px no-repeat,
+    linear-gradient(90deg,#c1aea0 24%,#86514f 25% 50%,#526b89 51% 75%,#b59959 76%) 11% 49% / 44px 15px no-repeat;
+}
+.stage[data-theme="wspt_6max"] .table-props,
+.table[data-theme="wspt_6max"] .table-props {
+  background:
+    radial-gradient(ellipse, #88cfff 14%, #1a3556 26% 48%, #88cfff77 52%, transparent 62%) 89% 46% / 22px 22px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 4px, #18171980 5px 6px) 11% 49% / 44px 15px no-repeat,
+    linear-gradient(90deg,#9ec7e8 24%,#4a719e 25% 50%,#28456b 51% 75%,#d8e8f5 76%) 11% 49% / 44px 15px no-repeat;
+}
+.stage[data-theme="beverly_private"] .table-props,
+.table[data-theme="beverly_private"] .table-props {
+  background:
+    radial-gradient(ellipse, #9f6a39bb 28%, #dec3a578 38% 47%, #edf0dca3 50%, transparent 58%) 89% 47% / 31px 28px no-repeat,
+    repeating-conic-gradient(#b5b5ae88 0deg 20deg,#ede1d366 21deg 40deg) 89% 47% / 21px 18px no-repeat,
+    radial-gradient(ellipse, #dfd9ca 23%, #aaa59c 30%, #d9cfc0 35% 52%, #857b71 57%, transparent 63%) 16% 67% / 23px 15px no-repeat;
+}
+.stage[data-theme="road_cardroom"] .table-props,
+.table[data-theme="road_cardroom"] .table-props {
+  background:
+    linear-gradient(125deg,#88382f,#b45643 50%,#772d29) 11.3% 47% / 31px 16px no-repeat,
+    linear-gradient(125deg,#dab174,#8c693d) 11% 47% / 36px 20px no-repeat;
+}
+.stage[data-theme="road_cardroom_tech"] .table-props,
+.table[data-theme="road_cardroom_tech"] .table-props {
+  background:
+    linear-gradient(125deg,#225c73,#809b9c 50%,#194354) 11.3% 47% / 31px 16px no-repeat,
+    linear-gradient(125deg,#9eb9b8,#2b4e5e) 11% 47% / 36px 20px no-repeat;
+}
+.stage[data-theme="desert_casino"] .table-props,
+.table[data-theme="desert_casino"] .table-props {
+  background: radial-gradient(ellipse,#251c15 34%,#624b30 44%,#c49b57 51%,#ebca84 54%,#79613d 62%,transparent 67%) 10% 48% / 28px 23px no-repeat;
+}
+.stage[data-theme="taipei_tour"] .table-props,
+.table[data-theme="taipei_tour"] .table-props {
+  background:
+    radial-gradient(ellipse,#8a713b 29%,#b2bca1 37%,#a5c7af 43% 54%,#607f70 60%,transparent 65%) 12% 46% / 27px 20px no-repeat,
+    repeating-linear-gradient(91deg,#8e714e 0 2px,#a58961 3px 5px) 11.7% 46.2% / 31px 21px no-repeat;
+}
+.stage[data-theme="macau_titan"] .table-props,
+.table[data-theme="macau_titan"] .table-props {
+  background: radial-gradient(ellipse,#ddc486 12%,#947342 18%,#dfc287 21% 36%,#ac8849 39% 46%,#f8dd96 50%,#896b40 56%,transparent 62%) 84% 67% / 31px 23px no-repeat;
+}
+.stage[data-theme="macau_titan_hu"] .table-props,
+.table[data-theme="macau_titan_hu"] .table-props {
+  background:
+    radial-gradient(ellipse,#ffcf7633 0 38%, transparent 56%) 50% 50% / 140px 80px no-repeat,
+    radial-gradient(ellipse,#f3d085 16%,#8d6a33 26%,#f6d78d 42%,#6b4e23 56%,transparent 64%) 84% 67% / 29px 21px no-repeat;
+}
+.stage[data-theme="macau_titan_main"] .table-props,
+.table[data-theme="macau_titan_main"] .table-props {
+  background:
+    radial-gradient(ellipse farthest-side at 43% 38%, #7e6745 14%, #bcaa83 35%, #493923 56%, #a28c64 62%, transparent 73%) 16% 31% / 18px 12px no-repeat,
+    radial-gradient(ellipse,#ffe49c 14%,#9e7b3f 20%,#ebd08a 38%,#b6914b 48%,#fff0b8 54%,transparent 64%) 84% 67% / 34px 25px no-repeat;
+}
+
+/* Stage-level inline dyes also cover quick tables with custom colors. */
+.stage[data-theme] .table[data-theme] {
+  --felt-hi: inherit; --felt-1: inherit; --felt-2: inherit; --felt-3: inherit;
+  --back-1: inherit; --back-2: inherit;
+}
+
+/* Orthographic palettes: graphic bezel and quiet, evenly dyed cloth. */
+.stage[data-theme="sgv_daily"] { --flat-rim: #83a48b; --flat-line: #b9d3c43b; --flat-bezel: #152820; }
+.stage[data-theme="online_dark_desk"] { --flat-rim: #7298b2; --flat-line: #9bcceb3b; --flat-bezel: #14232f; }
+.stage[data-theme="road_cardroom_tech"] { --flat-rim: #7b8c84; --flat-line: #b2bbaa35; --flat-bezel: #1d2524; }
+.stage[data-theme="macau_titan_hu"] { --flat-rim: #c4ab78; --flat-line: #e2c89440; --flat-bezel: #211d26; }
+:is(.stage, .table)[data-table-style="flat"] .table-rail { background: var(--flat-bezel, #18252b); }
+:is(.stage, .table)[data-table-style="flat"] .table-felt { background: var(--felt-1); }
+:is(.stage, .table)[data-table-style="flat"] .table-props { background: none; }
+:is(.stage, .table)[data-table-style="flat"] .felt-logo { color: color-mix(in srgb, var(--flat-rim) 70%, transparent); letter-spacing: .35em; }
+:is(.stage, .table)[data-table-style="flat"] .felt-logo small { color: color-mix(in srgb, var(--flat-rim) 56%, transparent); }
+.stage[data-theme="jeju_gpc_squid"][data-table-style="3d"] .table-rail {
+  background: radial-gradient(90% 65% at 40% 0, #c86c7b30, transparent 70%), linear-gradient(180deg, #302529, #17151a 45%, #09090d);
+  box-shadow: inset 0 2px 3px #e4b3ad38, inset 0 -20px 26px #000b, 0 5px 0 #642b38, 0 21px 0 #0b080b, 0 36px 54px #000b;
+}
+
+/* Zhou's banquet table shares the flat betting projection and seat anchors. */
+.stage[data-theme="sgv_daily"] .table-rail {
+  border:1px solid #958a71; border-radius:16% / 25%;
+  background:linear-gradient(178deg,#a59980,#797766 8%,#4c5145 35%,#67685b 91%,#47483e);
+  box-shadow:inset 0 2px 3px #e2cfaa66,0 4px 0 #414239,0 12px 16px #110f0c99,12px 24px 38px #15120fc9;
+}
+.stage[data-theme="sgv_daily"] .table-felt {
+  inset:7px; border-radius:15.6% / 24%; border-color:#687768;
+  background:radial-gradient(ellipse at 63% 17%,#3a5740 0,var(--felt-1) 43%,var(--felt-2) 78%,var(--felt-3));
+  box-shadow:inset 0 0 12px #101b1573;
+}
+.stage[data-theme="sgv_daily"] .table-felt::before {display:block;opacity:.7}
+.stage[data-theme="sgv_daily"] .felt-line {border-color:#c9c6a620;border-radius:17% / 29%}
+.stage[data-theme="sgv_daily"] .table-rail::after {
+  --clip:linear-gradient(90deg,#272a26,#666b62 12%,#1e2220 25% 76%,#7a7f73 87%,#282d29);
+  display:block; inset:0; border-radius:inherit; mask:none; box-shadow:none; z-index:2;
+  background:var(--clip) 24% 0 / 21px 8px,var(--clip) 50% 0 / 21px 8px,var(--clip) 76% 0 / 21px 8px,
+    var(--clip) 24% 100% / 21px 8px,var(--clip) 50% 100% / 21px 8px,var(--clip) 76% 100% / 21px 8px,
+    var(--clip) 0 50% / 8px 21px,var(--clip) 100% 50% / 8px 21px;
+  background-repeat:no-repeat;
+}
+.stage[data-theme="sgv_daily"] .carpet {display:block; background:radial-gradient(ellipse at 53% 45%,#666052 2%,#48453d 34%,#302e28 57%,#1a1a18 78%)}
+.stage[data-theme="sgv_daily"] .table-shadow {display:block}
+.stage[data-theme="sgv_daily"] .table-props {background:none}
+.stage[data-theme="sgv_daily"] .table-props::after {
+  content:""; position:absolute; left:24%; bottom:1.5%; width:27px; height:14px; transform:rotate(-9deg);
+  border-radius:3px; border:1px solid #4b5150;
+  background:radial-gradient(circle at 13% 28%,#77928c 0 .7px,#1a2021 1px 2px,transparent 2.2px),
+    linear-gradient(145deg,#414645,#222826);
+  box-shadow:0 2px 2px #1013108c;
+}
+
+.stage[data-theme="gardena_local"], .table[data-theme="gardena_local"] {
+  --felt-hi:#2f7a55; --felt-1:#215c40; --felt-2:#17432e; --felt-3:#0d291c;
+  --rail-paint:linear-gradient(#574033,#342720 48%,#211713); --rail-grain:.52;
+  --thread:#c6a37f60; --alloy-shadow:#574738; --alloy-light:#c6b18c;
+  --carpet-1:#3d392d; --carpet-2:#28261e; --carpet-0:#14130f;
+}
+.stage[data-theme="bicycle_yellow_chip"], .table[data-theme="bicycle_yellow_chip"] {
+  --felt-hi:#1f4f9a; --felt-1:#193f79; --felt-2:#122d58; --felt-3:#0b1d3d;
+  --rail-paint:repeating-linear-gradient(177deg,#ffe8ab05 0 1px,transparent 2px 7px),linear-gradient(#423027,#271d19 50%,#160f0d);
+  --rail-grain:.49; --thread:#c4a37859; --alloy-shadow:#785724; --alloy-light:#e1c27b;
+  --carpet-1:#3f362e; --carpet-2:#2b2622; --carpet-0:#131211;
+}
+.stage[data-theme="commerce_deepstack"], .table[data-theme="commerce_deepstack"] {
+  --felt-hi:#245c45; --felt-1:#1c4636; --felt-2:#123326; --felt-3:#0a1f16;
+  --rail-paint:linear-gradient(#574137,#392a23 48%,#241a16); --rail-grain:.47;
+  --thread:#c7a88059; --alloy-shadow:#6f5135; --alloy-light:#c2a375;
+  --carpet-1:#3a3029; --carpet-2:#241f1b; --carpet-0:#14110f;
+}
+.stage[data-theme="wsop_mothership_final"], .table[data-theme="wsop_mothership_final"] {
+  --felt-hi:#54292e; --felt-1:#402025; --felt-2:#2e1419; --felt-3:#170a0c;
+  --rail-paint:linear-gradient(#553b32,#32221e 48%,#180f0d); --rail-grain:.55;
+  --thread:#c49d706e; --alloy-shadow:#664722; --alloy-light:#f2d08a;
+  --carpet-1:#34292c; --carpet-2:#211a1e; --carpet-0:#100d12;
+}
+.stage[data-theme] .table-felt::after {
+  display:block; pointer-events:none; mix-blend-mode:soft-light;
+  background:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86 .61' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23888' opacity='.50' filter='url(%23g)' d='M0 0h96v96H0z'/%3E%3C/svg%3E") 0 0 / 96px 96px,
+    linear-gradient(112deg,#0d1b2ab5,#1b3a4b69 47%,#e88b285b 78%,#f4a94069);
+}
+/* Competition names come from saved tournaments. The broadcast rail carries its own venue inscription. */
+.stage[data-theme="wspt_tv_baller"] .felt-logo { --venue-inscription:"LAS VEGAS · $50/$100 FEATURE"; }
+.stage[data-theme="wspt_6max"] .felt-logo { --venue-inscription:"$3,000 · SIX-MAX FEATURE"; }
+.stage[data-theme="wsop_mothership_final"] .felt-logo { --venue-inscription:"$10,000 WORLD CHAMPIONSHIP"; }
+.stage:is([data-theme="wspt_tv_baller"],[data-theme="wspt_6max"],[data-theme="wsop_mothership_final"]) .felt-logo small { font-size:0; }
+.stage:is([data-theme="wspt_tv_baller"],[data-theme="wspt_6max"],[data-theme="wsop_mothership_final"]) .felt-logo small::after {
+  content:var(--venue-inscription); font-size:8px; letter-spacing:.19em;
+}
+.stage:is([data-theme="jeju_gpc"],[data-theme="macau_titan_main"]) .table-rail::after {
+  --reader:linear-gradient(145deg,#b9d4d6,#44646b 17%,#20343c 31% 76%,#97b8b8);
+  background:var(--reader) 20% 9%,var(--reader) 50% 0,var(--reader) 80% 9%,var(--reader) 98% 50%,
+             var(--reader) 80% 91%,var(--reader) 50% 100%,var(--reader) 20% 91%,var(--reader) 2% 50%;
+  background-repeat:no-repeat; background-size:26px 8px; mask:none; opacity:.83;
+}
+.stage[data-theme="bicycle_yellow_chip"] .table-props::before {
+  content:""; position:absolute; width:63px; height:16px; bottom:13%; right:21%;
+  border:2px solid #786b54; border-radius:4px; transform:rotate(-9deg); box-shadow:0 3px 4px #0009;
+  background:repeating-linear-gradient(90deg,transparent 0 3px,#775c21 3.5px 4.5px),
+    linear-gradient(#927216,#ffe767 19%,#efc830 55%,#ae8523 89%,#6c5526);
+}
+.stage[data-theme="sgv_daily"] .table-props::before,
+.stage[data-theme="sgv_night_mtt_gold"] .table-props::before {
+  content:"美心"; position:absolute; bottom:11%; left:18%; width:38px; height:23px;
+  font:9px/21px serif; text-align:center; color:#e5c276; transform:rotate(-12deg);
+  background:linear-gradient(140deg,#b64937,#7c2926); border:1px solid #b08a4b; border-radius:4px;
+  box-shadow:0 3px #742924,3px 4px #bea46b,2px 6px 4px #18130fcc;
+}
+.stage :is([data-props*="grid_notebook_closed"],[data-props*="grid_notebook_open"],[data-props*="grid_notebook_final"])::after {
+  content:""; position:absolute; right:17%; bottom:13%; width:24px; height:36px;
+  transform:rotate(11deg); border:1px solid #393733; border-radius:3px;
+  background:linear-gradient(90deg,transparent 68%,#141414 69% 75%,#42413e 76%,transparent 78%),linear-gradient(133deg,#42413e,#1b1b1d);
+  box-shadow:0 2px #aaa38e,0 3px #242227,2px 4px 3px #161416a8;
+}
+.stage :is([data-props*="grid_notebook_open"],[data-props*="grid_notebook_final"])::after {
+  width:45px; height:32px;
+  background:linear-gradient(90deg,transparent 46%,#b3ac97 50%,transparent 55%),
+    repeating-linear-gradient(90deg,#bcb9a86b 0 .6px,transparent .7px 3px),
+    repeating-linear-gradient(0deg,#bcb9a86b 0 .6px,#dcd7bf .7px 3px);
+}
+.stage [data-props*="faraday_pouch_green"]::before,
+.stage [data-props*="tamper_seal_bag"]::before {
+  position:absolute; content:"♢"; right:17%; bottom:12%; width:22px; height:32px; border-radius:3px;
+  color:#a5afa2; font:11px/33px serif; text-align:center; transform:rotate(-13deg);
+  border:1px solid #20352e; background:linear-gradient(#252c27 0 19%,#3d5e4e 20%,#1f4236 65%,#27392f);
+  box-shadow:1px 2px 2px #121311ad;
+}
+.stage [data-props*="tamper_seal_bag"]::before {
+  content:"VOID"; font:4px/8px sans-serif; color:#f4dece; border-radius:1px; border-color:#b1bab866;
+  background:linear-gradient(170deg,transparent 37%,#d2d6d43b 38%,transparent 45%),
+    linear-gradient(#823834,#c05743 16%,#c0c7bd99 18%,#9daaa56e);
+}
+.stage:has([data-props*="clock_tell_protectors"]) :is([data-seat="4"],[data-seat="1"]) .hole:not(:empty)::after,
+.stage:has([data-props*="ITEM_MOJAVE_GHOST_CHIP"]) .hero-cards:not(:empty)::after {
+  content:""; position:absolute; pointer-events:none; z-index:3; width:16px; height:15px; border-radius:50%;
+  background:radial-gradient(ellipse,#c8ad77 0 40%,#846c4f 43% 47%,transparent 50%),
+    repeating-conic-gradient(#c8a875 0 48deg,#efdfbd 49deg 60deg); box-shadow:0 2px #706046,1px 3px 2px #1119;
+}
+.stage [data-seat="4"] .hole::after {left:50%;top:-5px;transform:translateX(-50%);}
+.stage [data-seat="1"] .hole::after {right:-5px;top:50%;transform:translateY(-50%);}
+.stage:has([data-props*="ITEM_MOJAVE_GHOST_CHIP"]) .hero-cards:not(:empty)::after {
+  content:"$500"; right:1px; top:2px; width:25px; height:23px; font:600 5px/23px Georgia,serif;
+  color:#3d4140; text-align:center; text-shadow:0 .4px #c0c3bd;
+  background:radial-gradient(ellipse,#b6bcb9 0 33%,#818988 35%,#c5c7be 44%,#664235 47%,transparent 52%),
+    repeating-conic-gradient(from 13deg,#9e4b38 0 45deg,#cec3a9 46deg 60deg); box-shadow:0 2px #714234,1px 3px 2px #1119;
+}
+.stage[data-theme="wsop_mothership_final"] .table-props::before {
+  content:""; position:absolute; top:14%; left:26%; width:31px; height:11px; transform:rotate(7deg);
+  background:linear-gradient(90deg,transparent 35%,#d4ac59 36% 51%,transparent 52%),
+    repeating-linear-gradient(#a6a994 0 1px,#d3ceb9 1px 2px); border:1px solid #828573;
+  box-shadow:2px 3px #848775,11px -3px #b8b49c,13px 0 #737b68,0 5px 4px #13121199;
+}

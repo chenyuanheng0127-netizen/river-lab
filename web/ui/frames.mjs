@@ -8,7 +8,8 @@ export function handFrames(game) {
     index: -1, event: null,
     stacks: (game.startingStacks || game.players.map(p => p.stack)).slice(),
     bets: Array(n).fill(0), pot: 0, board: [], board2: null,
-    folded: Array(n).fill(false), allIn: Array(n).fill(false), last: Array(n).fill(null),
+    folded: game.players.map((p, i) => !!(p.busted || p.out || (game.startingStacks ? game.startingStacks[i] <= 0 : false))),
+    allIn: Array(n).fill(false), last: Array(n).fill(null),
     street: 'preflop', complete: false,
   };
   const frames = [start];
@@ -21,6 +22,10 @@ export function handFrames(game) {
     };
     const seat = h.seat;
     switch (h.type) {
+      case 'ante':
+        f.stacks[seat] -= h.amount; f.pot += h.amount;
+        if (h.allIn || f.stacks[seat] === 0) f.allIn[seat] = true;
+        break;
       case 'blind': case 'call': case 'raise':
         f.stacks[seat] -= h.amount; f.bets[seat] += h.amount; f.pot += h.amount;
         if (h.allIn || f.stacks[seat] === 0) f.allIn[seat] = true;

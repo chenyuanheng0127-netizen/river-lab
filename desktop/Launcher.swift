@@ -4,20 +4,53 @@ import WebKit
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
 
-final class Launcher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKDownloadDelegate {
+final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKDownloadDelegate {
     let homeOrigin = "http://localhost:8081"
     var server: Process?
     var window: NSWindow?
     var webView: WKWebView?
     var downloadURL: URL?
+    var gameReady = false
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
-    func applicationDidFinishLaunching(_ notification: Notification) { launch() }
-    func applicationWillTerminate(_ notification: Notification) { closeRoomSync() }
+    var bundledBuildId: String {
+        guard let url = Bundle.main.resourceURL?.appendingPathComponent("build-id.txt"),
+              let txt = try? String(contentsOf: url, encoding: .utf8) else { return "40" }
+        let trimmed = txt.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "40" : trimmed
+    }
+
+    var expectedWebRoot: String {
+        Bundle.main.resourceURL?.appendingPathComponent("game/web").standardizedFileURL.path ?? ""
+    }
+
+    // IMPORTANT: Do NOT return true before `gameWindow` is created! Otherwise closing the startup
+    // `NSAlert` ("仅本地游戏" / "启用 AI") counts as "last window closed" and immediately terminates the app!
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        return gameReady
+    }
+    func windowWillClose(_ notification: Notification) {
+        if (notification.object as? NSWindow) === window {
+            app.terminate(nil)
+        }
+    }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        ProcessInfo.processInfo.disableAutomaticTermination("RiverLabActive")
+        launch()
+    }
+    func applicationWillTerminate(_ notification: Notification) {
+        if gameReady { closeRoomSync() }
+        server?.terminate()
+    }
 
     func alert(_ text: String) {
-        let dialog = NSAlert(); dialog.messageText = "River Lab"; dialog.informativeText = text
+        let dialog = NSAlert(); dialog.messageText = "查士丁尼的筹码"; dialog.informativeText = text
         dialog.runModal()
+    }
+
+    func killPort8081Node() {
+        let kill = Process(); kill.executableURL = URL(fileURLWithPath: "/bin/sh")
+        kill.arguments = ["-c", "for p in $(/usr/sbin/lsof -t -iTCP:8081 -sTCP:LISTEN); do /bin/ps -o comm= -p $p | /usr/bin/grep -q node && kill $p; done"]
+        try? kill.run(); kill.waitUntilExit()
     }
 
     func launch() {
@@ -27,22 +60,13 @@ final class Launcher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKD
             DispatchQueue.main.async {
                 if let data = data, let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any], config["aiAvailable"] is Bool {
                     let version = config["version"] as? Int ?? 0, backend = config["backend"] as? Int ?? 0
-                    if version >= 40 && backend >= 2 { self.openGame(); return }
-                    let usable = version >= 40
-                    let dialog = NSAlert(); dialog.messageText = usable ? "River Lab 的后台需要更新" : "检测到旧版 River Lab 后台"
-                    dialog.informativeText = usable
-                        ? "上次留在后台运行的 River Lab 服务是旧版本，局域网联机的新功能要换成新版才能用。结束它并启动新版吗？AI 复盘的密钥需要重新填一次。"
-                        : "8081 端口上运行的是旧版本的本地后台，会打开旧界面。要结束它并启动新版吗？"
-                    dialog.addButton(withTitle: "结束旧后台并继续"); dialog.addButton(withTitle: "退出")
-                    if usable { dialog.addButton(withTitle: "先用旧的") }
-                    let choice = dialog.runModal()
-                    if choice == .alertFirstButtonReturn {
-                        let kill = Process(); kill.executableURL = URL(fileURLWithPath: "/bin/sh")
-                        kill.arguments = ["-c", "for p in $(/usr/sbin/lsof -t -iTCP:8081 -sTCP:LISTEN); do /bin/ps -o comm= -p $p | /usr/bin/grep -q node && kill $p; done"]
-                        try? kill.run(); kill.waitUntilExit()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.launch() }
-                    } else if usable && choice == .alertThirdButtonReturn { self.openGame() }
-                    else { app.terminate(nil) }
+                    let liveBuild = config["buildId"] as? String ?? ""
+                    let liveRoot = (config["root"] as? String).map { URL(fileURLWithPath: $0).standardizedFileURL.path } ?? ""
+                    let exactMatch = version >= 40 && backend >= 2 && liveBuild == self.bundledBuildId && (self.expectedWebRoot.isEmpty || liveRoot == self.expectedWebRoot)
+                    if exactMatch { self.openGame(); return }
+                    // Automatically replace any stale River Lab node server from an older build so the user never plays stale code!
+                    self.killPort8081Node()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.startServer() }
                     return
                 }
                 if response != nil { self.alert("8081 端口被其他服务占用，请先关闭该服务。"); app.terminate(nil); return }
@@ -52,7 +76,7 @@ final class Launcher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKD
     }
 
     func aiForm(initial: Bool) -> [String: String]? {
-        let dialog = NSAlert(); dialog.messageText = initial ? "启动 River Lab" : "AI 复盘设置"
+        let dialog = NSAlert(); dialog.messageText = initial ? "启动 查士丁尼的筹码" : "AI 复盘设置"
         dialog.informativeText = "支持 OpenAI 兼容接口。地址和模型保存在本机；密钥仅在后台内存中。修改时密钥留空可保留当前密钥。"
         let panel = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 166))
         let endpoint = NSTextField(string: UserDefaults.standard.string(forKey: "apiURL") ?? "https://llm-proxy.ftai.chat/v1")
@@ -114,7 +138,7 @@ final class Launcher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKD
                 input.fileHandleForWriting.write(data + Data([10]))
             }
             try input.fileHandleForWriting.close()
-            poll(30)
+            poll(50)
         } catch { alert("无法启动本地后台：\(error.localizedDescription)"); app.terminate(nil) }
     }
 
@@ -141,7 +165,7 @@ final class Launcher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKD
         if isOnHomeApp {
             webView?.evaluateJavaScript("document.querySelector('.tab[data-view=table]')?.click()", completionHandler: nil)
         } else {
-            webView?.load(URLRequest(url: URL(string: "\(homeOrigin)/?v=40&app=mac")!))
+            webView?.load(URLRequest(url: URL(string: "\(homeOrigin)/?v=\(bundledBuildId)&app=mac")!))
         }
     }
 
@@ -150,7 +174,7 @@ final class Launcher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKD
         if isOnHomeApp {
             webView?.evaluateJavaScript("document.querySelector('.tab[data-view=lan]')?.click()", completionHandler: nil)
         } else {
-            webView?.load(URLRequest(url: URL(string: "\(homeOrigin)/?v=40&app=mac&view=lan")!))
+            webView?.load(URLRequest(url: URL(string: "\(homeOrigin)/?v=\(bundledBuildId)&app=mac&view=lan")!))
         }
     }
 
@@ -170,7 +194,7 @@ final class Launcher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKD
                 if self.isOnHomeApp {
                     self.webView?.evaluateJavaScript("const d=document.getElementById('lanDot');if(d)d.hidden=true;if(!document.getElementById('view-lan')?.hidden)document.querySelector('.tab[data-view=lan]')?.click();", completionHandler: nil)
                 } else {
-                    self.webView?.load(URLRequest(url: URL(string: "\(self.homeOrigin)/?v=40&app=mac&view=lan")!))
+                    self.webView?.load(URLRequest(url: URL(string: "\(self.homeOrigin)/?v=\(self.bundledBuildId)&app=mac&view=lan")!))
                 }
             }
         }.resume()
@@ -229,7 +253,7 @@ final class Launcher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKD
         if nsErr.domain == NSURLErrorDomain && nsErr.code == NSURLErrorCancelled { return }
         alert("无法打开该牌桌地址，请确认对方的牌桌仍开启且两台设备在同一局域网。")
         if webView.url == nil {
-            webView.load(URLRequest(url: URL(string: "\(homeOrigin)/?v=40&app=mac&view=lan")!))
+            webView.load(URLRequest(url: URL(string: "\(homeOrigin)/?v=\(bundledBuildId)&app=mac&view=lan")!))
         }
     }
 
@@ -243,7 +267,7 @@ final class Launcher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKD
         applicationMenu.addItem(.separator())
         let settings = applicationMenu.addItem(withTitle: "AI 复盘设置…", action: #selector(configureAI), keyEquivalent: ","); settings.target = self
         applicationMenu.addItem(.separator())
-        applicationMenu.addItem(withTitle: "退出 River Lab", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        applicationMenu.addItem(withTitle: "退出 查士丁尼的筹码", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let editItem = NSMenuItem(); menu.addItem(editItem)
         let editMenu = NSMenu(title: "编辑"); editItem.submenu = editMenu
         for (title, selector, key) in [("复制", "copy:", "c"), ("粘贴", "paste:", "v"), ("全选", "selectAll:", "a")] {
@@ -256,17 +280,20 @@ final class Launcher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKD
         let browser = WKWebView(frame: .zero, configuration: configuration)
         browser.navigationDelegate = self
         let gameWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        gameWindow.title = "River Lab · 德州算力训练"
+        gameWindow.title = "查士丁尼的筹码 · Justinian's Chips"
         gameWindow.titlebarAppearsTransparent = true
         gameWindow.backgroundColor = NSColor(red: 0.035, green: 0.020, blue: 0.024, alpha: 1)
         gameWindow.minSize = NSSize(width: 960, height: 680)
         browser.setValue(false, forKey: "drawsBackground")
         gameWindow.contentView = browser
+        gameWindow.delegate = self
         gameWindow.isReleasedWhenClosed = false
         gameWindow.center(); gameWindow.makeKeyAndOrderFront(nil)
+        gameWindow.makeFirstResponder(browser)
         window = gameWindow; webView = browser
+        gameReady = true
         app.activate(ignoringOtherApps: true)
-        browser.load(URLRequest(url: URL(string: "\(homeOrigin)/?v=40&app=mac")!))
+        browser.load(URLRequest(url: URL(string: "\(homeOrigin)/?v=\(bundledBuildId)&app=mac")!))
     }
 }
 typealias WKWebResponsePolicyDecider_Compat_Type = WKNavigationResponse

@@ -22,7 +22,7 @@
   --f-rank: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms; --dur-4: 480ms;
-  --topbar: 64px; --rail-w: 338px;
+  --topbar: 64px; --rail-w: 338px; --side-rail-w: 0px;
   --spade: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 3C40 24 7 42 7 63c0 13 10 21 21 21 8 0 15-4 19-11-1 10-5 19-13 24h32c-8-5-12-14-13-24 4 7 11 11 19 11 11 0 21-8 21-21C93 42 60 24 50 3z'/></svg>");
   --heart: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 93C22 68 5 51 5 31 5 16 16 6 29 6c9 0 17 5 21 13C54 11 62 6 71 6c13 0 24 10 24 25 0 20-17 37-45 62z'/></svg>");
   --diamond: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 2C59 21 72 37 87 50 72 63 59 79 50 98 41 79 28 63 13 50 28 37 41 21 50 2z'/></svg>");

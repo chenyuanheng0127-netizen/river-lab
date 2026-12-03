@@ -9,6 +9,9 @@ export const squidUnit = g => g.tableLevel === 'kpc-squid' || g.bigBlind === 200
 export const squidMultiplier = index => index >= 9 ? 8 : index >= 7 ? 6 : index >= 5 ? 4 : index >= 3 ? 2 : 1;
 export const squidValue = (g, index) => squidUnit(g) * squidMultiplier(index);
 
+const isLiveSquidSeat = (g, s) => !g.players[s]?.out && !g.players[s]?.busted;
+const liveSquidCount = g => g.players.filter((_, s) => isLiveSquidSeat(g, s)).length;
+
 export function ensureSquidRound(g) {
   const n = g.players.length;
   if (!Array.isArray(g.squidCounts) || g.squidCounts.length !== n) {
@@ -22,7 +25,7 @@ export function ensureSquidRound(g) {
     g.squidRewardScale = 10;
   }
   if (!Number.isInteger(g.squidRound) || g.squidRound < 1) g.squidRound = 1;
-  if (!Number.isInteger(g.squidTotal) || g.squidTotal <= 0) g.squidTotal = n + 4;
+  if (!Number.isInteger(g.squidTotal) || g.squidTotal <= 0) g.squidTotal = Math.max(2, liveSquidCount(g)) + 4;
   if (!Number.isInteger(g.squidDealt)) g.squidDealt = 0;
   if (!Number.isInteger(g.squidCarry)) g.squidCarry = 0;
   if (typeof g.squidFirstPending !== 'boolean') g.squidFirstPending = true;
@@ -53,7 +56,7 @@ export function squidPotBonus(g, seat) {
   const mine = g.squidCounts[seat] || 0;
   let added = 0;
   for (let i = 1; i <= award; i++) added += squidValue(g, mine + i);
-  const otherZeros = g.squidCounts.filter((c, i) => i !== seat && c === 0).length;
+  const otherZeros = g.squidCounts.filter((c, i) => i !== seat && isLiveSquidSeat(g, i) && c === 0).length;
   const payers = Math.max(1, Math.min(otherZeros, Math.ceil(otherZeros * 0.65)));
   let bonus = added * payers;
   if (mine === 0) {
@@ -70,7 +73,7 @@ export function squidNeed(g, seat) {
   if (!g.squidMode) return 0;
   ensureSquidRound(g);
   const mine = g.squidCounts[seat] || 0, left = g.squidTotal - g.squidDealt;
-  const zeros = g.squidCounts.filter(c => c === 0).length;
+  const zeros = g.squidCounts.filter((c, i) => isLiveSquidSeat(g, i) && c === 0).length;
   const doublePot = g.squidFirstPending || left === 2 || (g.squidCarry || 0) > 0;
   if (mine === 0) return zeros <= 2 || left <= 3 ? 1 : doublePot ? 0.85 : 0.65;
   return mine === 2 || mine === 4 || mine === 6 ? 0.75 : doublePot ? 0.6 : 0.35;
@@ -78,15 +81,33 @@ export function squidNeed(g, seat) {
 
 function settle(g, reason, log) {
   ensureSquidRound(g);
-  const holders = g.squidCounts.flatMap((c, s) => c > 0 ? [s] : []);
-  const zeros = g.squidCounts.flatMap((c, s) => c === 0 ? [s] : []);
+  const holders = g.squidCounts.flatMap((c, s) => c > 0 && !g.players[s]?.out ? [s] : []);
+  const zeros = g.squidCounts.flatMap((c, s) => c === 0 && isLiveSquidSeat(g, s) ? [s] : []);
   const payments = [];
-  for (const payer of zeros) for (const holder of holders) {
-    const amount = Math.min(g.players[payer].stack, g.squidValues[holder]);
-    if (amount <= 0) continue;
-    g.players[payer].stack -= amount; g.players[holder].stack += amount;
-    payments.push({ from: payer, to: holder, amount });
-    log(holder, 'squid-payout', amount, { from: payer });
+  const totalClaim = holders.reduce((sum, h) => sum + (g.squidValues[h] || 0), 0);
+  const unit = g.chipUnit || 10;
+  for (const payer of zeros) {
+    const avail = g.players[payer].stack;
+    if (avail <= 0 || totalClaim <= 0) continue;
+    if (avail >= totalClaim) {
+      for (const holder of holders) {
+        const amount = g.squidValues[holder];
+        if (amount <= 0) continue;
+        g.players[payer].stack -= amount; g.players[holder].stack += amount;
+        payments.push({ from: payer, to: holder, amount });
+        log(holder, 'squid-payout', amount, { from: payer });
+      }
+    } else {
+      let rem = avail;
+      holders.forEach((holder, idx) => {
+        const share = idx === holders.length - 1 ? rem : Math.min(rem, Math.floor((avail * (g.squidValues[holder] / totalClaim)) / unit) * unit);
+        if (share <= 0) return;
+        rem -= share;
+        g.players[payer].stack -= share; g.players[holder].stack += share;
+        payments.push({ from: payer, to: holder, amount: share });
+        log(holder, 'squid-payout', share, { from: payer });
+      });
+    }
   }
   const total = payments.reduce((s, p) => s + p.amount, 0);
   g.squidSettlement = {
@@ -98,7 +119,7 @@ function settle(g, reason, log) {
   g.squidCounts = Array(g.players.length).fill(0);
   g.squidValues = Array(g.players.length).fill(0);
   g.squidDealt = 0; g.squidCarry = 0; g.squidFirstPending = true;
-  g.squidRound += 1; g.squidTotal = g.players.length + 4;
+  g.squidRound += 1; g.squidTotal = Math.max(2, liveSquidCount(g)) + 4;
   return `${reason}：${detail}；${zeros.length} 人无鱼，合计结算 ${total} 筹码`;
 }
 
@@ -121,7 +142,7 @@ export function updateSquidRound(g, mainPot, log) {
     notes.push(`${g.players[unique].name} 得 ${award} 条鱿鱼（累计 ${g.squidCounts[unique]} 条，新增价值 ${g.squidValues[unique] - before}）`);
   }
   g.squidFirstPending = false;
-  const zeros = g.squidCounts.filter(c => c === 0).length, left = g.squidTotal - g.squidDealt;
+  const zeros = g.squidCounts.filter((c, s) => isLiveSquidSeat(g, s) && c === 0).length, left = g.squidTotal - g.squidDealt;
   g.squidSettlement = null;
   if (left <= 0 || (zeros === 1 && left > 0)) notes.push(settle(g, left <= 0 ? '本轮鱿鱼已发完' : '只剩一人没有鱿鱼', log));
   g.squidEvent = notes.join('；');

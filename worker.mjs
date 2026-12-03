@@ -168,7 +168,10 @@ export default {
     const asset = ASSETS[path === '/' ? '/index.html' : path];
     if (!asset) return new Response('Not found', { status: 404 });
     if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
-    return new Response(request.method === 'HEAD' ? null : asset.body, { headers: {
+    const payload = request.method === 'HEAD'
+      ? null
+      : (asset.base64 ? Uint8Array.from(atob(asset.body), c => c.charCodeAt(0)) : asset.body);
+    return new Response(payload, { headers: {
       'Content-Type': asset.type,
       'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',

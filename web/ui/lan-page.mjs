@@ -38,7 +38,7 @@ export function parseRoomAddress(text) {
   return { origin: `${scheme}://${host}${portPart}`, code: /^[a-z0-9]{6}$/i.test(code) ? code.toUpperCase() : '' };
 }
 
-/** A room's door, carrying the way back to this River Lab and the name to sit down under. */
+/** A room's door, carrying the way back to this copy of the game and the name to sit down under. */
 function doorURL(origin, code = '') {
   const q = new URLSearchParams({ home: location.origin });
   if (myName()) q.set('name', myName());
@@ -63,7 +63,7 @@ export async function renderLanPage(root, { toast, refreshAI, confirm }) {
   const [cfg] = await Promise.all([refreshAI(), styles()]);
   if (!cfg.lan) {
     root.innerHTML = `<div class="page-head"><div><p class="eyebrow">LAN · 局域网牌桌</p><h2>和同一个局域网里的人坐一张桌。</h2>
-      <p class="lead">联机需要在本机运行 River Lab 后台：双击 App，或运行「启动后台.command」。当前页面是静态托管版本，只能单机练习。</p></div></div>`;
+      <p class="lead">联机需要在本机运行《查士丁尼的筹码》后台：双击 App，或运行「启动后台.command」。当前页面是静态托管版本，只能单机练习。</p></div></div>`;
     return;
   }
   // Two layouts, lobby and host. Each is drawn once; after that only the lists inside are refreshed, so typing is never interrupted.
@@ -72,13 +72,13 @@ export async function renderLanPage(root, { toast, refreshAI, confirm }) {
   const fill = (id, html) => { if (last.get(id) === html) return; last.set(id, html); const node = root.querySelector('#' + id); if (node) node.innerHTML = html; };
 
   const lobbyHTML = () => `<div class="page-head"><div><p class="eyebrow">MULTIPLAYER · 局域网与异地联机</p><h2>不管隔多远，坐同一张桌。</h2>
-      <p class="lead">同一局域网的电脑会自动在这里看到彼此的牌桌；如果朋友在异地（不同 Wi‑Fi、外地宽带或手机流量），开桌后把生成的<b>异地公网邀请链接</b>或二维码发给他，对方用 River Lab 粘贴链接或手机直接扫码即可入座。空位由电脑对手补齐。</p></div>
+      <p class="lead">同一局域网的电脑会自动在这里看到彼此的牌桌；如果朋友在异地（不同 Wi‑Fi、外地宽带或手机流量），开桌后把生成的<b>异地公网邀请链接</b>或二维码发给他，对方在《查士丁尼的筹码》里粘贴链接或手机直接扫码即可入座。空位由电脑对手补齐。</p></div>
       <div class="form-row nick"><label for="lanName">你在牌桌上的名字</label><input id="lanName" maxlength="14" autocomplete="off" placeholder="怎么称呼你" value="${esc(myName())}"></div></div>
     <div class="lan-grid">
       <div class="lan-card"><h3>加入朋友的牌桌${cfg.discovery ? '<span class="scan"><i></i>正在搜局域网</span>' : ''}</h3>
         <div class="room-list" id="lanRooms"></div>
         <div class="url-row addr"><input id="lanAddr" autocomplete="off" spellcheck="false" placeholder="粘贴朋友发来的邀请链接（https://…）或局域网地址"><button class="btn small primary" id="lanGo">加入 →</button></div>
-        <p class="fine">异地联机：把朋友发来的完整 <code>https://…</code> 邀请链接粘贴到上方点「加入」即可。同一路由器下若搜不到，请确认 macOS「系统设置 › 隐私与安全性 › 本地网络」已允许 River Lab。</p></div>
+        <p class="fine">异地联机：把朋友发来的完整 <code>https://…</code> 邀请链接粘贴到上方点「加入」即可。同一路由器下若搜不到，请确认 macOS「系统设置 › 隐私与安全性 › 本地网络」已允许本游戏（列表里的名字是 River Lab）。</p></div>
       <div class="lan-card"><h3>自己开一桌</h3><p>默认盲注 10/20、带入 2,000、每次行动 30 秒，开局后可在牌桌右侧「房间」里随时调整。联机使用独立虚拟筹码，不影响单机进度。</p>
         ${cfg.tunnel ? `<div class="setting" style="margin:0 0 16px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div><b>生成异地公网链接</b><span>允许不在同一网络（外地宽带、5G 流量）的朋友扫码或通过链接凭房间码入座。</span></div><button class="switch" role="switch" id="lanWantPublic" aria-label="生成异地公网链接" aria-checked="${localStorage.getItem(PUBLIC_KEY) !== '0'}"></button></div>` : ''}
         <button class="btn primary" id="lanCreate">开桌 →</button></div>
@@ -88,7 +88,7 @@ export async function renderLanPage(root, { toast, refreshAI, confirm }) {
     const table = new URL(status.hostURL);
     table.searchParams.set('home', location.origin);
     return `<div class="page-head"><div><p class="eyebrow">MULTIPLAYER · 牌桌已开</p><h2>你的牌桌开着。</h2>
-      <p class="lead">异地朋友：复制下方标有<b>「异地可用」</b>的公网链接发给他，或让他直接扫二维码（手机微信/浏览器、外地电脑的 River Lab 都能进）。同一局域网的朋友也会在自己的「联机」页看到这张桌。你自己点「进入牌桌」坐上房主位。</p></div>
+      <p class="lead">异地朋友：复制下方标有<b>「异地可用」</b>的公网链接发给他，或让他直接扫二维码（手机微信/浏览器、外地电脑上的《查士丁尼的筹码》都能进）。同一局域网的朋友也会在自己的「联机」页看到这张桌。你自己点「进入牌桌」坐上房主位。</p></div>
       <div class="head-keys"><button class="btn secondary" id="lanClose">关闭牌桌</button><a class="btn primary" href="${esc(table.href)}">进入牌桌 →</a></div></div>
       <div class="lan-grid"><div class="lan-card" style="text-align:center">
         <div id="lanQrWrap"></div>
@@ -204,7 +204,7 @@ export async function renderLanPage(root, { toast, refreshAI, confirm }) {
       return;
     }
     // why the list is empty matters more than that it is
-    const quiet = cfg.discovery === undefined ? '这台电脑上 River Lab 的后台还是旧版本，搜不到局域网牌桌：重新打开 River Lab，按提示换成新后台。现在也可以直接在下方粘贴朋友发来的邀请链接入座。'
+    const quiet = cfg.discovery === undefined ? '这台电脑上《查士丁尼的筹码》的后台还是旧版本，搜不到局域网牌桌：重新打开游戏，按提示换成新后台。现在也可以直接在下方粘贴朋友发来的邀请链接入座。'
       : cfg.discovery === false ? '这台电脑关掉了局域网自动发现。请在下方粘贴朋友发来的邀请链接或地址入座。'
       : found && !found.available ? 'UDP 8082 端口正被占用，暂时无法自动发现局域网牌桌；可在下方直接粘贴朋友的邀请链接入座。'
       : '当前局域网里还没有人开桌。如果在异地，把朋友发给你的 https://… 邀请链接粘贴到下方即可入座。';

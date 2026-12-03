@@ -4,25 +4,64 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090506">
-<title>RIVER LAB · 德州算力训练</title>
+<title>查士丁尼的筹码 JUSTINIAN'S CHIPS · 查士丁尼大满贯</title>
 <meta name="description" content="八人无限注德州练习桌：会读牌、会 bluff、会反击的电脑对手，逐手复盘与概率训练。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23150f0b'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23e6d09b'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="css/shell.css">
 <link rel="stylesheet" href="css/cards.css">
 <link rel="stylesheet" href="css/table.css">
+<link rel="stylesheet" href="css/table-themes.css">
 <link rel="stylesheet" href="css/seats.css">
 <link rel="stylesheet" href="css/dock.css">
 <link rel="stylesheet" href="css/pad.css">
 <link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/career.css">
+<link rel="stylesheet" href="css/tutorial.css">
+<link rel="stylesheet" id="iosAppStyles" href="css/phone-apps.css">
+<link rel="stylesheet" id="iosDesignMdStyles" href="css/phone-design-md.css">
+<link rel="stylesheet" id="ch1ScreenlifeStyles" href="css/screenlife-ch1.css">
+<link rel="stylesheet" href="css/chips.css">
+<link rel="stylesheet" href="css/house.css">
 <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
+<div class="headphone-splash" id="headphoneSplash" role="dialog" aria-modal="true" aria-label="耳机游玩提示" tabindex="0" data-hp-state="active">
+  <div class="hp-center">
+    <div class="hp-icon-wrap" aria-hidden="true">
+      <svg class="hp-svg" viewBox="0 0 96 96" fill="none">
+        <path d="M18 52V46a30 30 0 0 1 60 0v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <rect x="13" y="48" width="13" height="24" rx="6.5" stroke="currentColor" stroke-width="2.6"/>
+        <rect x="70" y="48" width="13" height="24" rx="6.5" stroke="currentColor" stroke-width="2.6"/>
+        <!-- Center emblem inside the headphones -->
+        <path class="hp-inner-mark" d="M48 41c-4.2 5.4-10.5 9.2-10.5 14.2 0 3.7 3.1 6.1 6.7 5.2a8.4 8.4 0 0 0 2.6-1.3c-.2 2.4-1.1 4.3-2.9 6.1h8.2c-1.8-1.8-2.7-3.7-2.9-6.1a8.4 8.4 0 0 0 2.6 1.3c3.6.9 6.7-1.5 6.7-5.2 0-5-6.3-8.8-10.5-14.2Z" fill="currentColor" opacity="0.9"/>
+        <path class="hp-wave" d="M35 55v4M61 55v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+      </svg>
+    </div>
+    <p class="hp-title">戴上耳机，沉浸式游玩体验更佳</p>
+    <small class="hp-sub">HEADPHONES RECOMMENDED · 轻触屏幕进入</small>
+  </div>
+</div>
+<div class="tool-row" id="quickSysBar" role="group" aria-label="系统控制">
+      <button class="icon-btn" id="soundBtn" title="音效" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span class="sys-label">音效</span></button>
+      <button class="icon-btn" id="speedBtn" aria-label="切换对手速度" title="对手速度"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7z"/></svg><span class="speed-default" aria-hidden="true">1×</span><span id="speedLabel" hidden>1×</span></button>
+      <button class="icon-btn" id="railBtn" aria-controls="railPanel" title="教练与复盘面板" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span class="sys-label">复盘</span></button>
+      <button class="icon-btn" id="medalBtn" type="button" title="成就 · 纪念筹码" aria-label="成就：纪念筹码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.1"/><path d="M12 3.4v3.3M12 17.3v3.3M3.4 12h3.3M17.3 12h3.3" stroke-linecap="round"/></svg><span class="sys-label">成就</span></button>
+      <button class="icon-btn" id="settingsBtn" title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="sys-label">设置</span></button>
+      <button class="icon-btn" id="helpBtn" title="玩法说明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+</div>
 <div class="app" id="app">
   <header class="topbar">
-    <div class="brand"><i class="brand-mark" aria-hidden="true"></i><span class="brand-name">RIVER LAB</span></div>
+    <button type="button" class="topbar-back" id="topbarBackBtn" hidden title="返回上一级">‹ 返回主屏幕</button>
+    <div class="brand" id="brandHome" title="回到主屏幕" style="cursor:pointer"><i class="brand-mark" aria-hidden="true"></i><span class="brand-name" data-brand="zh">查士丁尼的筹码</span><span class="brand-en" data-brand="en" aria-hidden="true">JUSTINIAN'S CHIPS</span></div>
+    <nav class="topbar-subnav" id="topbarSubnav" aria-label="牌桌资料" hidden>
+      <button type="button" class="topbar-sub" data-subview="history">牌谱</button>
+      <button type="button" class="topbar-sub" data-subview="players">对手</button>
+      <button type="button" class="topbar-sub is-home" data-subview="home">主屏幕</button>
+    </nav>
     <nav class="tabs" aria-label="主导航">
       <button class="tab active" data-view="table">牌桌</button>
+      <button class="tab" data-view="career" id="careerTab">生涯<span class="badge" id="careerBadge">0/16</span></button>
       <button class="tab" data-view="history">牌谱<span class="badge" id="historyCount">0</span></button>
       <button class="tab" data-view="players">对手</button>
       <button class="tab" data-view="lan" id="lanTab">联机<i class="dot" id="lanDot" hidden></i></button>
@@ -31,30 +70,68 @@
       <i class="coin"></i><b id="statStack" class="num">0</b>
       <span class="purse-sub">本场 <b id="statNet" class="num">0</b><span class="optional">　<b id="statHands" class="num">0</b> 手　BB/100 <b id="statRate" class="num">—</b></span></span>
     </div>
-    <div class="tool-row">
-      <button class="icon-btn" id="soundBtn" title="音效" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
-      <button class="icon-btn" id="speedBtn" title="对手速度"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7z"/></svg><span class="pill-label" id="speedLabel" hidden>4×</span></button>
-      <button class="icon-btn" id="railBtn" title="教练面板" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
-      <button class="icon-btn" id="settingsBtn" title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-      <button class="icon-btn" id="helpBtn" title="玩法说明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
-    </div>
+
   </header>
 
   <main class="main">
     <!-- ============================ TABLE ============================ -->
     <section class="view view-table" id="view-table">
       <div class="table-wrap">
+        <div class="game-hud" id="gameHud" hidden>
+          <div class="gh-left">
+            <button class="cine-pill gh-back" id="ghMenuBtn" type="button" title="返回上一级">‹ 主屏幕</button>
+            <span class="tier-badge t2" id="ghTierBadge" hidden>T2 · 进阶</span>
+            <span class="gh-title" id="ghTitle">圣盖博 $150 日赛</span>
+            <span class="gh-sep">·</span>
+            <span class="gh-meta num" id="ghBlinds">20 / 40</span>
+            <span class="gh-sep">·</span>
+            <span class="gh-meta" id="ghRemain">余 8 人</span>
+            <span class="bubble-pill" id="ghBubble" hidden>泡沫期</span>
+          </div>
+          <div class="gh-right">
+            <button class="cine-pill tut-skip-pill" id="skipTutorialBtn" type="button" hidden>跳过新手教学 →</button>
+          </div>
+        </div>
+        <div class="stage-guide-bar" id="ghGuideBar" hidden>
+          <div class="sgb-main">
+            <span class="sgb-badge">过关指引</span>
+            <strong class="sgb-goal" id="sgbGoal"></strong>
+            <span class="sgb-progress num" id="sgbProgress"></span>
+            <button class="sgb-toggle" id="sgbToggle" type="button" title="展开策略要点">▾</button>
+          </div>
+          <div class="sgb-detail" id="sgbDetail" hidden>
+            <p id="sgbFocus"></p>
+          </div>
+        </div>
+        <div class="cash-hud-bar" id="ghCashBar" hidden>
+          <button type="button" class="cine-pill cash-venue-btn" id="cashVenueBtn" title="切换自由模式赛场牌桌与规则">
+            <i class="cvb-swatch" id="cashVenueSwatch"></i><span>赛场 · <b id="cashVenueLabel">商业赌场</b></span><em class="cvb-caret">▾</em>
+          </button>
+          <div class="cash-diff-group" id="cashDiffGroup" role="group" aria-label="自由模式对手难度">
+            <span class="cdg-label">对手</span>
+            <button type="button" class="cdg-pill" data-cash-diff="rookie">新手</button>
+            <button type="button" class="cdg-pill" data-cash-diff="normal">常客</button>
+            <button type="button" class="cdg-pill" data-cash-diff="advanced">职业</button>
+            <button type="button" class="cdg-pill" data-cash-diff="master">大师</button>
+          </div>
+          <div class="cash-hud-actions">
+            <button class="ghost-btn" id="squidBtn" aria-pressed="false">鱿鱼模式 · 关</button>
+            <button class="ghost-btn" id="squidHelpBtn">鱿鱼规则</button>
+            <span class="free-purse-pill" id="freePursePill" title="自由模式独立筹码，与生涯主线货币完全分开结算">自由筹码 <b class="num" id="freePurseVal">2,000</b></span>
+            <button class="ghost-btn accent" id="bossBtn">老板模式 · 补至 20 万</button>
+            <span class="cash-hud-sep" aria-hidden="true"></span>
+            <button type="button" class="cine-pill cash-link" id="ghHistoryBtn">牌谱<em class="num" id="ghHistoryBadge">0</em></button>
+            <button type="button" class="cine-pill cash-link" id="ghPlayersBtn">对手</button>
+          </div>
+          <div class="squid-banner" id="squidBanner" hidden></div>
+        </div>
         <div class="table-head">
           <div class="table-meta">
             <h1 class="level-chip" id="levelChip"><i></i><span id="levelLabel">普通练习桌</span></h1>
-            <p class="meta-line"><span class="meta-text">Blinds <b id="blindLabel">10 / 20</b></span><span class="meta-text hand-no">第 <b id="handLabel">1</b> 手</span></p>
+            <p class="meta-line"><span class="meta-text">盲注 <b id="blindLabel">10 / 20</b></span><span class="meta-text hand-no">第 <b id="handLabel">1</b> 手</span></p>
             <p class="meta-text" id="progressLabel">满 10,000 晋级高阶场</p>
-            <div class="squid-banner" id="squidBanner" hidden></div>
-            <div class="meta-right" id="metaRight">
-              <button class="ghost-btn" id="squidBtn" aria-pressed="false">无限鱿鱼</button>
-              <button class="ghost-btn" id="squidHelpBtn">鱿鱼规则</button>
-              <button class="ghost-btn accent" id="bossBtn">老板模式 · 20 万</button>
-            </div>
+            <div class="tour-strip" id="tourStrip" hidden></div>
+            <div class="meta-right" id="metaRight" hidden></div>
           </div>
         </div>
         <div class="stage-host" id="stageHost">
@@ -68,9 +145,14 @@
           <button class="rail-tab" data-rail="feed">牌桌动态</button>
           <button class="rail-tab" data-rail="table">本桌观察</button>
         </div>
-        <div class="pad-head"><span class="house">RIVER LAB</span><span>教练手记</span></div>
+        <div class="pad-head"><span class="house" data-brand="zh">查士丁尼的筹码</span><span>教练手记</span></div>
         <div class="rail-scroll" id="railScroll"></div>
       </aside>
+    </section>
+
+    <!-- ============================ CAREER / MODES ============================ -->
+    <section class="view" id="view-career" hidden>
+      <div class="page" id="careerPage"></div>
     </section>
 
     <!-- ============================ HISTORY ============================ -->
@@ -78,12 +160,12 @@
       <div class="page">
         <div class="page-head">
           <div>
-            <p class="eyebrow">Hand history</p>
+            <p class="eyebrow">牌谱</p>
             <h2>每一手，都可以重看。</h2>
             <p class="lead">点开任意一手：动画回放、逐个决策的本地算力复盘、AI 深度复盘。最近 60 手保存在本机。</p>
           </div>
           <div style="display:flex;gap:8px">
-            <button class="btn secondary small" id="exportBtn">导出牌谱 ↗</button>
+            <button class="btn secondary small" id="exportBtn">导出牌谱</button>
           </div>
         </div>
         <div class="hand-list" id="handList"></div>
@@ -95,7 +177,7 @@
       <div class="page">
         <div class="page-head">
           <div>
-            <p class="eyebrow">Reads</p>
+            <p class="eyebrow">读人</p>
             <h2>只看行动，读懂对手。</h2>
             <p class="lead">这里只统计每位对手在本桌真实做过的公开行动；性格和水平不会显示。竖线是常见常规玩家的参考位置；样本少时，先观察，不急着下结论。</p>
           </div>
@@ -114,7 +196,7 @@
 <!-- ============================ DIALOGS ============================ -->
 <dialog id="reviewDialog">
   <div class="dialog-shell">
-    <div class="dialog-head"><p class="eyebrow">Post-hand review · 逐手复盘</p><button class="close-x" data-close aria-label="关闭">×</button></div>
+    <div class="dialog-head"><p class="eyebrow">逐手复盘</p><button class="close-x" data-close aria-label="关闭">×</button></div>
     <div class="dialog-body" id="reviewBody"></div>
     <div class="dialog-actions">
       <span class="dialog-note" id="reviewNote">AI 复盘只发送本手公开信息与你的手牌。</span>
@@ -126,7 +208,7 @@
 
 <dialog id="runoutDialog" class="narrow">
   <div class="dialog-shell">
-    <div class="dialog-head"><p class="eyebrow">All-in · 协商发牌</p></div>
+    <div class="dialog-head"><p class="eyebrow">协商发牌</p></div>
     <div class="dialog-body">
       <h2>All-in 了，发几次？</h2>
       <p id="runoutInfo">剩余公共牌可以发一次，也可以协商 run it twice：两个牌面各分一半 pot，期望不变，波动更小。</p>
@@ -148,21 +230,36 @@
 
 <dialog id="settingsDialog" class="narrow">
   <div class="dialog-shell">
-    <div class="dialog-head"><p class="eyebrow">Settings · 设置</p><button class="close-x" data-close aria-label="关闭">×</button></div>
+    <div class="dialog-head"><p class="eyebrow">设置</p><button class="close-x" data-close aria-label="关闭">×</button></div>
     <div class="dialog-body"><div class="settings-grid" id="settingsGrid"></div></div>
     <div class="dialog-actions"><button class="btn danger small" id="resetBtn">重新开始本场…</button><button class="btn primary small" data-close>完成</button></div>
   </div>
 </dialog>
 
+<dialog id="freeSetupDialog">
+  <div class="dialog-shell free-setup-shell">
+    <div class="dialog-head">
+      <p class="eyebrow">自由模式 · 赛场牌桌与规则配置</p>
+      <button class="close-x" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body" id="freeSetupBody"></div>
+    <div class="dialog-actions">
+      <span class="dialog-note" id="freeSetupNote">自由筹码与生涯主线货币独立结算；切换赛场、难度或鱿鱼模式均保留当前自由筹码。</span>
+      <button class="btn secondary small" data-close>取消</button>
+      <button class="btn primary small" id="freeSetupApplyBtn">应用并入座 →</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="squidDialog">
   <div class="dialog-shell">
-    <div class="dialog-head"><p class="eyebrow">KPC 济州 · 无限鱿鱼</p><button class="close-x" data-close aria-label="关闭">×</button></div>
+    <div class="dialog-head"><p class="eyebrow">无限鱿鱼 · 阶梯倍乘规则</p><button class="close-x" data-close aria-label="关闭">×</button></div>
     <div class="dialog-body">
       <canvas class="squid3d" aria-hidden="true"></canvas>
       <h2>无限鱿鱼（Squid Multiplier）</h2>
       <p id="squidStatusLine" class="muted">尚未开启。</p>
       <ol>
-        <li><b>入场：</b>普通桌攒满 <b>10,000</b> 筹码解锁（或点「老板模式」带同等深度直接进场）。专场 blinds <b>100 / 200</b>，UTG 强制 straddle <b>400</b>。对手带入深度可在设置里选（默认 <b>200,000</b> = 1,000 BB），跌破一半时手间补满——深筹码下他们会更重视 suited connectors、pocket pair 与位置，也更不愿意用 one pair 打光。</li>
+        <li><b>自由开关：</b>自由模式下可在<b>任意赛场牌桌</b>与<b>任意对手难度</b>下随时开启或关闭无限鱿鱼。需要深筹码时，只要当前自由筹码低于 <b>200,000</b>，点「老板模式」即可一键补足至 <b>200,000</b>（高于 200,000 时无法开启老板模式）。</li>
         <li><b>只认 main pot：</b>只有<b>独赢 main pot</b> 才能得鱼；split main pot、只赢 side pot 都不算。Run it twice 以第一个牌面为准。</li>
         <li><b>首尾双鱼与递延：</b>每轮 12 条（8 人 + 4）。本轮第一个 pot、以及只剩 2 条时的 pot 各得 2 条；main pot 平分则无人得鱼，下一手 +1 条。</li>
         <li><b>阶梯倍乘：</b>个人第 1–2 条 ×1（5,000/条），第 3–4 条 ×2，第 5–6 条 ×4，第 7–8 条 ×6，第 9 条起 ×8。</li>
@@ -176,7 +273,7 @@
 
 <dialog id="helpDialog">
   <div class="dialog-shell">
-    <div class="dialog-head"><p class="eyebrow">Welcome · 玩法说明</p><button class="close-x" data-close aria-label="关闭">×</button></div>
+    <div class="dialog-head"><p class="eyebrow">玩法说明</p><button class="close-x" data-close aria-label="关闭">×</button></div>
     <div class="dialog-body">
       <h2>用每一手，练一次判断。</h2>
       <p>你与 7 位电脑对手同桌，八人无限注德州，虚拟筹码。普通桌 blinds 10/20、带入 2,000；筹码到 10,000 自动晋级高阶场（50/100）；高阶场输光才回普通桌。</p>
@@ -186,7 +283,7 @@
         <li><b>操作：</b><kbd>F</kbd> Fold，<kbd>C</kbd> Check / Call，<kbd>R</kbd> Bet / Raise，<kbd>↑</kbd><kbd>↓</kbd> 调整尺度，<kbd>1</kbd>–<kbd>7</kbd> 快捷尺度，<kbd>Enter</kbd> 确认，<kbd>空格</kbd> 开始下一手。</li>
         <li><b>教练栏：</b>轮到你时显示 pot odds、outs 概率、MDF 与练习题；遇到值得讲的牌面会弹出「遇牌课堂」。</li>
         <li><b>复盘：</b>每手结束可动画回放、看本地算力复盘，并（配置后）请求 AI 深度复盘。</li>
-        <li><b>联机：</b>在「联机」页开一张牌桌。同一个局域网里打开 River Lab 的人会直接看到它，点一下入座；手机可以扫码。空位由电脑补齐。</li>
+        <li><b>联机：</b>在「联机」页开一张牌桌。同一个局域网里打开《查士丁尼的筹码》的人会直接看到它，点一下入座；手机可以扫码。空位由电脑补齐。</li>
       </ol>
       <p class="muted">进度保存在当前浏览器（或 App）里。关闭页面会暂停，重新打开从原处继续。</p>
     </div>
@@ -201,6 +298,12 @@
   </div>
 </dialog>
 
+<button class="codex-peek-booklet" id="codexPeekBtn" type="button" title="随身手记（T）" aria-label="随身手记" aria-controls="codexDrawer">
+  <span class="cpb-pages" aria-hidden="true"></span>
+  <span class="cpb-cover"><span class="cpb-title">随身手记</span><i class="codex-dot" id="sideCodexDot" hidden></i></span>
+</button>
+<aside class="codex-drawer" id="codexDrawer" aria-label="随身手记" hidden></aside>
+<div class="table-sms-banner" id="tableSmsBanner" hidden></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script type="module" src="main.mjs"></script>
 </body>

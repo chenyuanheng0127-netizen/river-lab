@@ -141,3 +141,16 @@ body.pad-dark .pad-head { border-bottom-color: var(--brass); }
 body.pad-dark .rail-panel .btn { --k1: #f0dcac; --k2: #c3a566; --ke: #7b6434; --kh: #fff3cf; --kt: #1f1607; }
 body.pad-dark .rail-panel .feed-row b[style] { filter: none; }
 body.pad-dark .rail-scroll { scrollbar-color: rgba(241, 231, 211, 0.25) transparent; }
+
+/* beginner-friendly rail card (1-1 / rookie / starter) */
+.beginner-card { display: grid; gap: 10px; }
+.beginner-hand-badge {
+  padding: 9px 12px; border-radius: 4px; background: var(--wash); border: 1px solid var(--rule);
+  font: 600 13.5px/1.45 var(--f-ui); color: var(--ink);
+}
+.beginner-tip {
+  margin: 0; padding: 9px 11px; border-left: 3px solid var(--pencil); background: rgba(169, 37, 45, 0.06);
+  font: 500 12.5px/1.6 var(--f-ui); color: var(--ink-2);
+}
+body.pad-dark .beginner-tip { background: rgba(220, 193, 137, 0.08); }
+.beginner-codex-btn { width: 100%; justify-content: center; margin-top: 2px; }

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const files = (await readdir(dir)).filter(f => f.endsWith('.test.mjs')).sort().map(f => path.join(dir, f));
-try { await access(path.join(dir, '..', 'desktop', 'River Lab.app', 'Contents', 'Resources', 'node')); files.push(path.join(dir, '..', 'desktop', 'bundle.test.mjs')); } catch { /* app not built */ }
+try { await access(path.join(dir, '..', 'desktop', "Justinian's Chips.app", 'Contents', 'Resources', 'node')); files.push(path.join(dir, '..', 'desktop', 'bundle.test.mjs')); } catch { /* app not built */ }
 let failed = 0;
 for (const file of files) {
   const start = Date.now();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0606">
-<title>加入牌桌 · River Lab</title>
+<title>加入牌桌 · 查士丁尼的筹码</title>
 <style>
   /* The guest's way in: same room, same materials as the table (carpet, leather, brass), self-contained on purpose. */
   :root {
@@ -75,7 +75,7 @@
 </head>
 <body>
   <form class="ticket wait" id="join">
-    <div class="brand"><i></i><b>RIVER LAB</b><span>局域网牌桌</span></div>
+    <div class="brand"><i></i><b>JUSTINIAN'S CHIPS</b><span>局域网牌桌</span></div>
     <h1>坐下来，打一手。</h1>
     <p class="who" id="who" hidden></p>
     <p>同一个局域网里的牌桌。你占一个座位，其余空位由电脑补齐。只用虚拟筹码。</p>
@@ -87,7 +87,7 @@
     </div>
     <button id="go">入座</button>
     <p id="error" role="status"></p>
-    <small>中途加入会在下一手入座。断线后重新打开本页即可回到原座位。<a id="home" hidden>← 回到我的 River Lab</a></small>
+    <small>中途加入会在下一手入座。断线后重新打开本页即可回到原座位。<a id="home" hidden>← 回到《查士丁尼的筹码》</a></small>
   </form>
 <script>
 const $ = id => document.getElementById(id);
@@ -97,7 +97,7 @@ const OWN = /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/;
 const form = $('join'), code = $('code'), name = $('name');
 setTimeout(() => form.classList.remove('wait'), 4500); // whatever happens below, the door opens
 
-// Whoever walked over from their own River Lab gets a way back to it. Only an address on this very machine counts.
+// Whoever walked over from their own copy of the game gets a way back to it. Only an address on this very machine counts.
 let home = '';
 try {
   const from = params.get('home');

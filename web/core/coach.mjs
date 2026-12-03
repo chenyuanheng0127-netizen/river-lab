@@ -168,7 +168,7 @@ export function reviewHand(g) {
 
 export function exportHand(g) {
   const hero = g.players?.[0];
-  const lines = [`River Lab 德州算力训练 · 第 ${g.handNo} 手`, `8 人桌 · 盲注 ${g.smallBlind}/${g.bigBlind} · BTN ${g.players?.[g.button]?.name || (g.button + 1)}`, '规则：无真实金钱，虚拟筹码。', ''];
+  const lines = [`查士丁尼的筹码 · 德州算力训练 · 第 ${g.handNo} 手`, `8 人桌 · 盲注 ${g.smallBlind}/${g.bigBlind} · BTN ${g.players?.[g.button]?.name || (g.button + 1)}`, '规则：无真实金钱，虚拟筹码。', ''];
   (g.players || []).forEach((p, seat) => {
     lines.push(`${seat + 1} 号位 ${p.name}${seat === 0 ? '（我）' : ''}，${position(g, seat)}：起始 ${g.startingStacks?.[seat] ?? '未知'} 筹码`);
   });
@@ -248,7 +248,7 @@ export function buildReviewPayload(g) {
     decisions: (g.heroDecisions || []).map((d, index) => ({ actionIndex: Number.isInteger(d.actionIndex) ? d.actionIndex : null, order: decisionOrder(d, Number.isInteger(d.actionIndex) ? d.actionIndex : null), street: d.street, board: readableCards(d.board), hole: readableCards(d.hole), pot: d.pot, toCall: d.toCall, effectiveCall: effectiveCall(d), heroBet: d.heroBet, currentBet: d.currentBet, heroStack: d.heroStack, minRaiseTo: d.minRaiseTo, maxRaiseTo: d.maxRaiseTo, canRaise: d.canRaise, chipUnit: d.chipUnit || 1, activePlayers: d.activePlayers, action: d.action, amount: d.amount, contributed: d.contributed, raiseTo: d.raiseTo, math: decisionMath(d, index), opponents: (d.opponents || []).map(p => ({ seat: p.seat, name: p.name, position: position(g, p.seat), stack: p.stack, bet: p.bet, total: p.total, folded: p.folded, allIn: p.allIn })) })),
     modes: {
       squid: g.squidMode ? {
-        enabled: true, rule: 'KPC 无限鱿鱼（Squid Multiplier）',
+        enabled: true, rule: 'GPC 无限鱿鱼（Squid Multiplier）',
         unit: (g.tableLevel === 'kpc-squid' || g.bigBlind === 200 ? 500 : g.bigBlind * 5) * (g.squidRewardScale || 1),
         straddle: g.straddle || 0, round: g.squidRound, total: g.squidTotal, dealt: g.squidDealt,
         counts: (g.squidCounts || []).map((count, seat) => ({ seat, name: g.players[seat]?.name, count, value: g.squidValues?.[seat] || 0 })),

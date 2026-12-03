@@ -16,7 +16,7 @@ import { resolveStyle } from '../web/core/personalities.mjs';
 import { thinkingPlan, humanTempo } from '../web/core/sizing.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'web');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.gif': 'image/gif', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json' };
 const SEATS = 8;
 const COLORS = ['#e9c982', '#8fd0b0', '#93bdf0', '#f0a08f', '#c3a6ea', '#e8b56c', '#7fc8d6', '#e793b8'];
 

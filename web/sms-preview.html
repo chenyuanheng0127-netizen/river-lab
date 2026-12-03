@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>游戏内真实手机实例 · 短信与照片 ⓘ 查证沙盒</title>
+  <link rel="stylesheet" href="css/career.css">
+  <link rel="stylesheet" href="css/phone-apps.css">
+  <link rel="stylesheet" href="css/phone-puzzle-tools.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080a0f;
+      --panel: #11141c;
+      --border: rgba(255, 255, 255, 0.09);
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 65% 24%, #161d2c 0%, var(--bg) 68%);
+      color: #f5f5f7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      display: grid;
+      grid-template-columns: 336px 1fr;
+      overflow: hidden;
+    }
+    .pv-sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .pv-sidebar h1 {
+      font-size: 15px;
+      margin: 0;
+      letter-spacing: 0.02em;
+      color: var(--gold);
+    }
+    .pv-desc {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #9ca3af;
+      margin: 0;
+    }
+    .pv-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 4px;
+    }
+    .pv-scene-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: #e5e7eb;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .pv-scene-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .pv-scene-btn.active {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fff;
+    }
+    .pv-scene-btn small {
+      display: block;
+      color: #9ca3af;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+    .pv-state-box {
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .pv-state-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .pv-state-row b { color: #34d399; font-variant-numeric: tabular-nums; text-align: right; }
+    .pv-speed-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .pv-speed-btn {
+      flex: 1;
+      padding: 6px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d1d5db;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .pv-speed-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .pv-speed-btn.active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* Center host for the genuine in-game createPhoneUI (`web/ui/phone.mjs`) */
+    .pv-stage {
+      display: grid;
+      place-items: center;
+      height: 100vh;
+      padding: 16px;
+      position: relative;
+    }
+    .pv-stage #phoneOverlay {
+      position: relative;
+      inset: auto;
+      display: grid;
+      place-items: center;
+      width: auto;
+      height: auto;
+      pointer-events: auto;
+    }
+    .pv-stage #phoneOverlay #iosHardware,
+    .pv-stage #phoneOverlay.open #iosHardware {
+      position: relative;
+      right: auto;
+      top: auto;
+      transform: none !important;
+      width: 368px;
+      height: min(760px, calc(100vh - 32px));
+      pointer-events: auto;
+    }
+    .pv-stage .phone-backdrop,
+    .pv-stage .phone-edge-glow,
+    .pv-stage .phone-peek-tag {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <aside class="pv-sidebar">
+    <div>
+      <h1>真实游戏手机 · 短信与查证沙盒</h1>
+      <p class="pv-desc">直接实例化游戏内 <code>createPhoneUI</code>（支持弹窗推顶短信、角色专属阅读与打字间隔、收件箱/主屏幕切换及照片 <code>ⓘ</code> 查证）。</p>
+    </div>
+
+    <div class="pv-state-box">
+      <div class="pv-state-row"><span>当前资金 (Bankroll)</span><b id="stBankroll">$1,200.00</b></div>
+      <div class="pv-state-row"><span>已触发线索 / 状态</span><b id="stFlags">无</b></div>
+      <div class="pv-speed-row">
+        <button type="button" class="pv-speed-btn active" data-speed="1">1× 拟人</button>
+        <button type="button" class="pv-speed-btn" data-speed="0.46">2× 轻快</button>
+        <button type="button" class="pv-speed-btn" data-speed="0.15">6× 速审</button>
+      </div>
+      <div class="pv-speed-row">
+        <button type="button" class="pv-speed-btn" id="navHomeBtn">主屏幕</button>
+        <button type="button" class="pv-speed-btn" id="navInboxBtn">信息列表</button>
+        <button type="button" class="pv-speed-btn" id="replaySceneBtn">↻ 重播本段</button>
+      </div>
+    </div>
+
+    <div class="pv-group-label">自主发现支线 (ch1_discoveries.ink)</div>
+    <div id="sceneListDiscoveries" style="display:grid;gap:6px"></div>
+
+    <div class="pv-group-label">1-1《一楼卷帘门》主线 (ch1_1_mainline.ink)</div>
+    <div id="sceneListCh11" style="display:grid;gap:6px"></div>
+
+    <div class="pv-group-label">1-2《见底与黄筹码》主线 (ch1_2_mainline.ink)</div>
+    <div id="sceneListCh12" style="display:grid;gap:6px"></div>
+
+    <div class="pv-group-label">1-3《查士丁尼》主线 (ch1_3_mainline.ink)</div>
+    <div id="sceneListCh13" style="display:grid;gap:6px"></div>
+
+    <div class="pv-group-label">2-1《大道现金桌》主线 (ch2_1_mainline.ink)</div>
+    <div id="sceneListCh21" style="display:grid;gap:6px"></div>
+  </aside>
+
+  <main class="pv-stage" id="phoneStageHost"></main>
+
+  <script type="module" src="ui/sms-preview.mjs"></script>
+</body>
+</html>

@@ -3,7 +3,12 @@ import { RANK_CHARS, suitOf } from '../core/cards.mjs';
 
 export const $ = id => document.getElementById(id);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const money = n => Number(n || 0).toLocaleString('en-US');
+export const money = n => {
+  const v = Number(n || 0);
+  return Number.isInteger(v)
+    ? v.toLocaleString('en-US')
+    : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
 export const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${money(Math.abs(n))}`;
 export const pct = (x, digits = 0) => x === null || x === undefined || !Number.isFinite(x) ? '—' : `${(x * 100).toFixed(digits)}%`;
 export const bb = (amount, bigBlind) => `${(amount / Math.max(1, bigBlind)).toFixed(amount / bigBlind >= 100 ? 0 : 1)} BB`;

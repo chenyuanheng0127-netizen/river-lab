@@ -8,6 +8,9 @@
 // armRig property of that canvas says where its joints are.
 
 import { ARM } from './arm.mjs';
+import { HUMAN_DEALER } from './dealer.mjs';
+
+import { BEAUTY_GLSL, CAST_POSES, EXTRA_CAST_PRESETS } from './art/cast-models.mjs';
 
 const VERT = `#version 300 es
 in vec2 aPos; out vec2 vUv;
@@ -20,6 +23,7 @@ layout(location = 0) out vec4 oCol;
 layout(location = 1) out vec4 oGeo;
 uniform vec4 uView;                  // centre x, centre y, half height, aspect
 uniform vec3 uLight, uBounce;
+uniform float uRim;
 uniform vec4 uAnim;                  // breath, blink, time, glow
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
@@ -42,10 +46,14 @@ vec3 gH, gB;                         // head-space and body-space position of th
 const vec3 PIV = vec3(0., 0.36, -0.03);
 float sdBox2(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 
+${BEAUTY_GLSL}
+uniform vec2 uExpression; // smile and eye intensity
 float map(vec3 p) {
   p.yz = rot(0.10) * p.yz;
   p.zy += vec2(-0.16, 0.05) * uPose.w * (p.y + 0.5);                                           // leaning in brings the head forward and down
   vec3 b = p; b.xz = rot(uPose.x) * b.xz; b.y -= uAnim.x * 0.008; gB = b;
+  vec3 h = b - PIV; h.xz = rot(uPose.y) * h.xz; h.yz = rot(uPose.z) * h.yz; h += PIV; gH = h;
+  if (uBeauty > .5) return beautyMap(b,h);
   float build = uKind.w, sw = 0.335 + 0.035 * build;
   vec3 ba = vec3(abs(b.x), b.y, b.z);
   // torso: shoulder line, chest, upper arms hanging a little apart so the armpit draws a line
@@ -58,7 +66,6 @@ float map(vec3 p) {
   else torso = smin(torso, sdTorus(b - vec3(0., 0.150, -0.036), 0.096, 0.019), 0.015);                                    // shirt / jacket collar
   float neck = sdCap(b, vec3(0., 0.10, -0.035), vec3(0., 0.40, -0.015), 0.078 + 0.010 * build);
   // head: cranium, jaw, chin, nose, ears
-  vec3 h = b - PIV; h.xz = rot(uPose.y) * h.xz; h.yz = rot(uPose.z) * h.yz; h += PIV; gH = h;
   vec3 he = vec3(abs(h.x), h.y, h.z);
   float head = smin(sdEll(h - vec3(0., 0.620, -0.008), vec3(0.168, 0.200, 0.196)), sdEll(h - vec3(0., 0.505, 0.028), vec3(0.146 + 0.012 * uFace.y, 0.147, 0.152)), 0.07);
   head = smin(head, length(h - vec3(0., 0.392, 0.105)) - 0.058, 0.07);
@@ -120,6 +127,7 @@ const FIGURE_LOOK = `
 const float BOUND = 0.64;
 vec4 look(vec3 n) {                  // colour + material id of the hit point (reads gM / gH / gB)
   vec3 h = gH, b = gB, he = vec3(abs(h.x), h.y, h.z);
+  if (uBeauty > .5) return beautyLook(h,b,n,uAnim.y,0.,.15);
   float m = gM; vec3 c = uCloth;
   gShade = 1.; gLift = 0.;
   if (m < 1.5) {
@@ -131,12 +139,17 @@ vec4 look(vec3 n) {                  // colour + material id of the hit point (r
       float lips = length((h.xy - vec2(0., 0.428)) / vec2(0.050, 0.019));
       float tache = step(abs(h.y - 0.449), 0.013) * step(he.x, 0.060);
       float beard = max(step(h.y, yb) * step(1., lips), tache);
+      if (uFace.x > .5 && uFace.x < 1.5 && beard > .5) c = mix(c,uHair,.52);
       if (uFace.x > 1.5 && beard > 0.5) { c = uHair; m = 10.; }
       if (m < 1.5) {
-        float eye = smoothstep(1.2, 0.8, length((he.xy - vec2(0.068, 0.576)) / vec2(0.0175, mix(0.0235, 0.0045, uAnim.y))));
-        float brow = smoothstep(0.0070, 0.0040, sdSeg(he.xy, vec2(0.040, 0.624 + 0.004 * uFace.z), vec2(0.100, 0.628 - 0.005 * uFace.z)));
-        float mouth = smoothstep(0.0050, 0.0025, sdSeg(h.xy, vec2(-0.028, 0.428), vec2(0.028, 0.428)));
+        float eye = smoothstep(1.2, 0.8, length((he.xy - vec2(0.068, 0.576)) / vec2(0.0175 + .003*uExpression.y, mix(0.0235 + .006*uExpression.y, 0.0045, uAnim.y))));
+        float brow = smoothstep(0.0070, 0.0040, sdSeg(he.xy, vec2(0.040, 0.624 + 0.018 * uFace.z), vec2(0.100, 0.628 - 0.018 * uFace.z)));
+        float mouth = smoothstep(0.0050, 0.0025, sdSeg(he.xy, vec2(0., 0.428), vec2(.028+.010*uExpression.x, .428+.010*uExpression.x)));
         c = mix(c, vec3(0.105, 0.078, 0.066), max(eye, max(brow * 0.8, mouth * 0.65)));
+      }
+      if (uExpression.x > .8) {
+        float grin = sdSeg(he.xy,vec2(.004,.426),vec2(.041,.437));
+        c = mix(c, vec3(.37,.19,.15), 1.-smoothstep(.002,.006,grin));
       }
     }
   } else if (m < 2.5) {
@@ -162,11 +175,24 @@ vec4 look(vec3 n) {                  // colour + material id of the hit point (r
       if (front > 0.5 && q.x < w && b.y < 0.135) { c = uSkin; m = 1.; }
       else if (ring < 0.032 || (front > 0.5 && q.x < w + 0.044 && b.y > 0.02 && b.y < 0.15)) { c = uCloth * 1.10; m = 9.; }
       else if (front > 0.5 && q.x < 0.0045 && b.y < 0.005) c = uCloth * 0.72;
-    } else {                         // open jacket over a tee
+    } else if (k < 4.5) {            // open jacket over a tee
       float w = 0.085 + 0.035 * smoothstep(0.12, -0.30, b.y);
       if (ring < 0.023) { c = uAccent * 0.84; m = 7.; }
-      else if (front > 0.5 && q.x < w) { c = uAccent; m = 7.; }
+      else if (front > 0.5 && q.x < w) { c = uExpression.x > .8 ? vec3(.76,.73,.65) : uAccent; m = 7.; }
       else if (front > 0.5 && q.x < w + 0.013) { c = uCloth * 0.66; m = 9.; }
+    } else if (k > 8.5) {            // Dad's knitted V-neck over a shirt
+      float v = .135 - q.x*1.2;
+      if ((q.x > .245 && b.y < .03) || (front > .5 && b.y > .17-v)) { c = vec3(.79,.77,.71); m=7.; }
+      else c *= .91 + .09*cos(q.x*210.)*cos(b.y*180.);
+    } else {                         // open-collar shirt with subtle gold necklace/collar accent
+      float w = 0.082 * clamp((b.y - 0.005) / 0.125, 0., 1.);
+      float chain = abs(length((b.xy - vec2(0., 0.145)) / vec2(0.056, 0.105)) - 1.0);
+      if (front > 0.5 && q.x < w && b.y < 0.135) {
+        if (chain < 0.075 && b.y < 0.125) { c = mix(uAccent, vec3(0.95, 0.82, 0.44), 0.5); m = 8.; gLift = 0.35; }
+        else { c = uSkin; m = 1.; }
+      }
+      else if (ring < 0.032 || (front > 0.5 && q.x < w + 0.044 && b.y > 0.02 && b.y < 0.15)) { c = uCloth * 1.12; m = 9.; }
+      else if (front > 0.5 && q.x < 0.006 && b.y < 0.005) { c = mix(uCloth * 0.72, uAccent, 0.35); }
     }
   } else if (m < 4.5) c = uAccent * (h.y < 0.695 && h.z > 0.13 ? 0.70 : 1.);                  // cap, darker under the brim
   else if (m < 6.5) c = vec3(0.150, 0.145, 0.150);
@@ -181,16 +207,16 @@ uniform vec2 uRes;                   // target size in px
 uniform float uLine;                 // outline width in px
 const float CAM = 4.2;
 vec3 normalAt(vec3 p) { vec2 e = vec2(0.0012, 0.); return normalize(vec3(map(p + e.xyy) - map(p - e.xyy), map(p + e.yxy) - map(p - e.yxy), map(p + e.yyx) - map(p - e.yyx))); }
-float occl(vec3 p, vec3 n) { float o = 0., w = 1.; for (int i = 1; i <= 4; i++) { float h = 0.028 * float(i); o += (h - map(p + n * h)) * w; w *= 0.62; } return clamp(1. - 2.6 * o, 0., 1.); }
+float occl(vec3 p, vec3 n) { float o = 0., w = 1.; for (int i = 1; i <= 2; i++) { float h = 0.042 * float(i); o += (h - map(p + n * h)) * w; w *= 0.62; } return clamp(1. - 2.6 * o, 0., 1.); }
 void main() {
   vec2 s = (vUv * 2. - 1.) * vec2(uView.z * uView.w, uView.z);
   vec3 ro = vec3(uView.xy, CAM), rd = normalize(vec3(s, -CAM));
   float inv = -1. / rd.z, t0 = (CAM - BOUND) * inv, t1 = (CAM + BOUND) * inv, t = t0, md = 1e3;
   bool hit = false;
-  for (int i = 0; i < 72; i++) {
+  for (int i = 0; i < 48; i++) {
     float d = map(ro + rd * t);
-    if (d < 0.0009) { hit = true; break; }
-    md = min(md, d); t += d * 0.86;
+    if (d < 0.0011) { hit = true; break; }
+    md = min(md, d); t += d * 0.90;
     if (t > t1) break;
   }
   float px = 2. * uView.z / uRes.y;                                                            // world size of one pixel
@@ -203,7 +229,7 @@ void main() {
   vec3 c = lk.rgb * mix(vec3(0.60, 0.53, 0.58), vec3(1.04, 1.00, 0.95), tone);
   c *= 0.84 + 0.16 * ao;
   c += lk.rgb * uBounce * 0.14 * smoothstep(0.15, -0.75, n.y);                                 // the cloth throws its colour back up
-  c += vec3(1.00, 0.90, 0.74) * 0.10 * pow(1. - max(dot(n, -rd), 0.), 4.) * smoothstep(-0.3, 0.5, n.y);
+  c += vec3(1.00, 0.90, 0.74) * (0.10 + uRim) * pow(1. - max(dot(n, -rd), 0.), 4.) * smoothstep(-0.3, 0.5, n.y);
   c += uAnim.w * vec3(0.10, 0.085, 0.05);
   float z = clamp((t - t0) / (t1 - t0), 0., 0.9999) * 255.;
   oCol = vec4(clamp(c, 0., 1.), lk.a / 16.);
@@ -333,12 +359,13 @@ const FIGURE_EDGE = [0.90, 1.25], ARM_EDGE = [0.50, 0.80];           // soft for
 function createRenderer() {
   const canvas = document.createElement('canvas');
   canvas.width = 512; canvas.height = 384;
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'default' });
   if (!gl) return null;
   let progs, fbo, tex, fw, fh;
   function init() {
     progs = { figure: build(gl, VERT, COMMON + FIGURE + FIGURE_LOOK + MAIN), squid: build(gl, VERT, COMMON + SQUID + MAIN), ink: build(gl, VERT, INK) };
     try { progs.arm = build(gl, VERT, COMMON + ARM); } catch (error) { console.warn('[cast] dealer arm unavailable:', error); }
+    try { progs.humanDealer = build(gl, VERT, COMMON + HUMAN_DEALER); } catch (error) { console.warn('[cast] human dealer unavailable:', error); }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -398,9 +425,86 @@ function hash(text) { let h = 2166136261; for (const ch of String(text)) { h ^= 
 function dice(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function draw(r, weights) { let x = r() * weights.reduce((a, b) => a + b, 0); for (let i = 0; i < weights.length; i++) { x -= weights[i]; if (x < 0) return i; } return weights.length - 1; }
 
+// Recognisable silhouette hints for all 16 Career Mode named characters (same Fable 5.2 ink-sketch pen).
+const CAST_PRESETS = {
+  Danny:          { skin: 1, hair: 2, cloth: '#273042', kind: [0, 1, 0, 0.18],  face: [0, 0.10, 0.18, -1] },
+  '林小北 North': { skin: 0, hair: 0, cloth: '#22262f', kind: [0, 1, 2, -0.22], face: [0, -0.20, 0.08, 1] },
+  '老 Ray':       { skin: 2, hair: 4, cloth: '#4c4944', kind: [1, 3, 2, 0.35],  face: [2, 0.30, -0.20, 1] },
+  Marcus:         { skin: 1, hair: 1, cloth: '#16181d', kind: [1, 2, 0, 0.25],  face: [0, 0.22, -0.34, -1] },
+  'Tony Lin':     { skin: 0, hair: 0, cloth: '#1d222c', kind: [1, 0, 0, 0.06],  face: [0, 0.04, -0.42, 1] },
+  'Leo Lin':      { skin: 0, hair: 0, cloth: '#1d222c', kind: [1, 0, 0, 0.06],  face: [0, 0.04, -0.42, 1] },
+  Kasper:         { skin: 0, hair: 5, cloth: '#18191d', kind: [0, 1, 3, -0.18], face: [0, -0.26, -0.24, -1] },
+  Victor:         { skin: 2, hair: 3, cloth: '#3d2228', kind: [1, 2, 0, 0.38],  face: [2, 0.28, -0.30, -1] },
+  'Tom Dwan':     { skin: 0, hair: 2, cloth: '#16171a', kind: [0, 1, 0, 0.04],  face: [0, 0.10, -0.45, 1] },
+  'Dom Twan':     { skin: 0, hair: 2, cloth: '#16171a', kind: [0, 1, 0, 0.04],  face: [0, 0.10, -0.45, 1] },
+  '谭轩':         { skin: 1, hair: 0, cloth: '#442329', kind: [1, 5, 1, 0.55],  face: [0, 0.40, 0.10, -1] },
+  '谭老板':       { skin: 1, hair: 0, cloth: '#442329', kind: [1, 5, 1, 0.55],  face: [0, 0.40, 0.10, -1] },
+  Boundless:      { skin: 0, hair: 5, cloth: '#232c3d', kind: [5, 1, 0, 0.36],  face: [2, 0.30, -0.26, 1] },
+  'TS Wang':      { skin: 1, hair: 0, cloth: '#1f2833', kind: [4, 2, 0, -0.05], face: [0, -0.04, -0.28, -1] },
+  '烨哥':         { skin: 2, hair: 1, cloth: '#2d323b', kind: [0, 3, 1, 0.16],  face: [0, 0.14, -0.12, 1] },
+  '老臧':         { skin: 1, hair: 1, cloth: '#2d342e', kind: [1, 2, 2, 0.22],  face: [0, 0.18, -0.12, 1] },
+  '老臧 Arron':   { skin: 1, hair: 1, cloth: '#2d342e', kind: [1, 2, 2, 0.22],  face: [0, 0.18, -0.12, 1] },
+  'Elton Tsang':  { skin: 1, hair: 0, cloth: '#212228', kind: [6, 4, 0, 0.14],  face: [2, 0.18, -0.24, -1] },
+  'Alton Tsang':  { skin: 1, hair: 0, cloth: '#212228', kind: [6, 4, 0, 0.14],  face: [2, 0.18, -0.24, -1] },
+};
+
+const BUILTIN_EXTRA_PRESETS = {
+  Mason:          { skin: 1, hair: 2, cloth: '#253129', kind: [0, 0, 0, 0.12],  face: [0, 0.14, 0.16, 1],   tone: '#7fb08e' },
+  Noah:           { skin: 0, hair: 1, cloth: '#2b2d36', kind: [1, 1, 2, -0.08], face: [0, -0.10, 0.10, -1], tone: '#7ea2c9' },
+  Logan:          { skin: 2, hair: 3, cloth: '#3b2c25', kind: [4, 3, 0, 0.24],  face: [2, 0.20, -0.06, 1],  tone: '#c98e6b' },
+  Ethan:          { skin: 0, hair: 0, cloth: '#1f2833', kind: [5, 1, 0, -0.12], face: [0, -0.06, 0.08, -1], tone: '#6fb3b8' },
+  Ryder:          { skin: 2, hair: 2, cloth: '#2d262b', kind: [0, 4, 1, 0.18],  face: [0, 0.16, -0.16, 1],  tone: '#c47b84' },
+  Oliver:         { skin: 1, hair: 5, cloth: '#30342b', kind: [1, 3, 2, -0.16], face: [0, -0.18, 0.14, -1], tone: '#a8b57d' },
+  Blake:          { skin: 1, hair: 1, cloth: '#222630', kind: [1, 2, 0, 0.10],  face: [0, 0.12, -0.22, 1],  tone: '#8798b8' },
+  Adrian:         { skin: 0, hair: 2, cloth: '#2a2228', kind: [0, 4, 0, -0.06], face: [0, 0.04, -0.24, -1], tone: '#b8859e' },
+  Julian:         { skin: 1, hair: 0, cloth: '#1e252b', kind: [1, 2, 2, -0.10], face: [0, -0.12, -0.18, 1], tone: '#75a3b8' },
+  Carter:         { skin: 2, hair: 3, cloth: '#342c24', kind: [4, 0, 0, 0.30],  face: [2, 0.28, -0.10, -1], tone: '#c79b68' },
+  Miles:          { skin: 3, hair: 0, cloth: '#242933', kind: [0, 1, 3, -0.04], face: [0, 0.08, 0.04, 1],   tone: '#7d92c4' },
+  Wesley:         { skin: 1, hair: 4, cloth: '#2d2b28', kind: [1, 3, 2, 0.14],  face: [0, 0.18, -0.04, -1], tone: '#b8aa8a' },
+  Dominic:        { skin: 2, hair: 1, cloth: '#1b1d22', kind: [0, 2, 0, 0.28],  face: [2, 0.24, -0.28, 1],  tone: '#a67b63' },
+  '房东林叔':     { skin: 2, hair: 4, cloth: '#38342e', kind: [4, 3, 2, 0.22],  face: [0, 0.22, 0.08, -1],  tone: '#c7a474' },
+  DannyCoach:     { skin: 1, hair: 2, cloth: '#2b3648', kind: [0, 1, 0, 0.16],  face: [0, 0.08, 0.20, -1],  tone: '#e2a366' },
+  marcusTrap:     { skin: 1, hair: 1, cloth: '#14161b', kind: [1, 2, 0, 0.28],  face: [0, 0.24, -0.40, -1], tone: '#7e90a8' },
+  llin:           { skin: 0, hair: 0, cloth: '#1d222c', kind: [1, 0, 3, 0.04],  face: [0, 0.04, -0.40, 1],  tone: '#6ea8c9' },
+  'LLin_00':      { skin: 0, hair: 0, cloth: '#1d222c', kind: [1, 0, 3, 0.04],  face: [0, 0.04, -0.40, 1],  tone: '#6ea8c9' },
+  ghostK:         { skin: 0, hair: 5, cloth: '#18191d', kind: [0, 1, 3, -0.18], face: [0, -0.26, -0.26, -1], tone: '#98a6b8' },
+  'ghost_k':      { skin: 0, hair: 5, cloth: '#18191d', kind: [0, 1, 3, -0.18], face: [0, -0.26, -0.26, -1], tone: '#98a6b8' },
+};
+
+const BUILTIN_POSES = {
+  sitting:        { bodyYaw: 0,     headYaw: 0,     headPitch: 0,    lean: 0 },
+  coach_standing: { bodyYaw: -0.35, headYaw: -0.18, headPitch: 0.14, lean: 0.25 },
+  trap_watch:     { bodyYaw: -0.22, headYaw: 0.14,  headPitch: 0.04, lean: 0.12 },
+  corridor_lean:  { bodyYaw: 0.28,  headYaw: -0.20, headPitch: 0.05, lean: 0.18 },
+};
+
+const resolveColor = (palette, v) => {
+  if (Array.isArray(v) && v.length === 3) return v;
+  if (typeof v === 'string') return rgb(v);
+  return palette[v] || palette[0];
+};
+
+const mergedPresets = { ...CAST_PRESETS, ...BUILTIN_EXTRA_PRESETS, ...EXTRA_CAST_PRESETS };
+function presetFor(key) {
+  if (Object.hasOwn(mergedPresets, key)) return mergedPresets[key];
+  if (/^sora/i.test(key)) return EXTRA_CAST_PRESETS.sora;
+  if (/^elena/i.test(key)) return EXTRA_CAST_PRESETS.elena;
+}
+
 // A figure is rolled from a hash of the seat name: generic by construction, never a portrait.
-export function character(name, tone) {
-  const r = dice(hash(name || 'guest') ^ 0x9e3779b9), accent = rgb(tone);
+export function character(name, tone, variant = '') {
+  const variantPreset = variant && presetFor(variant);
+  const preset = variantPreset || presetFor(name);
+  const r = dice(hash((variantPreset ? variant : name) || 'guest') ^ 0x9e3779b9);
+  const accent = rgb(tone || preset?.tone);
+  if (preset) {
+    return {
+      skin: resolveColor(SKIN, preset.skin), hair: resolveColor(HAIR, preset.hair), cloth: resolveColor(CLOTH, preset.cloth), accent,
+      kind: [...preset.kind], face: [...preset.face], beauty: !!preset.beauty,
+      smile: preset.smile || 0, gaze: preset.gaze || 0, sideLean: preset.sideLean || 0,
+      phase: r() * 6.28, tempo: 0.85 + r() * 0.3, nerve: r(),
+    };
+  }
   const hair = draw(r, [3, 3, 1.6, 1.2, 2, 1.6, 1, 1.4]);            // crop, side part, long, bun, buzz, cap, bald, bob
   const outfit = draw(r, [2.4, 2.4, 2, 1.8, 2]);                     // tee, hoodie, suit, open collar, jacket over tee
   const accessory = draw(r, [5.4, 1.6, 1.6, 1.1]);                   // none, sunglasses, glasses, headphones
@@ -429,6 +533,19 @@ const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); }
 // per frame: about 10 fps while they only breathe, 30 fps while a head is turning.
 const SQUID_BODY = rgb('#e85f43');
 const ARM_LIGHT = norm([-0.28, -0.30, 0.91]);                          // the lamp over the table, in table space (z up)
+const DEALER_LIGHT = norm([-0.24, 0.34, 0.91]);                        // overhead table lamp illuminating the human dealer
+
+const VENUE_LIGHTING = {
+  la:      { bounce: [0.16, 0.34, 0.24], figLight: norm([0.10, 0.78, 0.62]),  dealerLight: norm([-0.24, 0.34, 0.91]), armLight: norm([-0.24, -0.26, 0.93]), rim: 0.00 },
+  online:  { bounce: [0.16, 0.34, 0.48], figLight: norm([-0.36, 0.48, 0.80]), dealerLight: norm([-0.38, 0.44, 0.81]), armLight: norm([-0.38, -0.22, 0.90]), rim: 0.02 },
+  vegas:   { bounce: [0.30, 0.32, 0.18], figLight: norm([0.18, 0.82, 0.54]),  dealerLight: norm([0.24, 0.32, 0.92]),  armLight: norm([0.24, -0.26, 0.93]),  rim: 0.03 },
+  beverly: { bounce: [0.42, 0.16, 0.18], figLight: norm([-0.54, 0.62, 0.56]), dealerLight: norm([-0.46, 0.28, 0.84]), armLight: norm([-0.46, -0.24, 0.85]), rim: 0.04 },
+  motel:   { bounce: [0.28, 0.24, 0.18], figLight: norm([0.24, 0.68, 0.69]),  dealerLight: norm([0.22, 0.36, 0.91]),  armLight: norm([0.22, -0.24, 0.94]),  rim: 0.00 },
+  taipei:  { bounce: [0.18, 0.36, 0.34], figLight: norm([-0.18, 0.76, 0.62]), dealerLight: norm([-0.22, 0.34, 0.91]), armLight: norm([-0.22, -0.26, 0.94]), rim: 0.02 },
+  europe:  { bounce: [0.20, 0.30, 0.44], figLight: norm([0.28, 0.80, 0.53]),  dealerLight: norm([0.24, 0.34, 0.91]),  armLight: norm([0.24, -0.25, 0.94]),  rim: 0.03 },
+  jeju:    { bounce: [0.38, 0.20, 0.20], figLight: norm([-0.34, 0.70, 0.63]), dealerLight: norm([-0.34, 0.32, 0.88]), armLight: norm([-0.34, -0.26, 0.90]), rim: 0.04 },
+  macau:   { bounce: [0.24, 0.38, 0.28], figLight: norm([0.06, 0.86, 0.50]),  dealerLight: norm([-0.14, 0.34, 0.93]), armLight: norm([-0.14, -0.24, 0.96]), rim: 0.11 },
+};
 
 export function startCast() {
   let R = null;
@@ -436,14 +553,66 @@ export function startCast() {
   if (!R) return null;
   const root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const subjects = new Map();
-  let dirty = true, alive = true, raf = 0, lastScan = 0, last = performance.now(), bounce = [0.13, 0.46, 0.32], back = [0.55, 0.11, 0.16], theme = '', sheetUrl = '';
+  const subjectSelector = ':is(.stage, #dannyCoachRig, #codexDrawer, .cine-dialogue-card) :is(canvas.figure, canvas.squid3d, canvas.dealer-arm):not(#phoneOverlay *)';
+  const visibility = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const s = subjects.get(entry.target);
+      if (!s) continue;
+      s.inView = entry.isIntersecting;
+      if (s.inView) s.measured = -Infinity;
+    }
+  }) : null;
+  let dirty = true, alive = true, raf = 0, lastScan = 0, last = performance.now();
+  let cssBounce = [0.13, 0.46, 0.32], bounce = [0.13, 0.46, 0.32], back = [0.55, 0.11, 0.16], theme = '', lastThemeHint = '', sheetUrl = '';
+  let venueCity = '', venue = null, rimBoost = 0;
   const calm = () => reduce.matches || document.body.classList.contains('reduced-motion');
 
+  function readCustomPose(canvas) {
+    const isCoach = canvas.classList.contains('coach-figure');
+    const poseName = canvas.dataset.pose || (isCoach ? 'coach_standing' : '');
+    const preset = poseName ? (CAST_POSES[poseName] || BUILTIN_POSES[poseName]) : null;
+    const rawBy = canvas.dataset.bodyYaw;
+    const rawHy = canvas.dataset.headYaw;
+    const rawHp = canvas.dataset.headPitch;
+    const rawLn = canvas.dataset.lean;
+    const hasOverride = [rawBy, rawHy, rawHp, rawLn].some(v => v !== undefined && v !== '' && Number.isFinite(Number(v)));
+    if (!preset && !hasOverride) return null;
+    const base = preset?.pose
+      ? { bodyYaw: preset.pose[0], headYaw: preset.pose[1], headPitch: preset.pose[2], lean: preset.pose[3] }
+      : {
+          bodyYaw: Number(preset?.bodyYaw ?? 0),
+          headYaw: Number(preset?.headYaw ?? 0),
+          headPitch: Number(preset?.headPitch ?? 0),
+          lean: Number(preset?.lean ?? 0),
+        };
+    return {
+      bodyYaw: rawBy !== undefined && rawBy !== '' && Number.isFinite(Number(rawBy)) ? Number(rawBy) : base.bodyYaw,
+      headYaw: rawHy !== undefined && rawHy !== '' && Number.isFinite(Number(rawHy)) ? Number(rawHy) : base.headYaw,
+      headPitch: rawHp !== undefined && rawHp !== '' && Number.isFinite(Number(rawHp)) ? Number(rawHp) : base.headPitch,
+      lean: rawLn !== undefined && rawLn !== '' && Number.isFinite(Number(rawLn)) ? Number(rawLn) : base.lean,
+      isCoach,
+    };
+  }
+  function metaKeyOf(canvas) {
+    return [
+      canvas.dataset.fig || '',
+      canvas.dataset.tone || '',
+      canvas.dataset.variant || '',
+      canvas.dataset.pose || '',
+      canvas.dataset.bodyYaw || '',
+      canvas.dataset.headYaw || '',
+      canvas.dataset.headPitch || '',
+      canvas.dataset.lean || '',
+      canvas.classList.contains('coach-figure') ? '1' : '0',
+    ].join('|');
+  }
   function adopt(canvas, now) {
     const squid = canvas.classList.contains('squid3d'), arm = canvas.classList.contains('dealer-arm'), prop = squid || arm;
     return {
       canvas, ctx: canvas.getContext('2d'), squid, arm, rig: arm ? canvas.armRig : null, want: '', seat: prop ? null : canvas.closest('.seat'),
-      who: prop ? null : character(canvas.dataset.fig, canvas.dataset.tone),
+      who: prop ? null : character(canvas.dataset.fig, canvas.dataset.tone, canvas.dataset.variant),
+      customPose: prop ? null : readCustomPose(canvas),
+      metaKey: prop ? '' : metaKeyOf(canvas),
       pose: null, goal: [0, 0, 0, 0], light: [0, 0.77, 0.64], glow: 0, key: '', cw: 0, ch: 0, W: 1120, H: 690, x: 560, y: 0,
       next: 0, measured: -1e9, visible: false, fresh: true, moving: false, blink: 0, glance: [0, 0], glanceEnd: 0,
       blinkAt: now + 800 + Math.random() * 4000, glanceAt: now + 2000 + Math.random() * 6000,
@@ -451,18 +620,45 @@ export function startCast() {
   }
   function scan(now) {
     dirty = false; lastScan = now;
-    for (const canvas of document.querySelectorAll('canvas.figure, canvas.squid3d, canvas.dealer-arm')) if (!subjects.has(canvas)) subjects.set(canvas, adopt(canvas, now));
-    for (const canvas of [...subjects.keys()]) if (!canvas.isConnected) subjects.delete(canvas);
-    const style = getComputedStyle(document.body), felt = style.getPropertyValue('--felt-hi').trim(), deck = style.getPropertyValue('--back-1').trim();
-    if (/^#[0-9a-f]{6}$/i.test(felt)) bounce = rgb(felt);
-    if (/^#[0-9a-f]{6}$/i.test(deck)) back = rgb(deck);
-    if (felt + deck !== theme) { theme = felt + deck; for (const s of subjects.values()) if (s.arm) s.fresh = true; }   // the arm is only redrawn when asked
+    for (const canvas of document.querySelectorAll(subjectSelector)) {
+      const existing = subjects.get(canvas);
+      if (!existing) {
+        subjects.set(canvas, adopt(canvas, now));
+        visibility?.observe(canvas);
+      }
+      else if (!existing.squid && !existing.arm) {
+        const mk = metaKeyOf(canvas);
+        if (mk !== existing.metaKey) {
+          existing.metaKey = mk;
+          existing.who = character(canvas.dataset.fig, canvas.dataset.tone, canvas.dataset.variant);
+          existing.customPose = readCustomPose(canvas);
+          existing.fresh = true;
+          existing.key = '';
+        }
+      }
+    }
+    for (const canvas of subjects.keys()) if (!canvas.isConnected || !canvas.matches(subjectSelector)) {
+      visibility?.unobserve(canvas);
+      subjects.delete(canvas);
+    }
+    const stageEl = document.querySelector('.stage[data-theme]');
+    const themeHint = (stageEl?.dataset?.theme || '') + '|' + (document.body.className || '');
+    if (themeHint !== lastThemeHint) {
+      lastThemeHint = themeHint;
+      const style = getComputedStyle(document.body), felt = style.getPropertyValue('--felt-hi').trim(), deck = style.getPropertyValue('--back-1').trim();
+      if (/^#[0-9a-f]{6}$/i.test(felt)) {
+        cssBounce = rgb(felt);
+        if (!venue) bounce = cssBounce;
+      }
+      if (/^#[0-9a-f]{6}$/i.test(deck)) back = rgb(deck);
+      if (felt + deck !== theme) { theme = felt + deck; for (const s of subjects.values()) if (s.arm) s.fresh = true; }   // the arm is only redrawn when asked
+    }
   }
   function measure(s, now) {
     s.measured = now;
-    const r = s.canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const r = s.canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
     let cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
-    const over = Math.max(cw, ch) / (s.arm ? 900 : 560);
+    const over = Math.max(cw, ch) / (s.arm ? 540 : 220);
     if (over > 1) { cw = Math.round(cw / over); ch = Math.round(ch / over); }
     s.visible = cw >= 8 && ch >= 8 && r.bottom > -60 && r.top < innerHeight + 60 && r.right > -60 && r.left < innerWidth + 60;
     if (!s.visible) return;
@@ -481,10 +677,23 @@ export function startCast() {
   function aim(s, sc, now, quiet) {  // goal = [body yaw, head yaw, head pitch, lean]; yaw > 0 turns to the viewer's right
     const t = now / 1000, w = s.who, g = s.goal;
     s.glow = 0;
-    if (!s.seat) {                   // a portrait on a page: three-quarter view, idling
+    if (!s.seat) {                   // a portrait or standing coach: custom pose if provided, else three-quarter view idling
+      if (s.customPose) {
+        const cp = s.customPose;
+        g[0] = cp.bodyYaw;
+        g[1] = cp.headYaw + s.glance[0] * 0.45;
+        g[2] = cp.headPitch + s.glance[1] * 0.45;
+        g[3] = cp.lean;
+        s.light = venue
+          ? norm([cp.bodyYaw * 0.85 + venue.figLight[0] * 0.55, venue.figLight[1], venue.figLight[2]])
+          : norm([cp.bodyYaw * 1.1 - 0.15, 0.74, 0.62]);
+        return;
+      }
       const turn = w.face[3] * 0.30;
       g[0] = turn; g[1] = -turn * 0.55 + s.glance[0]; g[2] = 0.02 + s.glance[1]; g[3] = 0;
-      s.light = norm([turn * 1.2, 0.74, 0.62]);
+      s.light = venue
+        ? norm([turn * 0.85 + venue.figLight[0] * 0.55, venue.figLight[1], venue.figLight[2]])
+        : norm([turn * 1.2, 0.74, 0.62]);
       return;
     }
     const cls = s.seat.classList, half = s.W / 2, side = clamp((half - s.x) / half, -1, 1), body = side * 0.50;
@@ -497,7 +706,9 @@ export function startCast() {
     } else if (cls.contains('winner')) { pitch = quiet ? -0.04 : -0.06 + 0.07 * Math.sin(t * 7); lean = 0.12; s.glow = 1; }
     else if (cls.contains('folded')) { lean = -0.55; yaw = yaw * 0.45 + body * 0.3; pitch = 0.05; }
     g[0] = body; g[1] = clamp(yaw - body, -0.62, 0.62) + s.glance[0]; g[2] = pitch + s.glance[1]; g[3] = lean;
-    s.light = norm([side * 0.75, 0.74, 0.58]);
+    s.light = venue
+      ? norm([side * 0.58 + venue.figLight[0] * 0.45, venue.figLight[1], venue.figLight[2]])
+      : norm([side * 0.75, 0.74, 0.58]);
   }
   function step(s, sc, now, dt, quiet) {
     if (s.arm) {                     // the dealer keeps its own time; all that is asked here is where it stands now
@@ -505,7 +716,10 @@ export function startCast() {
       s.moving = s.rig.step(now, quiet);
       if (s.tucked !== s.rig.tucked) s.canvas.classList.toggle('back', s.tucked = s.rig.tucked);
       s.pose = s.rig.frame();
-      s.want = s.pose.joint.concat(s.pose.act[1]).map(v => v.toFixed(3)).join();
+      const parts = s.rig.kind === 'human'
+        ? s.pose.joint.concat(s.pose.act[1], s.pose.act[2], s.pose.act[3])
+        : s.pose.joint.concat(s.pose.act[1]);
+      s.want = parts.map(v => v.toFixed(3)).join();
       return;
     }
     if (s.squid) { s.moving = !quiet; return; }
@@ -521,6 +735,17 @@ export function startCast() {
       s.blink = b > 0 && b < 1 ? 1 - Math.abs(2 * b - 1) : 0;
     }
     aim(s, sc, now, quiet);
+    const voSpeaking = !quiet && Boolean(globalThis.riverLabVoiceover?.isSpeaking?.(undefined, s.canvas?.dataset?.fig));
+    if (voSpeaking) {
+      const tSec = now / 1000;
+      s.goal[2] += 0.028 * Math.sin(tSec * 7.8);
+      s.goal[1] += 0.016 * Math.cos(tSec * 4.2);
+      s.glow = Math.max(s.glow || 0, 0.28);
+    }
+    if (s.who.sideLean && !s.customPose) {
+      s.goal[1] -= s.who.sideLean;
+      s.goal[3] += s.who.sideLean;
+    }
     if (!s.pose || quiet) {          // no motion: snap, and redraw only when the pose really changed
       s.pose = s.goal.slice(); s.moving = false;
       const key = s.pose.map(v => v.toFixed(3)).join() + s.glow;
@@ -533,66 +758,114 @@ export function startCast() {
       far = Math.max(far, Math.abs(d));
       s.pose[i] += d * (1 - Math.exp(-dt * (i === 0 || i === 3 ? 3.2 : 6) * s.who.tempo));
     }
-    s.moving = far > 0.006 || s.blink > 0;
+    s.moving = voSpeaking || far > 0.006 || s.blink > 0;
   }
   const figureUniforms = (s, t, quiet) => (gl, u) => {
     const w = s.who, a = s.cw / s.ch, [cy, hh] = framing(a), p = s.pose;
     gl.uniform4f(u('uView'), 0, cy, hh, a);
-    gl.uniform3fv(u('uLight'), s.light); gl.uniform3fv(u('uBounce'), bounce);
+    gl.uniform3fv(u('uLight'), s.light); gl.uniform3fv(u('uBounce'), bounce); gl.uniform1f(u('uRim'), rimBoost);
     gl.uniform4f(u('uAnim'), quiet ? 0 : Math.sin(t * 1.5 * w.tempo + w.phase), s.blink, t, s.glow);
     gl.uniform3fv(u('uSkin'), w.skin); gl.uniform3fv(u('uHair'), w.hair); gl.uniform3fv(u('uCloth'), w.cloth); gl.uniform3fv(u('uAccent'), w.accent);
+    gl.uniform1f(u('uBeauty'), w.beauty ? 1 : 0);
+    gl.uniform2f(u('uExpression'), w.smile || 0, w.gaze || 0);
     gl.uniform4fv(u('uKind'), w.kind); gl.uniform4fv(u('uFace'), w.face);
     gl.uniform4f(u('uPose'), -p[0], -p[1], p[2], p[3]);   // the shader turns the other way round
   };
-  const armUniforms = f => (gl, u) => {
-    gl.uniform3fv(u('uLight'), ARM_LIGHT); gl.uniform3fv(u('uBounce'), bounce); gl.uniform3fv(u('uBack'), back);
+  const armUniforms = (f, isHuman = false) => (gl, u) => {
+    const light = venue ? (isHuman ? venue.dealerLight : venue.armLight) : (isHuman ? DEALER_LIGHT : ARM_LIGHT);
+    gl.uniform3fv(u('uLight'), light); gl.uniform3fv(u('uBounce'), bounce); gl.uniform1f(u('uRim'), rimBoost); gl.uniform3fv(u('uBack'), back);
     gl.uniform3fv(u('uEye'), f.eye); gl.uniform3fv(u('uOrg'), f.org); gl.uniform3fv(u('uDx'), f.dx); gl.uniform3fv(u('uDy'), f.dy);
     gl.uniform4fv(u('uRect'), f.rect); gl.uniform4fv(u('uArm'), f.arm); gl.uniform4fv(u('uJoint'), f.joint); gl.uniform4fv(u('uAct'), f.act);
     gl.uniform2fv(u('uP'), f.line); gl.uniform2fv(u('uTilt'), f.tilt);
   };
   const squidUniforms = (phase, aspect) => (gl, u) => {
+    const sqLight = venue ? norm([venue.figLight[0] * 0.45 - 0.32, venue.figLight[1], venue.figLight[2]]) : norm([-0.42, 0.74, 0.55]);
     gl.uniform4f(u('uView'), 0.03, -0.02, 0.76, aspect);
-    gl.uniform3fv(u('uLight'), norm([-0.42, 0.74, 0.55])); gl.uniform3fv(u('uBounce'), bounce);
+    gl.uniform3fv(u('uLight'), sqLight); gl.uniform3fv(u('uBounce'), bounce); gl.uniform1f(u('uRim'), rimBoost);
     gl.uniform4f(u('uAnim'), 0, 0, phase, 0);
     gl.uniform3fv(u('uBody'), SQUID_BODY);
   };
 
+  function hasActiveWorldSubjects(world, drawer) {
+    if (!world) return true;
+    if (drawer) return true;
+    return Boolean(document.querySelector('.cine-world.on:not([hidden]) .cine-dialogue-card canvas.figure'));
+  }
+
+  function isCastBlockedByScreenlife() {
+    if (!document.querySelector('#phoneOverlay.screenlife-stage-active')) return false;
+    return !document.querySelector('.cine-world.on:not([hidden]) .cine-dialogue-card canvas.figure');
+  }
+
   function paint(now) {
-    const quiet = calm(), sc = scene(), dt = Math.min(0.1, (now - last) / 1000), t = now / 1000, due = [];
+    if (R.gl?.isContextLost?.()) return;
+    if (isCastBlockedByScreenlife()) return;
+    const world = document.querySelector('.cine-world.on:not([hidden])');
+    const drawer = document.querySelector('#codexDrawer.open:not([hidden])');
+    if (world && !hasActiveWorldSubjects(world, drawer)) return;
+    const quiet = calm(), sc = world ? {} : scene(), dt = Math.min(0.1, (now - last) / 1000), t = now / 1000, due = [];
     last = now;
     for (const s of subjects.values()) {
-      if (s.arm && !(s.rig && R.has('arm'))) continue;
-      if (s.fresh || now - s.measured > 450) measure(s, now);
+      // A canvas can be reparented between the throttled discovery passes.
+      if (s.inView === false || !s.canvas.isConnected || !s.canvas.matches(subjectSelector)) continue;
+      const inDrawer = s.canvas.closest('#codexDrawer');
+      const inDialogue = s.canvas.closest('.cine-dialogue-card');
+      if (inDrawer ? inDrawer !== drawer : (world && !inDialogue)) continue;
+      if (s.arm) {
+        if (s.rig !== s.canvas.armRig) { s.rig = s.canvas.armRig; s.fresh = true; s.key = ''; }
+        const progKey = s.rig?.kind === 'human' ? 'humanDealer' : 'arm';
+        if (!(s.rig && R.has(progKey))) continue;
+      }
+      if (now - s.measured > 1800) measure(s, now);
       if (!s.visible) continue;
       step(s, sc, now, dt, quiet);
-      if (s.fresh || (s.arm ? s.want !== s.key : !quiet && now >= s.next)) due.push(s);   // the arm: every frame while it moves, never while it rests
+      const isHuman = s.arm && s.rig?.kind === 'human';
+      const needsDraw = s.fresh || (
+        s.arm
+          ? (s.want !== s.key || (isHuman && !quiet && now >= s.next))
+          : s.squid
+            ? (!quiet && now >= s.next)
+            : (!quiet && s.moving && now >= s.next)
+      );
+      if (needsDraw) due.push(s);
     }
     if (!due.length) return;
     due.sort((a, b) => (b.fresh - a.fresh) || (a.next - b.next));
     const batch = [];
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const baseSs = dpr >= 1.5 ? 1 : 1.25;
     let x = 0, tall = 0;
     for (const s of due) {           // as many as fit one strip
-      const ss = s.arm ? (s.cw * s.ch < 150000 ? 2 : 1.25) : s.cw * s.ch < 60000 ? 2 : 1.5, w = Math.ceil(s.cw * ss), h = Math.ceil(s.ch * ss);
-      if (batch.length && (x + w > 2048 || batch.length >= 5)) break;
+      const ss = baseSs, w = Math.ceil(s.cw * ss), h = Math.ceil(s.ch * ss);
+      if (batch.length && (x + w > 2048 || batch.length >= 6)) break;
       batch.push({ s, x, w, h, line: (s.arm ? clamp(0.68 * s.cw / s.rig.rect[2], 1, 2.6) : clamp(s.ch / 105, 1.15, 2.6)) * ss });
       x += w; tall = Math.max(tall, h);
     }
     R.begin(x, tall);
     for (const b of batch) {
-      if (b.s.arm) R.draw('arm', b.x, b.w, b.h, b.line, armUniforms(b.s.pose), ARM_EDGE);
+      if (b.s.arm) {
+        const isHuman = b.s.rig?.kind === 'human';
+        R.draw(isHuman ? 'humanDealer' : 'arm', b.x, b.w, b.h, b.line, armUniforms(b.s.pose, isHuman), isHuman ? FIGURE_EDGE : ARM_EDGE);
+      }
       else if (b.s.squid) R.draw('squid', b.x, b.w, b.h, b.line, squidUniforms(quiet ? 0.6 : t * 2.3, b.s.cw / b.s.ch));
       else R.draw('figure', b.x, b.w, b.h, b.line, figureUniforms(b.s, t, quiet));
     }
     for (const b of batch) {
       R.copy(b.s.ctx, b.x, b.w, b.h, b.s.cw, b.s.ch);
-      b.s.fresh = false; b.s.next = now + (b.s.moving ? 30 : 95) + Math.random() * 10;
-      if (b.s.arm) { b.s.key = b.s.want; b.s.next = 0; if (!b.s.rig.live) { b.s.rig.live = true; b.s.canvas.classList.add('on'); } }
+      const isHuman = b.s.arm && b.s.rig?.kind === 'human';
+      const delay = b.s.squid ? 85 : isHuman ? (b.s.moving ? 32 : 210) : (b.s.moving ? 34 : 180);
+      b.s.fresh = false; b.s.next = now + delay + Math.random() * 10;
+      if (b.s.arm) {
+        b.s.key = b.s.want;
+        if (!isHuman) b.s.next = 0;
+        if (!b.s.rig.live) { b.s.rig.live = true; b.s.canvas.classList.add('on'); }
+      }
     }
   }
 
   // One swim cycle as a sprite sheet: every small squid icon is a CSS background cut from it.
-  function squidSheet(size = 112, frames = 12) {
-    const sheet = document.createElement('canvas'), w = size * 2;
+  function squidSheet(size = 96, frames = 12) {
+    const sheet = document.createElement('canvas'), w = Math.round(size * 1.25);
     sheet.width = size * frames; sheet.height = size;
     const ctx = sheet.getContext('2d');
     for (let i = 0; i < frames; i++) {
@@ -609,6 +882,22 @@ export function startCast() {
     }, 'image/png');
   }
 
+  function setVenueLighting(cityId) {
+    const next = cityId ? String(cityId).trim() : '';
+    if (next === venueCity) return;
+    venueCity = next;
+    venue = VENUE_LIGHTING[next] || null;
+    bounce = venue ? venue.bounce.slice() : cssBounce.slice();
+    rimBoost = venue ? venue.rim : 0;
+    dirty = true;
+    for (const s of subjects.values()) {
+      s.fresh = true;
+      s.key = '';
+      if (!s.arm) s.next = 0;
+    }
+    if (alive) squidSheet();
+  }
+
   function off(error) {
     if (error) console.warn('[cast]', error);
     alive = false; root.classList.remove('cast-on', 'squid-on');
@@ -619,14 +908,76 @@ export function startCast() {
     for (const s of subjects.values()) s.fresh = true;
     squidSheet();
   }
+  function shouldSleepCast() {
+    if (!alive || document.hidden) return true;
+    if (isCastBlockedByScreenlife()) return true;
+    const world = document.querySelector('.cine-world.on:not([hidden])');
+    const drawer = document.querySelector('#codexDrawer.open:not([hidden])');
+    if (world && !hasActiveWorldSubjects(world, drawer)) return true;
+    if (!world && !drawer && document.getElementById('view-table')?.hidden) {
+      // Sleep completely on Hub / History / Players / LAN unless portraits exist on the current page (e.g. 陈列室 cast grid).
+      const hasVisibleFigure = Boolean(document.querySelector('#view-career:not([hidden]) canvas.figure'));
+      if (!hasVisibleFigure) return true;
+    }
+    return false;
+  }
+  function wakeLoop() {
+    if (alive && !raf && !shouldSleepCast()) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  }
   function frame(now) {
+    if (shouldSleepCast()) { raf = 0; last = now; return; }
     raf = requestAnimationFrame(frame);
-    if (!alive || document.hidden) { last = now; return; }
-    if (now - lastScan > (dirty ? 120 : 1500)) scan(now);
+    if (now - lastScan > (dirty ? 80 : 1500)) scan(now);
     try { paint(now); } catch (error) { off(error); }
   }
-  const watcher = new MutationObserver(() => { dirty = true; });
-  watcher.observe(document.body, { childList: true, subtree: true });
+  function refresh() {
+    dirty = true;
+    lastThemeHint = '';
+    lastScan = -Infinity;
+    for (const s of subjects.values()) {
+      s.measured = -1e9;
+      s.fresh = true;
+    }
+    wakeLoop();
+  }
+  const onResize = () => {
+    for (const s of subjects.values()) s.measured = -1e9;
+    wakeLoop();
+  };
+  addEventListener('resize', onResize, { passive: true });
+  const onVisChange = () => {
+    if (!document.hidden) wakeLoop();
+  };
+  document.addEventListener('visibilitychange', onVisChange);
+  document.addEventListener('codex:rendered', refresh);
+  const offSpeaking = globalThis.riverLabVoiceover?.onSpeakingChange?.(() => { dirty = true; wakeLoop(); });
+  const watcher = new MutationObserver(records => {
+    for (let i = 0; i < records.length; i++) {
+      const m = records[i], t = m.target;
+      if (t?.nodeType !== 1) continue;
+      if (t.id === 'phoneOverlay') { dirty = true; wakeLoop(); return; }
+      if (t.closest?.('#phoneOverlay, .fx-layer, .pot-zone, .bet-label, .hero-timer, .action-dock')) continue;
+      if (m.type === 'childList') {
+        for (const n of m.addedNodes) if (n.nodeType === 1 && (n.matches?.(subjectSelector) || n.querySelector?.(subjectSelector))) { dirty = true; wakeLoop(); return; }
+        for (const n of m.removedNodes) if (n.nodeType === 1 && (subjects.has(n) || n.querySelector?.(subjectSelector))) { dirty = true; return; }
+        continue;
+      }
+      if (subjects.has(t) || t.matches?.('.seat, .hero-seat, .stage, #codexDrawer, .cine-world, .cine-dialogue-card, body, #dannyCoachRig')) {
+        dirty = true;
+        wakeLoop();
+        return;
+      }
+    }
+  });
+  watcher.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['hidden', 'class', 'data-theme', 'data-fig', 'data-tone', 'data-variant', 'data-pose', 'data-body-yaw', 'data-head-yaw', 'data-head-pitch', 'data-lean'],
+  });
   R.canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); off(); });
   R.canvas.addEventListener('webglcontextrestored', () => { try { R.init(); on(); } catch (error) { off(error); } });
   try { on(); } catch (error) { off(error); return null; }
@@ -634,6 +985,18 @@ export function startCast() {
   return {
     get on() { return alive; },
     get count() { return subjects.size; },
-    stop() { cancelAnimationFrame(raf); watcher.disconnect(); off(); },
+    setVenueLighting,
+    refresh,
+    stop() {
+      cancelAnimationFrame(raf);
+      watcher.disconnect();
+      visibility?.disconnect();
+      removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisChange);
+      document.removeEventListener('codex:rendered', refresh);
+      offSpeaking?.();
+      if (sheetUrl) { URL.revokeObjectURL(sheetUrl); sheetUrl = ''; }
+      off();
+    },
   };
 }

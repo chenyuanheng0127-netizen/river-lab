@@ -1,0 +1,697 @@
+/* ============================================================================
+ * Awesome Design MD Synchronization Layer (VoltAgent/awesome-design-md)
+ * Strictly applied ONLY to our custom-invented & generic placeholder phone apps.
+ * Web-search-referenced real apps (Messages, Chase, IG, FaceTime, X, PokerAtlas,
+ * native iOS Notes/Mail/Photos/Clock/Settings/Camera/Phone/Safari) stay untouched.
+ *
+ * Brand System Mapping:
+ *   1. CloudOps     -> Linear      (design-md/linear.app/DESIGN.md)
+ *   2. EquiView     -> Stripe      (design-md/stripe/DESIGN.md)
+ *   3. ReefTok      -> Spotify     (design-md/spotify/DESIGN.md)
+ *   4. Flighty      -> Tesla       (design-md/tesla/DESIGN.md)
+ *   5. Slack        -> Superhuman  (design-md/superhuman/DESIGN.md)
+ *   6. Calendar     -> Cal.com     (design-md/cal/DESIGN.md)
+ *   7. Workday      -> Notion      (design-md/notion/DESIGN.md)
+ *   8. LinkedIn     -> Jobright    (design-md/jobright/DESIGN.md)
+ *   9. TwoPlusTwo   -> Claude      (design-md/claude/DESIGN.md)
+ *  10. Ledger       -> Coinbase    (design-md/coinbase/DESIGN.md)
+ * ============================================================================ */
+
+/* ============================================================================
+ * 1. CloudOps -> LINEAR DESIGN.md
+ * Tokens: canvas #08090a | surface-1 #0f1011 | surface-2 #141516 |
+ *         primary #5e6ad2 | hover #828fff | ink #f7f8f8 | muted #8a8f98 |
+ *         hairline #23252a | strong #34343a | success #27a644
+ * ============================================================================ */
+:is(#iosViewport, #slStageLayer) .pa-cloudops.dmd-linear {
+  background: #08090a;
+  color: #f7f8f8;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+}
+:is(#iosViewport, #slStageLayer) .pa-cloudops.dmd-linear .pa-page-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px 6px; border-bottom: 1px solid #23252a; background: #08090a;
+}
+:is(#iosViewport, #slStageLayer) .pa-cloudops.dmd-linear .pa-back {
+  color: #8a8f98; font-size: 13px; font-weight: 500;
+}
+:is(#iosViewport, #slStageLayer) .pa-cloudops.dmd-linear .pa-back:hover { color: #f7f8f8; }
+.ln-brand-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font: 500 10.5px/1 ui-monospace, "SF Mono", monospace; color: #8a8f98;
+  padding: 3px 7px; border-radius: 5px; background: #0f1011; border: 1px solid #23252a;
+}
+.ln-brand-pill i { width: 6px; height: 6px; border-radius: 50%; background: #5e6ad2; display: inline-block; }
+:is(#iosViewport, #slStageLayer) .pa-cloudops.dmd-linear h2 {
+  margin: 12px 14px 2px; font-size: 21px; font-weight: 600; letter-spacing: -0.04em; color: #f7f8f8;
+}
+.ln-subhead { margin: 0 14px 10px; font-size: 11.5px; color: #8a8f98; }
+.ln-card {
+  background: #0f1011; border: 1px solid #23252a; border-radius: 8px;
+  padding: 12px; margin-bottom: 10px; display: grid; gap: 10px;
+}
+.ln-card.is-critical { border-color: #5c2329; background: #120c0d; }
+.ln-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-bottom: 8px; border-bottom: 1px solid #23252a;
+}
+.ln-region { font: 500 11px/1.2 ui-monospace, "SF Mono", monospace; color: #8a8f98; }
+.ln-state {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 7px; border-radius: 4px;
+  font: 600 10px/1.3 ui-monospace, "SF Mono", monospace; letter-spacing: 0.04em;
+  background: rgba(39, 166, 68, 0.14); color: #4cc36b; border: 1px solid rgba(39, 166, 68, 0.3);
+}
+.ln-state.is-crit {
+  background: rgba(229, 72, 77, 0.14); color: #ff7b7f; border-color: rgba(229, 72, 77, 0.35);
+}
+.ln-state.is-idle {
+  background: rgba(94, 106, 210, 0.16); color: #9ea7ff; border-color: rgba(94, 106, 210, 0.35);
+}
+.ln-svc-title { font-size: 15px; font-weight: 600; letter-spacing: -0.025em; color: #f7f8f8; display: block; }
+.ln-svc-desc { margin: 0; font-size: 12px; line-height: 1.48; color: #d0d6e0; }
+.ln-metrics {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px;
+  background: #23252a; border: 1px solid #23252a; border-radius: 6px; overflow: hidden;
+}
+.ln-metrics > div { background: #141516; padding: 8px 9px; display: grid; gap: 3px; }
+.ln-metrics span { font-size: 10px; color: #62666d; letter-spacing: 0.02em; }
+.ln-metrics b { font: 500 11.5px/1.25 ui-monospace, "SF Mono", monospace; color: #f7f8f8; overflow-wrap: anywhere; }
+.ln-log-panel {
+  background: #0f1011; border: 1px solid #23252a; border-radius: 8px; overflow: hidden; margin-bottom: 10px;
+}
+.ln-log-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 10px; background: #141516; border-bottom: 1px solid #23252a;
+  font: 600 10.5px/1.2 ui-monospace, "SF Mono", monospace; color: #8a8f98;
+}
+.ln-log-row {
+  display: grid; grid-template-columns: 44px 1fr; gap: 8px;
+  padding: 6px 10px; border-bottom: 1px solid #1c1e22;
+  font: 400 10.5px/1.4 ui-monospace, "SF Mono", monospace; color: #d0d6e0;
+}
+.ln-log-row:last-child { border-bottom: 0; }
+.ln-log-row time { color: #62666d; font-variant-numeric: tabular-nums; }
+.ln-log-row em { font-style: normal; color: #27a644; margin-right: 4px; }
+.ln-log-row.is-err em { color: #ff7b7f; }
+.ln-accent-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 11px; border-radius: 6px; background: #141516; border: 1px solid #34343a;
+}
+.ln-accent-bar span { font-size: 11px; color: #8a8f98; }
+.ln-accent-bar b {
+  padding: 3px 8px; border-radius: 5px; background: #5e6ad2; color: #ffffff;
+  font-size: 11px; font-weight: 500;
+}
+
+/* ============================================================================
+ * 2. EquiView -> STRIPE DESIGN.md
+ * Tokens: canvas #ffffff | band #f6f9fc | heading #061b31 (weight 300/400) |
+ *         body #64748d | label #273951 | primary #533afd | dark #1c1e54 |
+ *         radius 4-8px ONLY (no pills) | dual shadow formula
+ * ============================================================================ */
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-stripe {
+  background: #f6f9fc;
+  color: #061b31;
+  font-feature-settings: "ss01";
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-stripe .pa-page-nav {
+  background: #1c1e54; padding: 8px 14px 6px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-stripe .pa-back { color: #c4bfff; font-weight: 400; }
+.st-top-badge {
+  font: 500 10px/1.2 ui-monospace, monospace; letter-spacing: 0.06em; color: #a5b4fc;
+  padding: 3px 6px; border-radius: 4px; background: rgba(83, 58, 253, 0.28);
+}
+.st-hero-band {
+  background: linear-gradient(155deg, #1c1e54 0%, #101538 100%);
+  padding: 10px 15px 16px; color: #ffffff; margin-bottom: 12px;
+}
+.st-hero-band small { display: block; font-size: 10.5px; color: #a5b4fc; letter-spacing: 0.04em; text-transform: uppercase; }
+.st-hero-band h2 {
+  margin: 4px 0 2px !important; font-size: 24px !important; font-weight: 300 !important;
+  letter-spacing: -0.03em; color: #ffffff !important;
+}
+.st-hero-band p { margin: 0; font-size: 11.5px; color: #cbd5e1; font-weight: 300; }
+.st-card {
+  background: #ffffff; border: 1px solid #e3e8ee; border-radius: 6px;
+  padding: 13px 14px; margin-bottom: 12px; display: grid; gap: 7px;
+  box-shadow: 0 13px 27px -5px rgba(50, 50, 93, 0.14), 0 8px 16px -8px rgba(0, 0, 0, 0.12);
+}
+.st-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.st-label { font-size: 11px; font-weight: 500; color: #273951; letter-spacing: 0.02em; }
+.st-tag {
+  padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+}
+.st-tag.danger { background: #fef2f2; color: #c53030; border: 1px solid #fecaca; }
+.st-tag.indigo { background: #eef2ff; color: #533afd; border: 1px solid #d9d6fe; }
+.st-amount {
+  font-size: 28px; font-weight: 300; letter-spacing: -0.04em; color: #061b31;
+  font-variant-numeric: tabular-nums; line-height: 1.1;
+}
+.st-amount.is-void { color: #b91c1c; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.st-desc { margin: 0; font-size: 12px; line-height: 1.5; color: #64748d; font-weight: 400; }
+.st-vest-bar { display: grid; gap: 4px; padding-top: 4px; }
+.st-vest-track {
+  height: 6px; border-radius: 4px; background: #eef2f6; overflow: hidden; display: flex;
+}
+.st-vest-done { width: 25%; background: #533afd; }
+.st-vest-lost { width: 75%; background: repeating-linear-gradient(-45deg, #fecaca 0 4px, #fee2e2 4px 8px); }
+.st-vest-meta { display: flex; justify-content: space-between; font-size: 10px; color: #64748d; font-variant-numeric: tabular-nums; }
+.st-kv { border-top: 1px solid #eef2f6; padding-top: 7px; display: grid; gap: 4px; }
+.st-kv div { display: flex; justify-content: space-between; font-size: 11.5px; }
+.st-kv span { color: #64748d; }
+.st-kv b { color: #061b31; font-weight: 500; font-variant-numeric: tabular-nums; }
+.st-spark-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.st-spark-row svg { width: 106px; height: 32px; flex: none; }
+.st-ticker-price { font-size: 18px; font-weight: 400; color: #061b31; font-variant-numeric: tabular-nums; }
+.st-ticker-chg { font-size: 11.5px; font-weight: 600; color: #c53030; font-variant-numeric: tabular-nums; }
+.st-cta-row {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 11px; border-radius: 4px; background: #533afd; color: #ffffff;
+  font-size: 11.5px; font-weight: 400; margin-top: 2px; width: 100%; text-align: center;
+}
+
+/* ============================================================================
+ * 3. ReefTok -> SPOTIFY DESIGN.md
+ * Tokens: base #121212 | surface #181818 | interactive #1f1f1f |
+ *         brand #1db954 | ink #ffffff | secondary #b3b3b3 | 9999px pills
+ * ============================================================================ */
+:is(#iosViewport, #slStageLayer) .pa-feed.dmd-spotify {
+  background: #121212;
+  color: #ffffff;
+}
+.pa-feed.dmd-spotify > header {
+  inset: 0 0 auto;
+  padding: 8px 12px 14px;
+  background: linear-gradient(180deg, rgba(18, 18, 18, 0.92), rgba(18, 18, 18, 0.45) 70%, transparent);
+  text-shadow: none;
+}
+:is(#iosViewport, #slStageLayer) .pa-feed.dmd-spotify .pa-back {
+  color: #ffffff; font-weight: 600;
+}
+.pa-feed.dmd-spotify .sp-top-pills { display: inline-flex; gap: 5px; align-items: center; }
+.pa-feed.dmd-spotify .sp-pill {
+  padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700;
+  background: #1f1f1f; color: #b3b3b3;
+}
+.pa-feed.dmd-spotify .sp-pill.is-on { background: #1db954; color: #000000; }
+.pa-feed.dmd-spotify .pa-clip-actions {
+  right: 10px; bottom: 32%; gap: 10px;
+}
+#iosViewport .pa-feed.dmd-spotify .pa-clip-actions button {
+  padding: 8px 7px; border-radius: 9999px;
+  background: rgba(24, 24, 24, 0.84); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  min-width: 44px; color: #ffffff; filter: none;
+}
+#iosViewport .pa-feed.dmd-spotify .pa-clip-actions [aria-pressed="true"] {
+  background: #1db954; color: #000000; border-color: #1db954;
+}
+#iosViewport .pa-feed.dmd-spotify .pa-clip-actions [aria-pressed="true"] svg {
+  fill: #000000; stroke: #000000;
+}
+.pa-feed.dmd-spotify .pa-clip-copy {
+  inset: auto 0 0;
+  padding: 28px 14px 14px;
+  background: linear-gradient(180deg, transparent, rgba(18, 18, 18, 0.9) 34%, #121212 96%);
+}
+.sp-creator-row { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+.sp-creator-dot {
+  width: 24px; height: 24px; border-radius: 50%; background: #1db954; color: #000000;
+  display: inline-grid; place-items: center; font-size: 11px; font-weight: 800; flex: none;
+}
+.sp-now-tag {
+  margin-left: auto; padding: 2px 8px; border-radius: 9999px;
+  background: #1f1f1f; color: #1db954; font-size: 10px; font-weight: 700;
+}
+.pa-feed.dmd-spotify .pa-clip-copy p {
+  font-size: 13px; line-height: 1.45; color: #e8e8e8; margin: 2px 0 10px;
+}
+.sp-progress-bar {
+  height: 3px; border-radius: 9999px; background: #2a2a2a; overflow: hidden; margin-bottom: 10px;
+}
+.sp-progress-bar i { display: block; width: 42%; height: 100%; background: #1db954; border-radius: 9999px; }
+#iosViewport .pa-feed.dmd-spotify .pa-clip-copy .sp-nav-row { display: flex; gap: 8px; }
+#iosViewport .pa-feed.dmd-spotify .pa-clip-copy .sp-nav-row button {
+  flex: 1; padding: 7px 12px; border-radius: 9999px;
+  background: #1f1f1f; color: #ffffff; font-size: 12px; font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+#iosViewport .pa-feed.dmd-spotify .pa-clip-copy .sp-nav-row button[data-step="1"] {
+  background: #1db954; color: #000000; border-color: #1db954;
+}
+.pa-feed.dmd-spotify .pa-comments {
+  background: #181818; border-top: 1px solid #282828; border-radius: 16px 16px 0 0;
+}
+#iosViewport .pa-feed.dmd-spotify .pa-comments [data-comment-reply] {
+  width: 100%; margin-top: 8px; padding: 9px 14px; border-radius: 9999px;
+  background: #1db954; color: #000000; font-weight: 700; font-size: 12px;
+}
+
+/* ============================================================================
+ * 4. Flighty -> TESLA DESIGN.md (Radical Subtraction Digital Cockpit)
+ * Tokens: matte dark #111111 | stark white #ffffff | restrained grays #8e8e93 /
+ *         #27272a | zero text-shadow | zero decorative gradients | geometric sans
+ * ============================================================================ */
+:is(#iosViewport, #slStageLayer) .pa-flight.dmd-tesla {
+  background: #111111;
+  color: #ffffff;
+}
+:is(#iosViewport, #slStageLayer) .pa-flight.dmd-tesla .pa-page-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px 6px; border-bottom: 1px solid #222224;
+}
+:is(#iosViewport, #slStageLayer) .pa-flight.dmd-tesla .pa-back {
+  color: #a1a1aa; font-size: 13px; font-weight: 500;
+}
+.ts-status-dot {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: #ffffff;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.ts-status-dot i { width: 6px; height: 6px; border-radius: 50%; background: #ffffff; display: inline-block; }
+.pa-flight.dmd-tesla .pa-flight-tracker { padding-top: 12px; color: #ffffff; }
+.pa-flight.dmd-tesla .pa-flight-tracker > small {
+  color: #8e8e93 !important; letter-spacing: 0.18em; font-weight: 600; font-size: 9.5px !important;
+}
+.pa-flight.dmd-tesla .pa-flight-tracker > h3 {
+  font-size: 16px !important; font-weight: 500; letter-spacing: 0.02em; color: #e4e4e7;
+  margin: 6px 0 18px !important;
+}
+.pa-flight.dmd-tesla .pa-flight-airports {
+  padding-bottom: 14px; border-bottom: 1px solid #242426;
+}
+.pa-flight.dmd-tesla .pa-flight-airports b {
+  font-size: 38px; font-weight: 500; letter-spacing: -0.04em; color: #ffffff; line-height: 1;
+}
+.pa-flight.dmd-tesla .pa-flight-airports small { color: #8e8e93 !important; margin-top: 4px; }
+.pa-flight.dmd-tesla .pa-flight-airports > span { color: #ffffff; opacity: 0.9; filter: grayscale(1) brightness(1.4); }
+.pa-flight.dmd-tesla .pa-flight-map {
+  margin: 16px 0 14px; background: #161618; border: 1px solid #262629; border-radius: 6px;
+}
+.pa-flight.dmd-tesla .pa-flight-grid { stroke: rgba(255, 255, 255, 0.06); }
+.pa-flight.dmd-tesla .pa-flight-land { fill: #232327; stroke: #3a3a40; }
+.pa-flight.dmd-tesla .pa-flight-map text { fill: #71717a; letter-spacing: 2.5px; }
+.pa-flight.dmd-tesla .pa-flight-track { stroke: rgba(255, 255, 255, 0.22); }
+.pa-flight.dmd-tesla .pa-flight-progress { stroke: #ffffff; stroke-width: 2; filter: none; }
+.pa-flight.dmd-tesla .pa-flight-map circle,
+.pa-flight.dmd-tesla .pa-flight-map g path { fill: #ffffff !important; }
+.pa-flight.dmd-tesla .pa-flight-telemetry {
+  gap: 1px; background: #242426; border: 1px solid #242426; border-radius: 6px; overflow: hidden;
+}
+.pa-flight.dmd-tesla .pa-flight-telemetry > div {
+  background: #161618; border: 0; border-radius: 0; padding: 11px 8px; gap: 4px;
+}
+.pa-flight.dmd-tesla .pa-flight-telemetry small { color: #8e8e93 !important; letter-spacing: 0.08em; }
+.pa-flight.dmd-tesla .pa-flight-telemetry b { font-size: 13px; font-weight: 600; color: #ffffff; }
+#iosViewport .pa-flight.dmd-tesla .pa-flight-details {
+  margin-top: 14px; background: #ffffff; color: #111111; border-radius: 4px;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; padding: 11px;
+}
+.ts-flight-meta {
+  margin: 10px 0 0; padding: 10px 12px; border-radius: 4px;
+  background: #18181b; border: 1px solid #27272a; font-size: 12px; color: #d4d4d8; line-height: 1.6;
+}
+
+/* ============================================================================
+ * 5. Slack -> SUPERHUMAN DESIGN.md
+ * Tokens: void #0f0e17 | card #171624 | violet #7c3aed | glow focus |
+ *         hairline rgba(255,255,255,0.1) | crisp #ffffff & #9ca3af | kbd badges
+ * ============================================================================ */
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-superhuman {
+  background: #0f0e17;
+  color: #ffffff;
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-superhuman .pa-page-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-superhuman .pa-back { color: #c4b5fd; }
+.sh-kbd {
+  display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+  font: 600 10px/1.2 ui-monospace, "SF Mono", monospace; color: #c4b5fd;
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-superhuman h2 {
+  margin: 10px 14px 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; color: #ffffff;
+}
+.sh-workspace-meta {
+  margin: 0 14px 10px; font-size: 11px; color: #9ca3af;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sh-alert-card {
+  background: linear-gradient(160deg, rgba(124, 58, 237, 0.16), #171624 65%);
+  border: 1px solid rgba(124, 58, 237, 0.52);
+  box-shadow: 0 0 22px rgba(124, 58, 237, 0.16);
+  border-radius: 10px; padding: 12px 13px; margin-bottom: 12px; display: grid; gap: 6px;
+}
+.sh-alert-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sh-pill-err {
+  padding: 2px 7px; border-radius: 4px; background: rgba(244, 63, 94, 0.2);
+  border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af;
+  font: 700 9.5px/1.3 ui-monospace, monospace; letter-spacing: 0.05em;
+}
+.sh-alert-card b { font-size: 14px; color: #ffffff; letter-spacing: -0.015em; }
+.sh-alert-card p { margin: 0; font-size: 12px; line-height: 1.5; color: #d1d5db; }
+.sh-list {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.sh-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sh-row:last-child { border-bottom: 0; }
+.sh-row-left { display: grid; gap: 2px; min-width: 0; }
+.sh-row-left strong { font-size: 12.5px; font-weight: 500; color: #f3f4f6; }
+.sh-row-left small { font-size: 10.5px; color: #9ca3af; }
+.sh-row.is-active { background: rgba(124, 58, 237, 0.12); padding-inline: 8px; border-radius: 6px; border-bottom: 0; margin: 4px 0; }
+.sh-footer-bar {
+  margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+  font-size: 10.5px; color: #9ca3af;
+}
+.dmd-superhuman .pa-work-note { color: #9ca3af; }
+
+/* ============================================================================
+ * 6. Calendar -> CAL.COM DESIGN.md
+ * Tokens: canvas #ffffff | soft #f8f9fa | primary/ink #111111 | active #242424 |
+ *         dark footer #101010 | radius 12px | semantic #10b981 / #ef4444 / #3b82f6
+ * ============================================================================ */
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-cal {
+  background: #ffffff;
+  color: #111111;
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-cal .pa-page-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px 4px;
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-cal .pa-back { color: #111111; font-weight: 600; }
+.cal-sync-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; border-radius: 999px; background: #fef2f2; color: #ef4444;
+  font-size: 10px; font-weight: 600;
+}
+.cal-sync-pill i { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; display: inline-block; }
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-cal h2 {
+  margin: 6px 14px 10px; font-size: 25px; font-weight: 700; letter-spacing: -0.04em; color: #111111;
+}
+.cal-week-strip {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
+  padding: 8px; border-radius: 12px; background: #f8f9fa; border: 1px solid #eceef0; margin-bottom: 12px;
+}
+.cal-day {
+  display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border-radius: 8px;
+  font-size: 10px; color: #6b7280;
+}
+.cal-day b { font-size: 13px; font-weight: 600; color: #111111; font-variant-numeric: tabular-nums; }
+.cal-day.is-today { background: #111111; color: #d1d5db; }
+.cal-day.is-today b { color: #ffffff; }
+.cal-event-card {
+  background: #f8f9fa; border: 1px solid #e5e7eb; border-radius: 12px;
+  padding: 12px 13px; margin-bottom: 10px; display: grid; gap: 5px;
+}
+.cal-event-card.is-cancelled { border-left: 3px solid #ef4444; }
+.cal-event-card.is-free { border-left: 3px solid #10b981; background: #ffffff; }
+.cal-ev-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #6b7280; }
+.cal-ev-badge { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 600; }
+.cal-ev-badge.red { background: #fee2e2; color: #dc2626; }
+.cal-ev-badge.green { background: #d1fae5; color: #059669; }
+.cal-event-card strong { font-size: 14px; font-weight: 650; letter-spacing: -0.02em; color: #111111; }
+.cal-event-card s { color: #6b7280; text-decoration-color: #ef4444; }
+.cal-event-card p { margin: 0; font-size: 12px; color: #4b5563; line-height: 1.45; }
+.cal-dark-footer {
+  margin-top: 12px; padding: 12px 13px; border-radius: 12px; background: #101010; color: #ffffff;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.cal-dark-footer small { color: #9ca3af; font-size: 10.5px; display: block; }
+.cal-dark-footer b { font-size: 12.5px; font-weight: 600; color: #ffffff; }
+.cal-dark-footer span {
+  padding: 5px 10px; border-radius: 8px; background: #242424; color: #ffffff;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+
+/* ============================================================================
+ * 7. Workday -> NOTION DESIGN.md
+ * Tokens: canvas #ffffff | surface #fbfbfa | border #e9e9e8 | ink #37352f |
+ *         serif editorial headings + clean sans body + soft semantic pills
+ * ============================================================================ */
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-notion {
+  background: #ffffff;
+  color: #37352f;
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-notion .pa-page-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px 6px; border-bottom: 1px solid #e9e9e8; background: #fbfbfa;
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-notion .pa-back { color: #787774; font-size: 12.5px; }
+.nt-crumb { font-size: 11px; color: #9b9a97; }
+.nt-doc-head { padding: 14px 15px 10px; }
+.nt-doc-icon { font-size: 26px; line-height: 1; margin-bottom: 6px; display: block; }
+.nt-doc-head h2 {
+  margin: 0 !important;
+  font: 700 22px/1.22 Georgia, "Songti SC", "Times New Roman", serif !important;
+  color: #37352f !important; letter-spacing: -0.02em;
+}
+.nt-props {
+  margin: 6px 0 12px; border-top: 1px solid #e9e9e8; border-bottom: 1px solid #e9e9e8;
+  padding: 6px 0; display: grid; gap: 6px;
+}
+.nt-prop-row {
+  display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 8px; font-size: 12px;
+}
+.nt-prop-row span { color: #787774; }
+.nt-tag {
+  display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 500;
+}
+.nt-tag.red { background: #fbe4e4; color: #9f2d2d; }
+.nt-tag.yellow { background: #fbf3db; color: #7d5b08; }
+.nt-tag.blue { background: #ddebf1; color: #1b5672; }
+.nt-tag.gray { background: #f1f1ef; color: #5a5955; }
+.nt-callout {
+  background: #fbfbfa; border: 1px solid #e9e9e8; border-radius: 6px;
+  padding: 11px 12px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.55; color: #37352f;
+}
+.nt-callout b { display: block; margin-bottom: 3px; font-size: 12.5px; }
+.nt-section-h {
+  font: 600 11px/1.2 -apple-system, sans-serif; color: #9b9a97;
+  text-transform: uppercase; letter-spacing: 0.06em; margin: 10px 0 6px;
+}
+.nt-doc-list { display: grid; gap: 4px; }
+.nt-doc-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 10px; border-radius: 5px; background: #fbfbfa; border: 1px solid #e9e9e8;
+  font-size: 12px; color: #37352f;
+}
+.nt-doc-item small { color: #787774; font-size: 10.5px; }
+
+/* ============================================================================
+ * 8. LinkedIn -> JOBRIGHT DESIGN.md
+ * Tokens: stark white #ffffff & #f8f9fa + deep black #111111 +
+ *         Spring-Mint Green #00f076 + condensed punchy titles + full-pill CTAs
+ * ============================================================================ */
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-jobright {
+  background: #f8f9fa;
+  color: #111111;
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-jobright .pa-page-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px 6px; background: #ffffff; border-bottom: 1px solid #eceef1;
+}
+:is(#iosViewport, #slStageLayer) .pa-work-page.dmd-jobright .pa-back { color: #111111; font-weight: 600; }
+.jr-mint-pill {
+  padding: 3px 9px; border-radius: 999px; background: #00f076; color: #111111;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.03em;
+}
+.jr-hero-dark {
+  background: #111111; color: #ffffff; border-radius: 16px;
+  padding: 15px 14px; margin: 10px 0 12px; display: grid; gap: 6px;
+}
+.jr-hero-dark small { color: #00f076; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.jr-hero-dark strong {
+  font-size: 24px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; color: #ffffff;
+}
+.jr-hero-dark p { margin: 0; font-size: 12px; color: #d4d4d8; line-height: 1.45; }
+.jr-stats-band {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px;
+}
+.jr-stat {
+  background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 8px;
+  text-align: center; display: grid; gap: 2px;
+}
+.jr-stat b { font-size: 18px; font-weight: 800; color: #111111; font-variant-numeric: tabular-nums; }
+.jr-stat span { font-size: 10px; color: #52525b; font-weight: 600; }
+.jr-mint-band {
+  background: #e9fef2; border: 1px solid #a7f3cb; border-radius: 14px;
+  padding: 12px 13px; margin-bottom: 12px; display: grid; gap: 6px;
+}
+.jr-mint-band b { font-size: 13px; color: #111111; font-weight: 700; }
+.jr-mint-band p { margin: 0; font-size: 11.5px; color: #27272a; line-height: 1.45; }
+.jr-cta-stack { display: grid; gap: 8px; }
+.jr-btn-mint {
+  padding: 10px 14px; border-radius: 999px; background: #00f076; color: #111111;
+  font-size: 12.5px; font-weight: 800; text-align: center;
+}
+.jr-btn-black {
+  padding: 9px 14px; border-radius: 999px; background: #111111; color: #ffffff;
+  font-size: 12px; font-weight: 700; text-align: center;
+}
+
+/* ============================================================================
+ * 9. Two Plus Two Forum -> CLAUDE (Anthropic) DESIGN.md
+ * Tokens: warm ivory #faf8f4 | warm parchment #f2eee6 | border #e3ddd1 |
+ *         espresso ink #1f1d1a | muted stone #6b655c | terracotta #cc6633 |
+ *         editorial serif display typography
+ * ============================================================================ */
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude {
+  background: #faf8f4;
+  color: #1f1d1a;
+}
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude .ps-top {
+  background: #faf8f4; border-bottom: 1px solid #e3ddd1;
+}
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude .ps-top > button {
+  color: #cc6633; font-weight: 600;
+}
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude .ps-top > b {
+  font: 600 17px/1.2 Georgia, "Songti SC", serif; color: #1f1d1a; letter-spacing: -0.015em;
+}
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude .ps-tabs {
+  background: #faf8f4; border-bottom: 1px solid #e3ddd1; padding-top: 8px;
+}
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude .ps-tabs button {
+  background: #f2eee6; color: #5c564e; border: 1px solid #e3ddd1; border-radius: 8px;
+}
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude .ps-tabs button[aria-pressed="true"] {
+  background: #cc6633; color: #ffffff; border-color: #cc6633;
+}
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude [data-forum-search] {
+  display: flex; gap: 6px; margin: 10px 0 8px;
+}
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude [data-forum-search] input {
+  flex: 1; min-width: 0; padding: 7px 10px; border-radius: 8px;
+  background: #ffffff; border: 1px solid #dcd4c6; color: #1f1d1a; font-size: 12.5px;
+}
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude [data-forum-search] input::placeholder {
+  color: #8f877c;
+}
+:is(#iosViewport, #slStageLayer) .ps-forum.dmd-claude [data-forum-search] button {
+  padding: 7px 12px; border-radius: 8px; background: #1f1d1a; color: #faf8f4;
+  font-size: 12px; font-weight: 600;
+}
+#iosViewport .ps-forum.dmd-claude .ps-topic {
+  background: #ffffff; border: 1px solid #e3ddd1; border-radius: 10px;
+  padding: 11px 12px; margin-bottom: 8px; color: #1f1d1a;
+}
+.ps-forum.dmd-claude .ps-topic b {
+  font: 600 14px/1.38 Georgia, "Songti SC", serif; color: #1f1d1a;
+}
+.ps-forum.dmd-claude .ps-topic small { color: #7a7368; font-size: 11px; }
+.ps-forum.dmd-claude h3 {
+  font: 600 18px/1.32 Georgia, "Songti SC", serif; color: #1f1d1a; margin: 12px 0 10px;
+}
+.ps-forum.dmd-claude .ps-floor {
+  background: #ffffff; border: 1px solid #e3ddd1; border-radius: 10px; color: #1f1d1a;
+  box-shadow: 0 1px 3px rgba(31, 29, 26, 0.04);
+}
+.ps-forum.dmd-claude .ps-floor > header {
+  background: #f2eee6; color: #6b655c; border-bottom: 1px solid #e3ddd1;
+}
+.ps-forum.dmd-claude .ps-floor > header b { color: #cc6633; }
+.ps-forum.dmd-claude .ps-floor aside strong { color: #1f1d1a; font-size: 13px; }
+.ps-forum.dmd-claude .ps-floor aside small { color: #7a7368; }
+.ps-forum.dmd-claude .ps-floor > p { font-size: 13px; line-height: 1.58; color: #2b2824; }
+.ps-forum.dmd-claude .ps-floor blockquote {
+  background: #f5f1e9; border-left: 3px solid #cc6633; color: #4f4a43;
+}
+.ps-forum.dmd-claude .ps-floor .pa-forum {
+  background: #faf8f4; color: #1f1d1a; border-top: 1px solid #e3ddd1; margin: 6px 0 0;
+}
+.ps-forum.dmd-claude .ps-floor .pa-forum > header { display: none; }
+.ps-forum.dmd-claude .ps-floor .pa-forum .pa-forum-body { padding: 10px; }
+.ps-forum.dmd-claude .ps-floor .pa-forum .pa-forum-body > small { color: #cc6633; }
+.ps-forum.dmd-claude .ps-floor .pa-forum .pa-forum-body h3 { color: #1f1d1a; font-size: 15px; margin: 2px 0; }
+.ps-forum.dmd-claude .ps-floor .pa-forum .pa-forum-body > p { color: #6b655c; }
+.ps-forum.dmd-claude .ps-floor .pa-forum figure {
+  background: #ffffff; border: 1px solid #e3ddd1; border-radius: 8px; margin: 8px 0;
+}
+.ps-forum.dmd-claude .ps-floor .pa-forum figcaption span:first-child { color: #1d7a4c; font-weight: 600; }
+.ps-forum.dmd-claude .ps-floor .pa-forum figcaption span:last-child { color: #cc6633; font-weight: 600; }
+.ps-forum.dmd-claude .ps-floor .pa-chart-range { color: #7a7368; }
+.ps-forum.dmd-claude .ps-floor .pa-graph-net { stroke: #1d7a4c; }
+.ps-forum.dmd-claude .ps-floor .pa-graph-red { stroke: #cc6633; filter: none; }
+.ps-forum.dmd-claude .ps-responses small { color: #7a7368; font-weight: 600; }
+#iosViewport .ps-forum.dmd-claude .ps-responses button {
+  background: #f2eee6; border: 1px solid #d9d0c1; color: #1f1d1a; font-weight: 500; border-radius: 8px;
+}
+#iosViewport .ps-forum.dmd-claude .ps-responses button:hover {
+  border-color: #cc6633; background: #fff8f2;
+}
+
+/* ============================================================================
+ * 10. Block Explorer / Ledger -> COINBASE DESIGN.md
+ * Tokens: pure white #ffffff | Coinbase Blue #0052ff | hover #578bfa |
+ *         near-black #0a0b0d | cool gray #eef0f3 | 56px full-pill CTAs
+ * ============================================================================ */
+:is(#iosViewport, #slStageLayer) .pa-safari.dmd-coinbase-host {
+  background: #ffffff; color: #0a0b0d;
+}
+:is(#iosViewport, #slStageLayer) .pa-safari.dmd-coinbase-host > .pa-scroll { padding: 0; }
+.pz-shell.pz-ledger.dmd-coinbase {
+  background: #ffffff; color: #0a0b0d; color-scheme: light;
+}
+.pz-shell.pz-ledger.dmd-coinbase .pz-nav {
+  background: #ffffff; border-bottom: 1px solid #eef0f3;
+}
+:is(#iosViewport, body) .pz-shell.pz-ledger.dmd-coinbase .pz-nav button {
+  color: #0052ff; font-weight: 600;
+}
+.pz-shell.pz-ledger.dmd-coinbase .pz-nav strong { color: #0a0b0d; font-weight: 700; }
+.pz-shell.pz-ledger.dmd-coinbase .pz-ledger-content { padding: 14px 14px 20px; }
+.pz-shell.pz-ledger.dmd-coinbase .pz-ledger-content > small {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 56px; background: #eef4ff; color: #0052ff;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em;
+}
+:is(#iosViewport, #slStageLayer) .pz-shell.pz-ledger.dmd-coinbase h2 {
+  margin: 8px 0 12px; font-size: 22px; font-weight: 700; line-height: 1.12;
+  letter-spacing: -0.03em; color: #0a0b0d;
+}
+.pz-shell.pz-ledger.dmd-coinbase .pz-tx {
+  margin: 0 0 12px; padding: 13px; border-radius: 14px;
+  background: #ffffff; border: 1px solid #dfe3ea;
+  box-shadow: 0 2px 10px rgba(10, 11, 13, 0.04);
+}
+.pz-shell.pz-ledger.dmd-coinbase .pz-tx header {
+  align-items: center; padding-bottom: 8px; border-bottom: 1px solid #eef0f3;
+}
+.pz-shell.pz-ledger.dmd-coinbase .pz-tx header strong {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: #0a0b0d;
+}
+.pz-shell.pz-ledger.dmd-coinbase .pz-confirmed {
+  padding: 3px 9px; border-radius: 56px; background: #e8f7ef; color: #098551;
+  font-size: 10.5px; font-weight: 700;
+}
+.pz-shell.pz-ledger.dmd-coinbase .pz-tx dl {
+  margin: 8px 0 0; background: #f6f8fa; border-radius: 10px; padding: 4px 10px;
+}
+.pz-shell.pz-ledger.dmd-coinbase .pz-tx dl div {
+  border-top: 1px solid #e6e9ef; padding: 6px 0;
+}
+.pz-shell.pz-ledger.dmd-coinbase .pz-tx dl div:first-child { border-top: 0; }
+.pz-shell.pz-ledger.dmd-coinbase .pz-tx dt { color: #5b616e; font-size: 10.5px; font-weight: 500; }
+.pz-shell.pz-ledger.dmd-coinbase .pz-tx dd { color: #0a0b0d; font-size: 10.5px; font-weight: 600; }
+:is(#iosViewport, body) .pz-shell.pz-ledger.dmd-coinbase .pz-risk {
+  width: 100%; margin-top: 10px; padding: 11px 16px; border-radius: 56px;
+  background: #0052ff; color: #ffffff; font-size: 12.5px; font-weight: 700;
+}
+:is(#iosViewport, body) .pz-shell.pz-ledger.dmd-coinbase .pz-risk:hover { background: #578bfa; }
+:is(#iosViewport, body) .pz-shell.pz-ledger.dmd-coinbase .pz-proof {
+  margin-top: 10px; padding: 13px; border-radius: 14px;
+  background: #0a0b0d; color: #ffffff; font-size: 12px; line-height: 1.5;
+}
+:is(#iosViewport, body) .pz-shell.pz-ledger.dmd-coinbase .pz-proof button {
+  width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 56px;
+  background: #0052ff; color: #ffffff; font-weight: 700;
+}
+.pz-shell.pz-ledger.dmd-coinbase .pz-status { color: #0667d0; font-weight: 600; }

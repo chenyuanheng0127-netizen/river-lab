@@ -9,7 +9,7 @@ export function renderHistory(root, hands, { onOpen }) {
   }
   root.innerHTML = hands.map((h, i) => {
     const g = h.game, net = g.result?.heroNet ?? 0;
-    const level = g.multiplayer ? '联机桌' : g.tableLevel === 'kpc-squid' ? 'KPC 鱿鱼' : g.tableLevel === 'advanced' ? '高阶场' : '普通桌';
+    const level = g.multiplayer ? '联机桌' : g.tournament ? '锦标赛' : g.tableLevel === 'kpc-squid' ? 'GPC 鱿鱼' : g.tableLevel === 'master' ? '大师场' : g.tableLevel === 'advanced' ? '高阶场' : g.tableLevel === 'rookie' ? '新手桌' : '标准桌';
     const when = h.at ? new Date(h.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '';
     return `<button class="hand-item" data-hand="${i}">
       <div class="cards">${(g.players[0].hole || []).map(c => cardHTML(c, { size: 'sm' })).join('')}</div>

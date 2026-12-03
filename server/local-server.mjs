@@ -22,9 +22,15 @@ const MAX_BODY = 100 * 1024;
 // replaced for the game to work as built; the Mac launcher and 启动后台.command compare it and offer to restart an older one.
 export const BACKEND = 2;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'web');
+let BUILD_ID = '';
+try {
+  BUILD_ID = (await readFile(path.resolve(ROOT, '..', 'build-id.txt'), 'utf8')).trim();
+} catch {
+  try { BUILD_ID = Math.trunc((await stat(path.join(ROOT, 'main.mjs'))).mtimeMs).toString(36); } catch { BUILD_ID = 'dev'; }
+}
 const DEFAULT_API = 'https://llm-proxy.ftai.chat/v1/chat/completions';
 const DEFAULT_MODEL = 'deepseek-flash';
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.gif': 'image/gif', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json; charset=utf-8', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 
 async function hiddenConfiguration() {
   process.stdout.write('Ready for local AI configuration JSON on stdin (input is hidden).\n');
@@ -78,7 +84,7 @@ async function serveFile(res, pathname, method) {
   try {
     const info = await stat(file);
     if (!info.isFile()) throw new Error('not a file');
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' });
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' });
     res.end(method === 'HEAD' ? undefined : await readFile(file));
   } catch { send(res, 404, { error: 'Not found' }); }
 }
@@ -180,7 +186,7 @@ export async function startLocalServer({ env = {}, port = PORT, lanPort = LAN_PO
       if (url.pathname === '/api/config') {
         const r = await worker.fetch(new Request(url.href, { method: req.method, headers: { host: req.headers.host } }), config);
         const data = await r.json();
-        return send(res, r.status, { ...data, lan: true, local: true, version: 40, backend: BACKEND, discovery: !!discovery, tunnel: await canTunnel() });
+        return send(res, r.status, { ...data, lan: true, local: true, version: 40, backend: BACKEND, buildId: BUILD_ID, root: ROOT, discovery: !!discovery, tunnel: await canTunnel() });
       }
       if (url.pathname.startsWith('/api/')) {
         const { size, body } = await readBody(req);

@@ -2,7 +2,7 @@
 // equity realization. Pure data + small helpers; the decisions live in strategy.mjs.
 
 import DATA from './probability-data.mjs';
-import { COMBOS, COMBO_A, COMBO_B, COMBO_CLASS, CLASS_COMBOS, classInfo, classFromName, className } from './cards.mjs';
+import { COMBOS, COMBO_A, COMBO_B, COMBO_CLASS, classInfo, classFromName, className } from './cards.mjs';
 
 // ---------------------------------------------------------------- equity matrix
 // EQ[i * 169 + j]: all-in equity of class i against class j (suit-averaged, ties split).

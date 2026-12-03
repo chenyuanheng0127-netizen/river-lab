@@ -13,11 +13,31 @@ import { STREET_NAMES, ACTION_NAMES } from './terms.mjs';
 export const SEATS = 8;
 export const STREET_LABELS = { preflop: STREET_NAMES.preflop, flop: STREET_NAMES.flop, turn: STREET_NAMES.turn, river: STREET_NAMES.river, runout: STREET_NAMES.runout, complete: STREET_NAMES.complete };
 export const POSITIONS = ['BTN', 'SB', 'BB', 'UTG', 'UTG+1', 'LJ', 'HJ', 'CO'];
-export const positionIndex = (g, seat) => (seat - g.button + SEATS) % SEATS;
-export const positionOf = (g, seat) => POSITIONS[positionIndex(g, seat)];
+const SHORT_POSITIONS = {
+  2: ['BTN', 'BB'],
+  3: ['BTN', 'SB', 'BB'],
+  4: ['BTN', 'SB', 'BB', 'CO'],
+  5: ['BTN', 'SB', 'BB', 'UTG', 'CO'],
+  6: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'],
+  7: ['BTN', 'SB', 'BB', 'UTG', 'LJ', 'HJ', 'CO'],
+  8: POSITIONS,
+};
 
-export const activeSeats = g => g.players.flatMap((p, i) => p.folded ? [] : [i]);
-export const actingSeats = g => g.players.flatMap((p, i) => p.folded || p.allIn ? [] : [i]);
+export const seatedSeats = g => g.players.flatMap((p, i) => (p.busted || p.out || (g.handNo > 0 && g.street !== 'complete' ? false : p.stack <= 0)) ? [] : [i]);
+export const liveTableSeats = g => g.players.flatMap((p, i) => (p.busted || p.out) ? [] : [i]);
+export const positionIndex = (g, seat) => (seat - g.button + SEATS) % SEATS;
+export function positionOf(g, seat) {
+  const live = liveTableSeats(g);
+  if (live.length === SEATS || !live.includes(seat)) return POSITIONS[positionIndex(g, seat)];
+  const labels = SHORT_POSITIONS[live.length] || POSITIONS;
+  const btnIdx = live.indexOf(g.button);
+  if (btnIdx < 0) return POSITIONS[positionIndex(g, seat)];
+  const rel = (live.indexOf(seat) - btnIdx + live.length) % live.length;
+  return labels[rel] || POSITIONS[positionIndex(g, seat)];
+}
+
+export const activeSeats = g => g.players.flatMap((p, i) => (p.folded || p.busted || p.out) ? [] : [i]);
+export const actingSeats = g => g.players.flatMap((p, i) => (p.folded || p.allIn || p.busted || p.out) ? [] : [i]);
 
 export function nextSeat(after, seats) {
   for (let j = 1; j <= SEATS; j++) {
@@ -57,40 +77,92 @@ function pay(g, seat, amount) {
   return paid;
 }
 
+function payAnte(g, seat, amount) {
+  const p = g.players[seat];
+  const paid = Math.max(0, Math.min(p.stack, amount));
+  p.stack -= paid; p.total += paid; g.pot += paid;
+  if (p.stack === 0) p.allIn = true;
+  return paid;
+}
+
 // ---------------------------------------------------------------- hand start
 /**
  * Shuffle, deal and post forced bets. The table layer has already settled stacks,
- * blinds, straddle and rebuys; this function only moves the button and starts the hand.
+ * blinds, straddle, antes and rebuys; this function only moves the button and starts the hand.
+ * Supports busted/empty seats (tournaments, 6-max, heads-up) and standard Heads-Up rules.
  */
+let nextHandUid = 1;
 export function dealHand(g) {
   if (g.handNo && !['complete'].includes(g.street)) throw new Error('请先完成本局');
-  if (g.handNo) g.button = (g.button + 1) % SEATS;
+  const seated = g.players.flatMap((p, i) => (p.busted || p.out || p.stack <= 0) ? [] : [i]);
+  if (seated.length < 2) throw new Error('至少需要两位有筹码的玩家才能发牌');
+  delete g.activeScriptedHand;
+  if (Number.isInteger(g._nextButton) && seated.includes(g._nextButton)) {
+    g.button = g._nextButton;
+    delete g._nextButton;
+  } else if (g.handNo) g.button = nextSeat(g.button, seated);
+  else if (!seated.includes(g.button)) g.button = seated[0];
   g.handNo++;
-  for (const p of g.players) Object.assign(p, { hole: [], folded: false, allIn: false, bet: 0, total: 0, lastAction: '' });
-  const initialBet = g.straddle || g.bigBlind;
+  g.handUid = `${Date.now().toString(36)}-${nextHandUid++}`;
+  const seatedSet = new Set(seated);
+  for (let i = 0; i < g.players.length; i++) {
+    const p = g.players[i];
+    const active = seatedSet.has(i);
+    Object.assign(p, { hole: [], folded: !active, allIn: false, bet: 0, total: 0, lastAction: '', busted: !active });
+  }
+  const useStraddle = g.straddle && seated.length >= 4;
+  const initialBet = useStraddle ? g.straddle : g.bigBlind;
   Object.assign(g, {
     street: 'preflop', board: [], pot: 0, currentBet: initialBet, minRaise: initialBet,
     history: [], heroDecisions: [], result: null, runTwiceAsked: false,
     startingStacks: g.players.map(p => p.stack), actedAt: Array(SEATS).fill(null),
   });
   const rng = () => tableRandom(g);
-  g.deck = shuffled(rng);
-  for (let round = 0; round < 2; round++) for (let j = 1; j <= SEATS; j++) g.players[(g.button + j) % SEATS].hole.push(g.deck.pop());
-  g.smallBlindSeat = (g.button + 1) % SEATS;
-  g.bigBlindSeat = (g.button + 2) % SEATS;
-  g.straddleSeat = g.straddle ? (g.button + 3) % SEATS : -1;
+  g.deck = typeof g.onDealDeck === 'function' ? g.onDealDeck(g, rng, seated) : shuffled(rng);
+  const dealOrder = [];
+  for (let j = 1; j <= SEATS; j++) {
+    const s = (g.button + j) % SEATS;
+    if (seatedSet.has(s)) dealOrder.push(s);
+  }
+  for (let round = 0; round < 2; round++) for (const s of dealOrder) g.players[s].hole.push(g.deck.pop());
+  // Standard Heads-Up rules: Button is Small Blind and acts first preflop, last postflop.
+  if (seated.length === 2) {
+    g.smallBlindSeat = g.button;
+    g.bigBlindSeat = nextSeat(g.button, seated);
+    g.straddleSeat = -1;
+  } else {
+    g.smallBlindSeat = nextSeat(g.button, seated);
+    g.bigBlindSeat = nextSeat(g.smallBlindSeat, seated);
+    g.straddleSeat = useStraddle ? nextSeat(g.bigBlindSeat, seated) : -1;
+  }
+  if (g.ante > 0) {
+    for (const seat of dealOrder) {
+      const paid = payAnte(g, seat, g.ante);
+      if (paid > 0) log(g, seat, 'ante', paid, { label: `Ante ${paid}`, allIn: g.players[seat].allIn });
+    }
+  }
   const forced = [[g.smallBlindSeat, g.smallBlind, 'SB'], [g.bigBlindSeat, g.bigBlind, 'BB']];
-  if (g.straddle) forced.push([g.straddleSeat, g.straddle, `${ACTION_NAMES.straddle} ${g.straddle}`]);
+  if (g.straddleSeat >= 0) forced.push([g.straddleSeat, g.straddle, `${ACTION_NAMES.straddle} ${g.straddle}`]);
   for (const [seat, amount, label] of forced) {
     const paid = pay(g, seat, amount);
     g.players[seat].lastAction = label;
     log(g, seat, 'blind', paid, { label, allIn: g.players[seat].allIn });
   }
   g.pending = actingSeats(g);
-  const lastForced = g.straddle ? g.straddleSeat : g.bigBlindSeat;
+  const lastForced = g.straddleSeat >= 0 ? g.straddleSeat : g.bigBlindSeat;
   g.actor = nextSeat(lastForced, g.pending);
   progress(g, lastForced);
   return g;
+}
+
+/** Voluntarily expose hole cards after winning without showdown (e.g. Show Bluff). */
+export function showHand(g, seat = 0) {
+  if (g.street !== 'complete' || !g.result || g.result.showdown) return false;
+  const p = g.players[seat];
+  if (!p || p.folded || p.hole?.length !== 2) return false;
+  g.result.voluntaryShows = [...new Set([...(g.result.voluntaryShows || []), seat])];
+  log(g, seat, 'show', 0, { cards: [...p.hole] });
+  return true;
 }
 
 // ---------------------------------------------------------------- legality

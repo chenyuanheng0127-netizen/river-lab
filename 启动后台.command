@@ -22,11 +22,14 @@ node_bin=$(command -v node || true)
 if [[ -z "$node_bin" && -x "$HOME/.local/bin/node" ]]; then node_bin="$HOME/.local/bin/node"; fi
 if [[ -z "$node_bin" ]]; then print -- '未找到 Node.js，无法启动。'; exit 1; fi
 trap 'unset review_key' EXIT
-read -rs 'review_key?请输入原 API Key（隐藏输入，回车启动）: '
+read -rs 'review_key?请输入 API Key（隐藏输入；直接回车则启动仅本地游戏）: '
 print
-if [[ -z "$review_key" ]]; then print -- '未输入密钥，已取消。'; exit 1; fi
 log_file="${TMPDIR:-/tmp}/river-lab-local.log"
-REVIEW_API_KEY="$review_key" REVIEW_API_URL='https://llm-proxy.ftai.chat/v1/chat/completions' REVIEW_MODEL='deepseek-flash' /usr/bin/nohup "$node_bin" local-server.mjs > "$log_file" 2>&1 < /dev/null &
+if [[ -z "$review_key" ]]; then
+  /usr/bin/nohup "$node_bin" local-server.mjs --no-ai > "$log_file" 2>&1 < /dev/null &
+else
+  REVIEW_API_KEY="$review_key" REVIEW_API_URL='https://llm-proxy.ftai.chat/v1/chat/completions' REVIEW_MODEL='deepseek-flash' /usr/bin/nohup "$node_bin" local-server.mjs > "$log_file" 2>&1 < /dev/null &
+fi
 backend_pid=$!
 unset review_key
 disown "$backend_pid" 2>/dev/null || true
@@ -36,8 +39,8 @@ for attempt in {1..30}; do
     exit 1
   fi
   config=$(/usr/bin/curl -fsS --max-time 1 http://127.0.0.1:8081/api/config 2>/dev/null || true)
-  if [[ "$config" == *'"aiAvailable":true'* && "$config" == *'"version":40'* && "$config" == *'"backend":2'* ]]; then
-    print -- "后台已启动（PID $backend_pid），AI 复盘已配置。"
+  if [[ "$config" == *'"version":40'* && "$config" == *'"backend":2'* ]]; then
+    print -- "后台已启动（PID $backend_pid）。"
     print -- "打开：$game_url"
     print -- '可以关闭此窗口；重启电脑后需再次运行启动器。'
     /usr/bin/open "$game_url"

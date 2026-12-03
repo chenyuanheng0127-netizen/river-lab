@@ -1,11 +1,12 @@
 /* The room and the things that float over it: brand, menu, purse, tools, the table's title. */
 .app {
-  --lamp-x: calc(50% - var(--rail-w) / 2);
+  --lamp-x: calc(50% - (var(--rail-w) + var(--side-rail-w)) / 2);
   height: 100vh; height: 100dvh; display: grid; grid-template-rows: var(--topbar) minmax(0, 1fr); position: relative; overflow: hidden; isolation: isolate;
   background: radial-gradient(62% 74% at var(--lamp-x) 47%, var(--carpet-1) 0%, var(--carpet-2) 46%, var(--carpet-0) 88%);
   transition: background 0.5s var(--ease-out);
 }
-.app:has(.view-table.rail-collapsed), .app:has(.view-table[hidden]) { --lamp-x: 50%; }
+.app:has(.view-table.rail-collapsed), body.mode-immersive .app:has(.view-table:not(.coach-peek)) { --lamp-x: calc(50% - var(--side-rail-w) / 2); }
+.app:has(.view-table[hidden]) { --lamp-x: 50%; }
 .app::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), transparent 15%, transparent 76%, rgba(0, 0, 0, 0.62)); }
 
 .topbar { position: relative; z-index: 20; display: flex; align-items: center; padding: 0 26px 0 30px; min-width: 0; }
@@ -53,8 +54,8 @@
 .view { height: 100%; min-height: 0; }
 
 /* ------------------------------------------------------------------ table view */
-.view-table { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail-w); grid-template-rows: minmax(0, 1fr); }
-.view-table.rail-collapsed { grid-template-columns: minmax(0, 1fr) 0; }
+.view-table { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail-w) var(--side-rail-w); grid-template-rows: minmax(0, 1fr); }
+.view-table.rail-collapsed { grid-template-columns: minmax(0, 1fr) 0 var(--side-rail-w); }
 .table-wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
 .table-wrap > * { min-width: 0; }
 .table-wrap > .stage-host { grid-row: 1; }
@@ -84,3 +85,144 @@
 .sq-next { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cream-3); }
 .squid-fly { font-size: 30px; color: var(--brass-hi); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); }
 .ghost-btn.accent { color: var(--brass-hi); }
+
+/* Keep the actual system buttons above the practice, room and cinematic surfaces. */
+body { --sys-edge: max(32px, env(safe-area-inset-right)); --sys-width: 338px; }
+body:has(#devInspector:not([hidden])) { --sys-edge: 398px; }
+#app .topbar { padding-right: calc(var(--sys-edge) + var(--sys-width) + 16px); }
+#ghTitle { max-width: 34vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#quickSysBar {
+  position: fixed; top: max(12px, env(safe-area-inset-top)); right: var(--sys-edge);
+  z-index: 151; display: flex; align-items: center; gap: 1px; margin: 0; padding: 2px;
+  border: 1px solid rgba(218,190,145,.29); border-radius: 7px; background: rgba(16,13,11,.94);
+  box-shadow: 0 3px 12px #0004;
+}
+body:has(#phoneOverlay.open, #phoneOverlay.screenlife-stage-active) #quickSysBar { z-index: 98; }
+#quickSysBar .icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  width: auto; min-width: 28px; height: 28px; padding: 0 7px; border: 0;
+  border-radius: 4px; color: #e3dacb; background: transparent; box-shadow: none;
+  font: 550 12px/1 var(--f-ui); white-space: nowrap;
+}
+#quickSysBar .icon-btn svg { width: 14px; height: 14px; }
+#quickSysBar #medalBtn svg { color: var(--brass-hi, #e6d09b); }
+#quickSysBar #medalBtn:hover svg { color: #ffdf88; }
+body #pxAchToastHost.px-ach-toast-host { top: max(56px, calc(env(safe-area-inset-top) + 52px)); }
+#quickSysBar .icon-btn:hover, #quickSysBar .icon-btn:focus-visible { background: #ecd4a51a; color: #ffe7bc; }
+#quickSysBar .icon-btn:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: -2px; }
+#quickSysBar .icon-btn[aria-pressed="false"]:is(#soundBtn,#railBtn) { color: #aaa196; }
+#quickSysBar #speedBtn { min-width: 45px; font-variant-numeric: tabular-nums; }
+#speedBtn:has(#speedLabel:not([hidden])) .speed-default { display: none; }
+body:has(.cine-world:not([hidden]),.cine-finale:not([hidden]),#view-table[hidden]) #quickSysBar #railBtn,
+body:has(.cine-world:not([hidden]),.cine-finale:not([hidden]),#view-table[hidden]) #quickSysBar #speedBtn,
+body:has(.cine-world.title-mode:not([hidden]),.cine-world.cutscene-mode:not([hidden]),.cine-finale:not([hidden])) #quickSysBar #medalBtn,
+body[data-view="career"][data-hub-tab="medals"] #quickSysBar #medalBtn,
+body:is(.mode-immersive:not(.mode-cash),:has(.cine-world:not([hidden]),.cine-finale:not([hidden]))) #quickSysBar #helpBtn { display: none; }
+body.mode-immersive .game-hud { right: calc(var(--sys-edge) + 306px); }
+body.mode-immersive.mode-cash .game-hud { right: calc(var(--sys-edge) + 346px); overflow: hidden; }
+body.mode-immersive.mode-cash .gh-left { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; }
+body.mode-immersive.mode-cash #ghTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+body.mode-immersive.mode-cash #ghBlinds,
+body.mode-immersive.mode-cash #ghRemain { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 1100px) {
+  body { --sys-width: 202px; }
+  #quickSysBar .sys-label { display: none; }
+  body.mode-immersive .game-hud { right: calc(var(--sys-edge) + 182px); }
+}
+@media (min-width: 701px) and (max-width: 1380px) {
+  body:has(#devInspector:not([hidden])) .purse-sub { display: none; }
+  body:has(#devInspector:not([hidden])) .tabs { gap: 14px; margin-left: 20px; }
+}
+@media (min-width: 701px) and (max-width: 1030px) {
+  body:has(#devInspector) .brand-name, body:has(#devInspector) .purse-sub { display: none; }
+  body:has(#devInspector) .tabs { gap: 14px; margin-left: 20px; }
+  body:has(#devInspector) .tab .badge { display: none; }
+}
+@media (max-width: 700px) {
+  body { --sys-edge: max(6px, env(safe-area-inset-right)); --sys-width: 143px; }
+  body:has(#devInspector) { --sys-edge: 6px; }
+  #quickSysBar { top: max(7px, env(safe-area-inset-top)); }
+  #quickSysBar #helpBtn { display: none; }
+  body:has(#codexDrawer.open) #quickSysBar { z-index: 94; }
+  body:has(#devInspector) #devInspector { top: 46px; right: 8px; }
+  #app .topbar .purse { display: none; }
+  body.mode-immersive .game-hud { right: auto; margin-right: 154px; }
+  body.mode-immersive .gh-left { flex-wrap: wrap; gap: 4px; }
+  body.mode-immersive .gh-right { position: fixed; top: 76px; right: 28px; }
+}
+@media (max-width: 370px) {
+  #app .tabs { margin-left: 3px; }
+  #app .tab { padding-inline: 1px; font-size: 12px; }
+}
+
+/* Pre-game pure black immersive headphone splash */
+.headphone-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: #000000;
+  color: #f4efe4;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.68s ease;
+}
+.headphone-splash.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.headphone-splash[hidden] {
+  display: none !important;
+}
+.hp-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  animation: hp-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hp-icon-wrap {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-bottom: 24px;
+  color: #f3dfb4;
+  background: radial-gradient(circle, rgba(243, 223, 180, 0.10) 0%, rgba(243, 223, 180, 0.02) 62%, transparent 74%);
+  box-shadow: 0 0 42px rgba(235, 198, 130, 0.12), inset 0 0 0 1px rgba(243, 223, 180, 0.16);
+}
+.hp-svg {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 4px 16px rgba(243, 223, 180, 0.25));
+}
+.hp-inner-mark {
+  animation: hp-pulse 2.4s ease-in-out infinite;
+  transform-origin: 48px 54px;
+}
+.hp-title {
+  margin: 0;
+  font: 500 18px/1.6 var(--f-ui);
+  letter-spacing: 0.18em;
+  color: #f6f1e7;
+  text-indent: 0.18em;
+}
+.hp-sub {
+  margin-top: 12px;
+  font: 500 11px/1.4 var(--f-latin);
+  letter-spacing: 0.26em;
+  color: rgba(230, 220, 202, 0.46);
+  text-indent: 0.26em;
+}
+@keyframes hp-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hp-pulse {
+  0%, 100% { opacity: 0.72; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.05); }
+}

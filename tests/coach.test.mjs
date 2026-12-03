@@ -40,7 +40,7 @@ for (let seed = 1; seed <= 60; seed++) {
   decisions += review.decisions.length;
   assert.equal(review.decisions.length, g.heroDecisions.length);
   const text = exportHand(g);
-  assert.match(text, /River Lab/);
+  assert.match(text, /查士丁尼的筹码/);
   const payload = buildReviewPayload(g);
   assert.ok(JSON.stringify(payload).length < 60000);
   // hidden cards of folded players are never in the AI payload

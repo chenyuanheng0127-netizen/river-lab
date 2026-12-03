@@ -86,7 +86,7 @@ export function createReview({ dialog, body, onNext, onLesson, requestAI, aiConf
     const review = reviewHand(game);
     const net = game.result?.heroNet ?? 0;
     body.innerHTML = `
-      <div class="review-top"><div><h2>第 ${game.handNo} 手 · ${esc(game.tableLevel === 'kpc-squid' ? 'KPC 鱿鱼专场' : game.tableLevel === 'advanced' ? '高阶场' : game.multiplayer ? '联机桌' : '普通桌')}</h2>
+      <div class="review-top"><div><h2>第 ${game.handNo} 手 · ${esc(game.tournament ? '锦标赛' : game.tableLevel === 'kpc-squid' ? 'GPC 鱿鱼专场' : game.tableLevel === 'advanced' ? '高阶场' : game.multiplayer ? '联机桌' : '普通桌')}</h2>
         <p class="muted" style="margin:0">${esc(game.result?.summary || '')}</p></div>
         <div class="review-net num ${net > 0 ? 'positive' : net < 0 ? 'negative' : ''}">${signed(net)}<small class="muted" style="font-size:12px;margin-left:6px">${(net / game.bigBlind).toFixed(1)} BB</small></div></div>
       <div class="replayer" id="replayer">${replayerHTML(game)}</div>

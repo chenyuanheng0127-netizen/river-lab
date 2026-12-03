@@ -1,0 +1,354 @@
+/* Unified iOS 18 Social, Cardroom & Settings Surfaces (#iosViewport & #slStageLayer) */
+:is(#iosViewport, #slStageLayer) .ps-top,
+:is(#iosViewport, #slStageLayer) .ps-brand {
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  min-height: 42px; padding: 4px 12px; gap: 8px;
+}
+:is(#iosViewport, #slStageLayer) .ps-top > b { font-size: 16px; font-weight: 650; letter-spacing: -0.02em; }
+.ps-top .ch-app-mark { width: 22px; height: 22px; }
+.ps-top .ch-symbol,
+.ps-post-tools svg,
+.ps-record .ch-symbol,
+.ps-x-card svg,
+.ps-thread ~ footer svg { width: 19px; height: 19px; vertical-align: middle; }
+:is(#iosViewport, #slStageLayer) .ps-top > button,
+:is(#iosViewport, #slStageLayer) .ps-web-link { color: #0a84ff; padding: 6px 2px; font-size: 13.5px; }
+
+:is(#iosViewport, #slStageLayer) :is(.ps-tabs, .ps-accounts) {
+  display: flex; overflow-x: auto; flex-shrink: 0; gap: 6px; padding: 4px 12px 8px; scrollbar-width: none;
+}
+:is(#iosViewport, #slStageLayer) :is(.ps-tabs, .ps-accounts)::-webkit-scrollbar { display: none; }
+:is(#iosViewport, #slStageLayer) .ps-tabs button,
+:is(#iosViewport, #slStageLayer) .ps-accounts button {
+  padding: 6px 10px; border-radius: 9px; color: #c5c8d0; background: #1c1e24;
+  font-size: 11.5px; font-weight: 550; line-height: 1.25; white-space: nowrap;
+}
+:is(#iosViewport, #slStageLayer) .ps-tabs button[aria-pressed="true"],
+:is(#iosViewport, #slStageLayer) .ps-accounts button[aria-pressed="true"] {
+  background: #f5f5f7; color: #0f1115; font-weight: 650;
+}
+:is(#iosViewport, #slStageLayer) .ps-accounts button { border-radius: 999px; }
+
+/* ---------------- Unified iOS Instagram (.ps-ig / .pa-ins) ---------------- */
+:is(#iosViewport, #slStageLayer) .ps-ig { background: #000000; color: #f5f5f7; }
+:is(#iosViewport, #slStageLayer) .pa-ins-topbar { border-bottom: 1px solid #1f2026; }
+:is(#iosViewport, #slStageLayer) .pa-ins-topbar > b {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  font-style: normal; font-size: 15px; font-weight: 650; letter-spacing: -0.02em; color: #fff;
+}
+#iosViewport .pa-ins-search {
+  display: flex; align-items: center; gap: 6px; margin: 6px 12px 2px; padding: 5px 9px;
+  border-radius: 10px; background: #1c1c1e; border: 1px solid #2c2c30; color: #ebebf0;
+}
+#iosViewport .pa-ins-search .ch-symbol { width: 15px; height: 15px; color: #8e8e93; flex: none; }
+#iosViewport .pa-ins-search input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #f5f5f7; font-size: 12.5px; padding: 2px 0;
+}
+#iosViewport .pa-ins-search input::placeholder { color: #8e8e93; }
+#iosViewport .pa-ins-search button {
+  flex: none; padding: 3px 8px; border-radius: 7px; background: #2c2c32; color: #5ac8fa; font-size: 11.5px; font-weight: 600;
+}
+.pa-ins-search-results { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 6px; }
+#iosViewport .pa-ins-search-pill {
+  padding: 4px 10px; border-radius: 999px; background: #1f2430; color: #7cc4ff; font-size: 12px; font-weight: 600;
+}
+.pa-ins-search-empty { padding: 8px 12px !important; font-size: 12px; margin: 0 !important; }
+
+:is(#iosViewport, #slStageLayer) .ps-profile {
+  box-sizing: border-box; max-width: 100%; overflow-x: hidden; padding-top: 6px;
+}
+:is(#iosViewport, #slStageLayer) .ps-avatar {
+  width: 64px; height: 64px; flex: none; display: grid; place-items: center; position: relative;
+  border-radius: 50%; overflow: visible; background: #24262b;
+}
+:is(#iosViewport, #slStageLayer) .ps-avatar.ring {
+  padding: 2.5px; background: conic-gradient(#ffd369, #ff3b7f, #9b36e8, #ff7b54, #ffd369);
+}
+:is(#iosViewport, #slStageLayer) .ps-avatar.close-friends { background: #34c759; }
+.ps-avatar img,
+.ps-avatar .pa-photo-fallback {
+  width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #000; display: block; min-height: 0;
+}
+.ps-avatar.gone { border: 1.5px dashed #636368; background: #161618; }
+.ps-profile > b,
+.ps-post > b { font-size: 13px; color: #fff; }
+.ps-profile > p { font-size: 12.5px; line-height: 1.48; margin: 3px 0 10px; color: #d5d6dc; overflow-wrap: anywhere; }
+
+:is(#iosViewport, #slStageLayer) .pa-ins-highlights button.pa-ins-hl {
+  display: grid; justify-items: center; gap: 4px; flex: none;
+}
+:is(#iosViewport, #slStageLayer) .pa-ins-highlights .pa-ins-hl i {
+  width: 52px; height: 52px; padding: 2px; border-radius: 50%;
+  background: linear-gradient(135deg, #ffd369, #ff3b7f 52%, #9b36e8); border: 0; overflow: hidden;
+}
+:is(#iosViewport, #slStageLayer) .pa-ins-highlights .pa-ins-hl i.is-watched {
+  background: #454854; opacity: 0.86;
+}
+:is(#iosViewport, #slStageLayer) .pa-ins-highlights .pa-ins-hl img {
+  width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #000; display: block;
+}
+
+.pa-ins-card {
+  margin: 8px 0 14px; border-radius: 12px; border: 1px solid #222328; background: #0b0c0f; overflow: hidden;
+}
+.pa-ins-card-head,
+.pa-ins-feed-head {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+}
+.pa-ins-card-head b,
+.pa-ins-feed-head b { display: block; font-size: 12.5px; color: #f5f5f7; }
+.pa-ins-card-head small { display: block; font-size: 10.5px; color: #8e8e93; }
+.pa-ins-mini-av {
+  width: 28px; height: 28px; border-radius: 50%; overflow: hidden; flex: none; display: inline-block; background: #24262b;
+}
+.pa-ins-mini-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pa-ins-caption,
+.pa-ins-feed-cap {
+  display: block; padding: 4px 10px 8px; margin: 0; font-size: 12.5px; line-height: 1.48; color: #e5e5ea; overflow-wrap: anywhere;
+}
+.pa-ins-comments {
+  padding: 6px 10px 10px; border-top: 1px solid #1d1e24; display: grid; gap: 4px; font-size: 12px; color: #c7c7cc;
+}
+.pa-ins-comments p { margin: 0; line-height: 1.45; }
+.pa-ins-comments b { color: #fff; margin-right: 4px; }
+#iosViewport .pa-ins-like-pill {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #e5e5ea; padding: 2px 4px;
+}
+#iosViewport .pa-ins-like-pill[aria-pressed="true"] { color: #ff3040; }
+#iosViewport .pa-ins-like-pill[aria-pressed="true"] svg { fill: #ff3040; stroke: #ff3040; }
+.pa-ins-carousel-body { padding: 4px 10px 10px; display: grid; gap: 6px; }
+.pa-ins-cash-tag {
+  display: inline-block; justify-self: start; padding: 4px 8px; border-radius: 6px;
+  background: rgba(224, 36, 94, 0.16); border: 1px solid rgba(255, 99, 132, 0.35); color: #ffb4c0;
+  font: 600 11px/1.3 ui-monospace, "SF Mono", Menlo, monospace;
+}
+.pa-ins-pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+#iosViewport .pa-ins-chip-btn {
+  padding: 5px 9px; border-radius: 8px; background: #1e2028; border: 1px solid #30333e; color: #e5e5ea; font-size: 11.5px; font-weight: 550;
+}
+#iosViewport .pa-ins-chip-btn[aria-pressed="true"] { background: #173326; border-color: #2f6f4e; color: #98f0b9; }
+
+.ps-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0; width: 100%;
+}
+.ps-grid button { aspect-ratio: 1 / 1; overflow: hidden; background: #141519; border-radius: 2px; }
+.ps-grid img,
+.ps-grid .pa-photo-fallback,
+.ps-post-image img,
+.ps-ig .ps-feed-card img,
+.ps-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#iosViewport .ps-post-image,
+#iosViewport .ps-feed-card { display: block; width: 100%; text-align: left; overflow: hidden; position: relative; }
+.ps-post-image img,
+.ps-ig .ps-feed-card > img { aspect-ratio: 4 / 3; max-height: 240px; }
+.ps-post-image i { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; animation: ps-like 0.65s ease both; }
+.ps-post-image i svg { width: 62px; fill: #fa6273; stroke: white; }
+.ps-post-tools { display: flex; align-items: center; gap: 14px; padding: 8px 10px 4px; margin: 0; }
+.ps-post-tools [aria-pressed="true"] svg,
+.ps-x-card [aria-pressed="true"] svg { fill: #ff3040; color: #ff3040; }
+@keyframes ps-like { 0% { opacity: 0; transform: scale(0.5); } 30% { opacity: 1; transform: scale(1.15); } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+.ps-story { position: relative; min-height: 340px; height: 100%; overflow: hidden; border-radius: 12px; background: #111216; }
+.ps-story > img { height: 100%; width: 100%; object-fit: cover; }
+.ps-story header,
+.ps-story footer,
+.ps-story-bars { position: absolute; left: 12px; right: 12px; }
+.ps-story header { top: 22px; text-shadow: 0 1px 4px #000; font-size: 13px; display: flex; align-items: center; gap: 5px; }
+.ps-story em { background: #248a3d; border-radius: 6px; padding: 2px 6px; font-style: normal; font-size: 10.5px; }
+.ps-story-bars { top: 9px; display: flex; gap: 3px; }
+.ps-story-bars i { height: 2.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.35); flex: 1; }
+.ps-story-bars .seen { background: #ffffff; }
+.ps-story footer { bottom: 14px; display: flex; justify-content: space-between; }
+#iosViewport .ps-story footer button { padding: 7px 13px; background: rgba(18, 21, 29, 0.82); backdrop-filter: blur(10px); border-radius: 999px; font-size: 12px; }
+
+.pa-ins-dm-view { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
+.pa-ins-dm-head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #1f2026; }
+.pa-ins-dm-log { display: flex; flex-direction: column; gap: 6px; min-height: 120px; }
+.pa-ins-dm-bubble { align-self: flex-end; max-width: 80%; margin: 0; padding: 8px 12px; border-radius: 16px; background: #3797f0; color: #fff; font-size: 13px; }
+.pa-ins-dm-hint,
+.pa-ins-dm-blocked { color: #8e8e93; font-size: 12px; text-align: center; padding: 24px 8px; }
+
+.ps-compose img,
+.ps-floor img,
+.ps-x-profile img { width: 100%; height: auto; border-radius: 10px; }
+.ps-thumbs { display: flex; gap: 6px; margin: 8px 0; }
+.ps-thumbs button { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; border: 1.5px solid transparent; }
+.ps-thumbs button[aria-pressed="true"] { border-color: #3797f0; }
+.ps-thumbs img { height: 100%; object-fit: cover; }
+#iosViewport .ps-sheet {
+  position: absolute; bottom: 8px; left: 10px; right: 10px; z-index: 6; display: grid; gap: 6px;
+  background: rgba(34, 36, 44, 0.94); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px; padding: 14px; text-align: center;
+}
+#iosViewport .ps-sheet button { padding: 8px; color: #5ac8fa; font-weight: 600; }
+#iosViewport .ps-sheet [data-social="ig-discard"] { color: #ff453a; }
+.ps-toast { display: block; text-align: center; background: #1e293b; color: #e2e8f0; padding: 6px; font-size: 11.5px; }
+.ps-empty { padding: 26px 10px; text-align: center; color: #8e8e93; }
+.ps-empty > b { display: block; font-size: 15px; color: #e5e5ea; margin-bottom: 4px; }
+
+.pa-photo-fallback {
+  display: grid; align-content: center; justify-items: center; gap: 5px; min-height: 72px; width: 100%; height: 100%;
+  overflow: hidden; background: linear-gradient(145deg, #2b2623, #171c26 60%, #0d1017);
+  color: #f3ece0; padding: 6px; text-align: center;
+}
+.pa-photo-fallback svg { max-width: 25%; width: 28px; aspect-ratio: 1; }
+.pa-photo-fallback small { font: 500 10px/1.4 system-ui; color: #d6cfc2; }
+.ps-avatar .pa-photo-fallback small { display: none; }
+
+/* ---------------- Unified X (.ps-x) ---------------- */
+#iosViewport .ps-x { background: #000000; color: #e7e9ea; }
+.ps-x .ps-top { border-bottom: 1px solid #202327; }
+.ps-x .ps-tabs { border-bottom: 1px solid #202327; }
+.ps-x-card,
+.ps-thread article,
+.ps-x-profile { border-bottom: 1px solid #202327; padding: 12px 0; }
+.ps-x-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.ps-x-av {
+  width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center;
+  background: linear-gradient(145deg, #2b3544, #18202c); color: #dce6f2; font-size: 11.5px; font-weight: 700;
+}
+.ps-x-card b,
+.ps-thread b { color: #e7e9ea; font-size: 13px; }
+.ps-x-card p,
+.ps-thread p { font-size: 13px; line-height: 1.5; margin: 5px 0 8px; color: #d6d9db; overflow-wrap: anywhere; }
+.ps-x-card footer,
+.ps-x .pa-scroll > footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 0; color: #71767b; font-size: 11.5px; }
+#iosViewport .ps-x [data-social="x-thread"],
+#iosViewport .ps-x [data-social="x-profile"],
+#iosViewport .ps-zoom-pill {
+  display: inline-flex; align-items: center; gap: 5px; margin: 4px 0; padding: 5px 10px;
+  border-radius: 999px; background: rgba(29, 155, 240, 0.14); color: #1d9bf0; font-size: 12px; font-weight: 600;
+}
+.ps-thread article { display: flex; gap: 10px; position: relative; border: 0; padding: 8px 0; }
+.ps-thread article:not(:last-child)::before { content: ""; position: absolute; left: 8px; width: 2px; background: #2f3336; top: 20px; bottom: -10px; }
+.ps-thread article i { position: relative; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #536471; background: #16181c; }
+.ps-thread small,
+.ps-x-profile code { display: block; font-size: 11px; color: #71767b; }
+.ps-x-profile code {
+  margin-top: 8px; padding: 6px 8px; border-radius: 8px; background: #161920; border: 1px solid #2f3644;
+  overflow-wrap: anywhere; color: #ffd479;
+}
+.ps-m3-mystery4 {
+  margin-top: 12px; padding: 11px 12px; border-radius: 12px; background: #11151d; border: 1px solid #263042;
+  display: grid; gap: 6px; font-size: 12px;
+}
+.ps-m3-mystery4 > b { color: #e7e9ea; font-size: 12.5px; }
+.ps-m3-mystery4 > small { color: #8b98a5; line-height: 1.45; }
+.ps-m4-routes { display: grid; gap: 6px; margin-top: 2px; }
+#iosViewport .ps-m4-routes button {
+  text-align: left; padding: 8px 10px; border-radius: 10px; background: #192231; border: 1px solid #2d3c54; color: #d8e6f8; font-size: 12px;
+}
+#iosViewport .ps-m4-routes button[aria-pressed="true"] { background: #13344f; border-color: #1d9bf0; color: #fff; }
+.ps-m4-warn { color: #ff9e9e !important; }
+
+/* ---------------- Unified Two Plus Two (.ps-forum) ---------------- */
+#iosViewport .ps-forum { background: #141920; color: #e5e9ec; }
+.ps-forum .ps-top > b { font: 700 17px Georgia, serif; color: #f0cf8e; }
+#iosViewport .ps-topic { display: grid; gap: 4px; text-align: left; border-bottom: 1px solid #2a323d; padding: 12px 0; width: 100%; line-height: 1.4; }
+.ps-floor { color: #e0e4e8; margin: 8px 0 12px; border-radius: 10px; background: #1c232d; border: 1px solid #2e3846; overflow: hidden; }
+.ps-floor > header { display: flex; justify-content: space-between; background: #26303d; padding: 6px 10px; font: 11px/1.4 ui-monospace, monospace; color: #a9b6c5; }
+.ps-floor > aside,
+.ps-floor > p,
+.ps-floor > small { display: block; padding: 6px 10px; }
+.ps-floor aside small { display: block; font-size: 10px; color: #8c99a8; }
+.ps-floor blockquote,
+.ps-x blockquote { border-left: 2.5px solid #c5a05b; margin: 7px 10px; padding: 6px 8px; border-radius: 0 6px 6px 0; background: #141a22; font-size: 12px; }
+.ps-floor .pa-forum { margin: 4px 6px; }
+.ps-responses { display: grid; gap: 6px; margin-top: 8px; }
+#iosViewport .ps-responses button { text-align: left; padding: 9px 11px; background: #222d3a; border: 1px solid #354558; border-radius: 9px; color: #d6e6f5; font-size: 12.5px; }
+
+/* ---------------- Unified PokerAtlas (.ps-atlas.ch-pa2) ---------------- */
+:is(#iosViewport, #slStageLayer) .ps-atlas.ch-pa2 { background: #0a130f; color: #f2ece0; }
+.pa-atlas-top { border-bottom: 1px solid #1e3127; }
+:is(#iosViewport, #slStageLayer) .pa-atlas-top .pa-back { color: #99ecb1; }
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa2-mast { margin-bottom: 0; gap: 8px; }
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa-live {
+  padding: 2px 7px; border-radius: 999px; background: #143826; border: 1px solid #3c8d62; color: #99ecb1; font: 700 9.5px/1.3 system-ui;
+}
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa-location {
+  display: inline-flex; align-items: center; gap: 4px; margin: 8px 0 4px; color: #9fb3a2; font-size: 11px;
+}
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa-location .ch-symbol { width: 13px; height: 13px; color: #d5b875; }
+:is(#iosViewport, #slStageLayer) .ps-atlas button.ch-pa2-venue {
+  display: grid; gap: 2px; justify-items: start; padding: 8px; border: 1px solid #6f886634;
+  border-radius: 11px; background: #0c1511; color: #cdd8cc; text-align: left;
+}
+:is(#iosViewport, #slStageLayer) .ps-atlas button.ch-pa2-venue.on {
+  border-color: #d5b875; background: #1e3027; box-shadow: inset 0 0 0 1px #d5b87566;
+}
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa2-venue small { color: #9fb3a2; font-size: 9.5px; line-height: 1.3; }
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa2-hero h3 {
+  margin: 0 0 3px; padding-right: 78px; color: #f5e9c8; font: 600 19px/1.2 Georgia, "Times New Roman", serif; letter-spacing: -0.02em;
+}
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+:is(#iosViewport, #slStageLayer) .ps-atlas button.ch-pa-pill {
+  padding: 7px 10px; border-radius: 9px; background: #111e18; border: 1px solid #6f886634;
+  color: #b7c9ba; font-size: 12px; font-weight: 600; text-align: center;
+}
+:is(#iosViewport, #slStageLayer) .ps-atlas button.ch-pa-pill.on {
+  background: #21382c; border-color: #d5b87588; color: #f6e7bd;
+}
+:is(#iosViewport, #slStageLayer) .ps-atlas button.ch-pa2-rake {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 10px;
+  padding: 9px 11px; border: 1px solid #6f886634; border-radius: 11px; background: #0c1511; color: #e9dfbf; font-size: 12px; font-weight: 600;
+}
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa2-clock header small,
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa2-face small,
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa2-blinds small,
+:is(#iosViewport, #slStageLayer) .ps-atlas .ch-pa2-stats small { color: #9fb3a2; font-size: 10px; }
+
+/* ---------------- Unified iOS 18 Settings (.ps-settings.pa-ios-light) ---------------- */
+#iosViewport .ps-settings.pa-ios-light { background: #f2f2f7; color: #1c1c1e; }
+#iosViewport .ps-settings.pa-ios-light .pa-back,
+#iosViewport .ps-settings.pa-ios-light .ps-top > button { color: #007aff; }
+#iosViewport .ps-settings.pa-ios-light h2 { color: #000000; font-size: 26px; margin: 2px 15px 12px; }
+.ps-settings-group {
+  background: #ffffff; border-radius: 12px; border: 1px solid #e5e5ea; overflow: hidden; margin-bottom: 12px;
+}
+#iosViewport .ps-settings.pa-ios-light .ps-setting {
+  width: 100%; min-height: 44px; text-align: left; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid #e5e5ea; padding: 10px 14px; gap: 9px; color: #1c1c1e;
+}
+#iosViewport .ps-settings.pa-ios-light .ps-setting:last-child { border-bottom: 0; }
+.ps-settings.pa-ios-light .ps-setting span { color: #8e8e93; font-size: 12.5px; }
+.ps-settings.pa-ios-light .ps-record {
+  background: #ffffff; color: #1c1c1e; margin: 0; border-radius: 0; border-bottom: 1px solid #e5e5ea; padding: 12px 14px;
+}
+.ps-settings.pa-ios-light .ps-record:last-child { border-bottom: 0; }
+.ps-settings.pa-ios-light .ps-record small,
+.ps-settings.pa-ios-light .ps-record p { color: #6c6c70; }
+.ps-settings.pa-ios-light form.ps-record {
+  border-radius: 12px; border: 1px solid #e5e5ea; margin-top: 10px;
+}
+#iosViewport .ps-settings.pa-ios-light input {
+  background: #f2f2f7; border: 1px solid #d1d1d6; color: #1c1c1e; border-radius: 8px; padding: 8px 10px; width: 100%;
+}
+#iosViewport .ps-settings.pa-ios-light form button {
+  padding: 7px 14px; border-radius: 8px; background: #007aff; color: #fff; font-weight: 600;
+}
+
+/* Shared helper cards */
+.ps-record,
+.ps-terminal { display: grid; gap: 6px; margin: 10px 0; padding: 13px; background: #202834; border-radius: 11px; }
+.ps-record strong { font-variant-numeric: tabular-nums; font-size: 22px; }
+.ps-record.frozen { border: 1px solid #9bbbe3; background: #f4f8fd !important; color: #0f172a !important; }
+.ps-record p { margin: 4px 0; }
+.ps-record small { display: block; }
+.ps-record em { font-size: 11px; }
+#iosViewport :is(.ps-compose, .ps-forum, .ps-x, .ps-dm) :is(input, textarea) {
+  border: 1px solid #343944; border-radius: 8px; background: #181c24; color: #f0f2f4; padding: 8px 10px;
+  min-width: 0; max-width: 100%; font: inherit;
+}
+#iosViewport .ps-compose textarea { width: 100%; min-height: 64px; margin-top: 6px; }
+#iosViewport :is(.ps-dm, .ps-forum, .ps-x) form { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+#iosViewport :is(.ps-dm, .ps-forum, .ps-x) form input { flex: 1; }
+#iosViewport :is(.ps-forum, .ps-x) form button {
+  padding: 7px 12px; border-radius: 8px; background: #1d9bf0; color: #fff; font-size: 12px; font-weight: 600; flex: none;
+}
+#iosViewport form[data-wifi-form] input { display: block; margin-top: 5px; }
+.ps-revoked,
+.ps-declined { display: inline-block; border-radius: 6px; font-size: 11px; padding: 2px 6px; color: #b91c1c; background: #fee2e2; font-weight: 600; }
+.pa-wallet .pa-ledger { justify-content: space-between; align-items: flex-start; font-size: 12px; gap: 7px; }
+.pa-wallet .pa-ledger span { margin-left: 0; }
+.pa-wallet .pa-ledger b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .ps-post-image i { animation: none; } }

@@ -26,7 +26,7 @@ const base = `http://127.0.0.1:${local.port}`;
 try {
   const index = await fetch(base + '/');
   assert.equal(index.status, 200);
-  assert.match(await index.text(), /RIVER/);
+  assert.match(await index.text(), /RIVER|FIFTH STREET|JUSTINIAN'S CHIPS|查士丁尼的筹码/);
   assert.equal((await fetch(base + '/core/strategy.mjs')).status, 200);
   assert.equal((await fetch(base + '/../package.json')).status, 404);
   const cfg = await (await fetch(base + '/api/config')).json();
