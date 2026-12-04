@@ -1,5 +1,11 @@
 # 序幕白模分镜预演（Forma → Three.js）
 
+当前最新导演版 Seedance 运镜参考为[七号位_导演版白模.mp4](../../web/assets/cg/prologue/previz/editroom/chip-oner/七号位_导演版白模.mp4)（2 分 24 秒，2.39:1 / 24fps，含真实 WebGL2 深度图散景虚焦与移焦、拉斯维加斯酒廊拐弯推巴洛克大门、45+ 动态群演“众生相”与前景擦镜、Zoey 身后机位移焦脸部、穿幕过曝回落）。配套分镜与光圈参数表见 [0-prologue-director-seedance.md](../../docs/scripts/0-prologue-director-seedance.md)。
+
+- 浏览器预演入口：`/tools/prologue-previz/oner/index.html?take=director`
+- 重新导出命令（仓库根目录）：`node tools/prologue-previz/oner/render.mjs --director web/assets/cg/prologue/previz/editroom/chip-oner/七号位_导演版白模.mp4`
+- 旧版对比保留：`?take=chip` / `七号位_无声白模.mp4`
+
 用极简几何把序幕九个长镜头的空间、机位和运动先钉死，再把这些片段当参考喂给 Codex 生图 / Seedance 出片。
 
 ## 产出

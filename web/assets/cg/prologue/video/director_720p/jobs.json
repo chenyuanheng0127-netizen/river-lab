@@ -1,0 +1,12 @@
+{
+  "seg01": {
+    "task": "fd9e073d-6de9-45d2-a128-54609e7542fd",
+    "status": "completed",
+    "model": "lingdong-seedance25-promo-720p",
+    "resolution": "720p",
+    "ratio": "21:9",
+    "at": "2026-12-04T16:42:56.661Z",
+    "file": "web/assets/cg/prologue/video/director_720p/seg01_720p.mp4",
+    "lastFrame": "web/assets/cg/prologue/video/director_720p/seg01_lastframe.png"
+  }
+}
