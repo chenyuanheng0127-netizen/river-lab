@@ -1,0 +1,28 @@
+{
+  "L4_vestibule_wide": {
+    "task": "b07adab1-ce33-4338-b6e0-3167775c8ecb",
+    "status": "submitted",
+    "model": "model-383098755454392198",
+    "at": "2026-12-03T22:24:46.908Z"
+  },
+  "L4a_zoey_eyes": {
+    "task": "88004149-9277-4b55-a0ec-7784a643c34f",
+    "status": "submitted",
+    "model": "model-383098755454392198",
+    "at": "2026-12-03T22:27:16.899Z"
+  },
+  "L5_threshold": {
+    "task": "64f6bcaf-e995-45da-b370-d5ca1c759f14",
+    "status": "failed",
+    "model": "KH-2-1080P",
+    "at": "2026-12-04T06:14:53.827Z",
+    "reason": "提交超过5分钟仍无上游任务ID，本地任务已取消并退还积分；上游受理未确认，不自动重提。",
+    "paymentStatus": "refunded"
+  },
+  "L7_table_north": {
+    "task": "10d64c0a-cdc4-4340-a495-770db8af90d5",
+    "status": "submitted",
+    "model": "model-383098755454392198",
+    "at": "2026-12-03T22:27:20.066Z"
+  }
+}

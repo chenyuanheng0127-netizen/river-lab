@@ -1,0 +1,100 @@
+# Prologue whitebox set (metres, Z-up). Origin = arena stage centre.
+# +X east, +Y north, +Z up. Curtain / corridor on the west (−X).
+units("m")
+
+# —— arena stage ——
+stage = cyl(7.0, 0.35, segs=48, z0=0)
+  | mat("dark", color=(0.12,0.13,0.16), metallic=0.05, roughness=0.9)
+stage_rim = pipe(7.05, 6.85, 0.08) | align_z0(0.32)
+  | mat("teal", color=(0.10,0.72,0.68), metallic=0.4, roughness=0.35)
+
+table = box(4.6, 2.2, 0.10, at=(0, 0, 0.95))
+  | mat("felt", color=(0.10,0.38,0.24), metallic=0.0, roughness=0.92)
+rail = box(4.85, 2.45, 0.16, at=(0, 0, 0.88))
+  | mat("dark2", color=(0.08,0.08,0.1), metallic=0.1, roughness=0.7)
+rail_led = box(4.95, 2.55, 0.04, at=(0, 0, 0.78))
+  | mat("teal2", color=(0.10,0.72,0.68), metallic=0.4, roughness=0.35)
+dealer_tab = box(0.28, 0.18, 0.02, at=(0, -1.05, 1.05))
+  | mat("cold", color=(0.45,0.55,0.65), metallic=0.2, roughness=0.4)
+
+chair1 = box(0.45, 0.45, 0.95, at=(-1.4, -1.55, 0.82)) | mat("c", color=(0.25,0.25,0.28), metallic=0.0, roughness=0.8)
+chair2 = box(0.45, 0.45, 0.95, at=(-2.5, 0.0, 0.82)) | mat("c2", color=(0.25,0.25,0.28), metallic=0.0, roughness=0.8)
+chair3 = box(0.45, 0.45, 0.95, at=(-1.6, 1.55, 0.82)) | mat("c3", color=(0.25,0.25,0.28), metallic=0.0, roughness=0.8)
+chair4 = box(0.45, 0.45, 0.95, at=(-0.55, 1.55, 0.82)) | mat("c4", color=(0.25,0.25,0.28), metallic=0.0, roughness=0.8)
+chair5 = box(0.45, 0.45, 0.95, at=(0.55, 1.55, 0.82)) | mat("c5", color=(0.25,0.25,0.28), metallic=0.0, roughness=0.8)
+chair6 = box(0.45, 0.45, 0.95, at=(1.6, 1.55, 0.82)) | mat("c6", color=(0.25,0.25,0.28), metallic=0.0, roughness=0.8)
+chair7 = box(0.45, 0.45, 0.95, at=(2.5, 0.0, 0.82)) | mat("c7", color=(0.25,0.25,0.28), metallic=0.0, roughness=0.8)
+chair8 = box(0.45, 0.45, 0.95, at=(1.4, -1.55, 0.82)) | mat("c8", color=(0.25,0.25,0.28), metallic=0.0, roughness=0.8)
+chair9 = box(0.45, 0.45, 0.95, at=(0.7, -1.55, 0.82)) | mat("c9", color=(0.25,0.25,0.28), metallic=0.0, roughness=0.8)
+dealer_chair = box(0.45, 0.45, 0.95, at=(0.0, -1.7, 0.82)) | mat("cd", color=(0.22,0.22,0.25), metallic=0.0, roughness=0.8)
+chips = box(0.18, 0.18, 0.35, at=(2.0, 0.15, 1.15)) | mat("warm", color=(0.85,0.62,0.28), metallic=0.1, roughness=0.55)
+
+led_ring = torus(6.0, 0.12) | move(0, 0, 6.2) | mat("warm2", color=(0.9,0.7,0.35), metallic=0.3, roughness=0.4)
+led_ring2 = torus(5.7, 0.08) | move(0, 0, 6.0) | mat("teal3", color=(0.1,0.75,0.7), metallic=0.4, roughness=0.35)
+
+plinth = box(1.4, 0.8, 1.1, at=(0, -8.2, 0.9)) | mat("cold2", color=(0.2,0.3,0.38), metallic=0.15, roughness=0.5)
+bracelet = box(0.35, 0.2, 0.08, at=(-0.25, -8.2, 1.55)) | mat("gold", color=(0.86,0.7,0.28), metallic=0.85, roughness=0.3)
+cash = box(0.7, 0.45, 0.55, at=(0.35, -8.2, 1.35)) | mat("warm3", color=(0.75,0.55,0.2), metallic=0.05, roughness=0.7)
+
+bleacher_n1 = box(18, 2.5, 0.8, at=(0, 11.5, 0.9)) | mat("bn1", color=(0.18,0.28,0.36), metallic=0.05, roughness=0.85)
+bleacher_n2 = box(18, 2.5, 0.8, at=(0, 13.5, 1.7)) | mat("bn2", color=(0.18,0.28,0.36), metallic=0.05, roughness=0.85)
+bleacher_n3 = box(18, 2.5, 0.8, at=(0, 15.5, 2.5)) | mat("bn3", color=(0.18,0.28,0.36), metallic=0.05, roughness=0.85)
+bleacher_s1 = box(18, 2.5, 0.8, at=(0, -11.5, 0.9)) | mat("bs1", color=(0.18,0.28,0.36), metallic=0.05, roughness=0.85)
+bleacher_s2 = box(18, 2.5, 0.8, at=(0, -13.5, 1.7)) | mat("bs2", color=(0.18,0.28,0.36), metallic=0.05, roughness=0.85)
+bleacher_s3 = box(18, 2.5, 0.8, at=(0, -15.5, 2.5)) | mat("bs3", color=(0.18,0.28,0.36), metallic=0.05, roughness=0.85)
+
+led_wall_n = box(16, 0.15, 3.2, at=(0, 17.2, 4.5)) | mat("purple", color=(0.42,0.18,0.62), metallic=0.2, roughness=0.45)
+led_wall_s = box(16, 0.15, 3.2, at=(0, -17.2, 4.5)) | mat("purple2", color=(0.42,0.18,0.62), metallic=0.2, roughness=0.45)
+led_wall_e = box(0.15, 10, 3.2, at=(12, 0, 4.5)) | mat("teal4", color=(0.1,0.7,0.65), metallic=0.3, roughness=0.4)
+
+rail_east = box(0.2, 8, 1.1, at=(9.5, 0, 0.9)) | mat("d3", color=(0.12,0.12,0.14), metallic=0.05, roughness=0.9)
+flag1 = box(0.05, 0.6, 1.4, at=(9.3, 2.5, 2.0)) | mat("f1", color=(0.85,0.62,0.28), metallic=0.05, roughness=0.7)
+flag2 = box(0.05, 0.6, 1.4, at=(9.3, 1.2, 2.0)) | mat("f2", color=(0.1,0.7,0.65), metallic=0.05, roughness=0.7)
+flag3 = box(0.05, 0.6, 1.4, at=(9.3, -0.2, 2.0)) | mat("f3", color=(0.42,0.18,0.62), metallic=0.05, roughness=0.7)
+flag4 = box(0.05, 0.6, 1.4, at=(9.3, -1.6, 2.0)) | mat("f4", color=(0.86,0.7,0.28), metallic=0.2, roughness=0.5)
+
+cam1 = box(0.35, 0.55, 0.35, at=(-3.5, -6.5, 1.4)) | mat("cam", color=(0.08,0.08,0.1), metallic=0.2, roughness=0.5)
+cam2 = box(0.35, 0.55, 0.35, at=(3.5, -6.5, 1.4)) | mat("cam2", color=(0.08,0.08,0.1), metallic=0.2, roughness=0.5)
+crane = box(8.0, 0.15, 0.15, at=(1.0, -5.0, 3.2)) | rot(0, 0, 25) | mat("crane", color=(0.15,0.15,0.18), metallic=0.3, roughness=0.5)
+
+curtain_wall_n = box(0.3, 6.0, 8.0, at=(-10.5, 5.1, 4.0)) | mat("curt", color=(0.05,0.05,0.07), metallic=0.0, roughness=0.95)
+curtain_wall_s = box(0.3, 6.0, 8.0, at=(-10.5, -5.1, 4.0)) | mat("curt2", color=(0.05,0.05,0.07), metallic=0.0, roughness=0.95)
+curtain_gap = box(0.15, 4.0, 4.5, at=(-10.5, 0, 2.5)) | mat("gap", color=(0.9,0.75,0.4), metallic=0.1, roughness=0.5)
+
+# —— corridor ——
+corr_floor = box(17.2, 3.0, 0.08, at=(-19.5, 0, 0.04)) | mat("floor", color=(0.22,0.28,0.32), metallic=0.0, roughness=0.9)
+corr_wall_s = box(17.2, 0.2, 8.0, at=(-19.5, -1.6, 4.0)) | mat("cw1", color=(0.05,0.05,0.07), metallic=0.0, roughness=0.95)
+corr_wall_n = box(17.2, 0.2, 8.0, at=(-19.5, 1.6, 4.0)) | mat("cw2", color=(0.05,0.05,0.07), metallic=0.0, roughness=0.95)
+case1 = box(1.2, 0.8, 1.0, at=(-20.0, -1.0, 0.55)) | mat("case", color=(0.1,0.1,0.12), metallic=0.05, roughness=0.8)
+case2 = box(1.2, 0.8, 1.0, at=(-18.5, -1.0, 0.55)) | mat("case2", color=(0.1,0.1,0.12), metallic=0.05, roughness=0.8)
+fold_table = box(1.4, 0.6, 0.75, at=(-16.5, -1.05, 0.45)) | mat("ft", color=(0.28,0.28,0.3), metallic=0.0, roughness=0.8)
+phone_bin = box(0.4, 0.35, 0.3, at=(-16.5, -1.05, 0.95)) | mat("bin", color=(0.35,0.4,0.45), metallic=0.05, roughness=0.7)
+
+rope_post1 = cyl(0.05, 1.0, segs=12, at=(-12.5, 0.9, 0.5)) | mat("gold2", color=(0.8,0.65,0.25), metallic=0.8, roughness=0.3)
+rope_post2 = cyl(0.05, 1.0, segs=12, at=(-11.2, 0.9, 0.5)) | mat("gold3", color=(0.8,0.65,0.25), metallic=0.8, roughness=0.3)
+rope_post3 = cyl(0.05, 1.0, segs=12, at=(-11.2, 2.4, 0.5)) | mat("gold4", color=(0.8,0.65,0.25), metallic=0.8, roughness=0.3)
+rope_post4 = cyl(0.05, 1.0, segs=12, at=(-13.8, 0.9, 0.5)) | mat("gold5", color=(0.8,0.65,0.25), metallic=0.8, roughness=0.3)
+press_desk = box(2.4, 0.6, 0.75, at=(-12.5, 2.0, 0.45)) | mat("desk", color=(0.2,0.2,0.22), metallic=0.0, roughness=0.8)
+laptop1 = box(0.35, 0.25, 0.02, at=(-12.0, 2.0, 0.9)) | mat("lap", color=(0.5,0.55,0.6), metallic=0.3, roughness=0.3)
+laptop2 = box(0.35, 0.25, 0.02, at=(-13.0, 2.0, 0.9)) | mat("lap2", color=(0.5,0.55,0.6), metallic=0.3, roughness=0.3)
+
+# —— block people ——
+justin_body = cyl(0.18, 1.15, segs=16, at=(-22.0, 0.0, 0.95)) | mat("jb", color=(0.3,0.3,0.32), metallic=0.0, roughness=0.8)
+justin_head = sphere(0.16) | move(-22.0, 0.0, 1.75) | mat("jh", color=(0.82,0.68,0.55), metallic=0.0, roughness=0.7)
+justin_vest_body = cyl(0.18, 1.15, segs=16, at=(-12.0, -0.35, 0.95)) | mat("jvb", color=(0.3,0.3,0.32), metallic=0.0, roughness=0.8)
+justin_vest_head = sphere(0.16) | move(-12.0, -0.35, 1.75) | mat("jvh", color=(0.82,0.68,0.55), metallic=0.0, roughness=0.7)
+justin_seat_body = cyl(0.18, 0.7, segs=16, at=(2.5, 0.0, 1.15)) | mat("jsb", color=(0.3,0.3,0.32), metallic=0.0, roughness=0.8)
+justin_seat_head = sphere(0.16) | move(2.5, 0.0, 1.7) | mat("jsh", color=(0.82,0.68,0.55), metallic=0.0, roughness=0.7)
+
+zoey_body = cyl(0.16, 1.05, segs=16, at=(-12.0, 0.85, 0.9)) | mat("zb", color=(0.08,0.08,0.1), metallic=0.0, roughness=0.8)
+zoey_head = sphere(0.15) | move(-12.0, 0.85, 1.65) | mat("zh", color=(0.82,0.68,0.55), metallic=0.0, roughness=0.7)
+
+stagehand_body = cyl(0.16, 1.1, segs=12, at=(-10.7, -1.6, 0.95)) | mat("sb", color=(0.05,0.05,0.07), metallic=0.0, roughness=0.9)
+stagehand_head = sphere(0.14) | move(-10.7, -1.6, 1.7) | mat("sh", color=(0.82,0.68,0.55), metallic=0.0, roughness=0.7)
+
+crowd_e1 = box(0.4, 0.4, 1.5, at=(10.2, 1.8, 1.1)) | mat("ce1", color=(0.35,0.3,0.28), metallic=0.0, roughness=0.8)
+crowd_e2 = box(0.4, 0.4, 1.5, at=(10.2, 0.5, 1.1)) | mat("ce2", color=(0.3,0.32,0.35), metallic=0.0, roughness=0.8)
+crowd_e3 = box(0.4, 0.4, 1.5, at=(10.2, -1.0, 1.1)) | mat("ce3", color=(0.32,0.28,0.3), metallic=0.0, roughness=0.8)
+crowd_n1 = box(0.4, 0.4, 1.2, at=(-2, 11.5, 1.6)) | mat("cn1", color=(0.3,0.3,0.32), metallic=0.0, roughness=0.8)
+crowd_n2 = box(0.4, 0.4, 1.2, at=(2, 11.5, 1.6)) | mat("cn2", color=(0.28,0.3,0.32), metallic=0.0, roughness=0.8)
+crowd_n3 = box(0.4, 0.4, 1.2, at=(0, 13.5, 2.4)) | mat("cn3", color=(0.32,0.3,0.28), metallic=0.0, roughness=0.8)

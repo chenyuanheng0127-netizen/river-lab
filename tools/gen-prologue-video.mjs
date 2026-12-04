@@ -21,15 +21,13 @@ const POINTS_PER_JOB = 35;
 const argv = process.argv.slice(2);
 const opt = name => (argv.find(a => a.startsWith(`--${name}=`)) || '').split('=').slice(1).join('=');
 const host = opt('host').replace(/\/$/, '');
-// --urls=map.json: { "<shotId>.png" | "char_<id>_sheet.png": "https://…" or a local .jpg/.png path, sent inline as base64 }.
+// --urls=map.json: { "<shotId>.png" | "char_<id>_sheet.png": "https://…" }. The gateway's image_urls only accepts
+// public HTTPS links; inline base64 is not part of its spec and leaves jobs stuck without an upstream task id.
 const urlMap = opt('urls') ? JSON.parse(readFileSync(opt('urls'), 'utf8')) : null;
-const inline = file => `data:image/${file.endsWith('.png') ? 'png' : 'jpeg'};base64,${readFileSync(file).toString('base64')}`;
-const urlFor = (folder, file) => {
-  if (!urlMap) return `${host}/${folder}/${file}`;
-  const v = urlMap[file];
-  return v && !v.startsWith('https://') && existsSync(v) ? inline(v) : v;
-};
+const urlFor = (folder, file) => (urlMap ? urlMap[file] : `${host}/${folder}/${file}`);
 const model = opt('model') || MODEL;
+const resolution = opt('resolution') || '720p';
+const pointsPerJob = Number(opt('points')) || POINTS_PER_JOB;
 const submit = argv.includes('--submit');
 const resume = argv.includes('--resume');
 const wanted = argv.filter(a => !a.startsWith('--'));
@@ -52,7 +50,7 @@ function payload(shot) {
   const sheets = shot.refs
     .filter(r => r.startsWith(BIBLE_DIR) && path.basename(r).startsWith('char_'))
     .map(r => urlFor('bible', path.basename(r)));
-  if (![keyframe, ...sheets].every(u => u && /^(https:|data:image\/)/.test(u))) throw new Error(`${shot.id}: reference URL missing`);
+  if (![keyframe, ...sheets].every(u => u && u.startsWith('https://'))) throw new Error(`${shot.id}: reference URL must be public https`);
   const sheetNote = sheets.length
     ? ` @图片2${sheets.length > 1 ? `–@图片${sheets.length + 1}` : ''} are character model sheets: keep every face, hairstyle and costume exactly as on them.`
     : '';
@@ -61,7 +59,7 @@ function payload(shot) {
     prompt: `@图片1 is the first frame of this shot: start exactly on it and keep its composition, lighting, palette and painterly Tall Grass rendering for the whole clip.${sheetNote} ${shot.motion} Anamorphic 2.39:1 framing, dark and quiet, cold teal shadows with warm amber only near the light source, subtle film grain. No text overlays, no subtitles, no added people.`,
     duration: shot.seconds,
     ratio: '21:9',
-    resolution: '720p',
+    resolution,
     image_urls: [keyframe, ...sheets],
   };
 }
@@ -106,15 +104,12 @@ if (resume) {
     console.error(`keyframes missing: ${missing.map(s => s.id).join(', ')}`);
     process.exit(1);
   }
-  console.log(`${queue.length} clips × ${POINTS_PER_JOB} points ≈ ${queue.length * POINTS_PER_JOB} points (${model})`);
+  console.log(`${queue.length} clips × ${pointsPerJob} points ≈ ${queue.length * pointsPerJob} points (${model})`);
   if (!submit) {
-    for (const s of queue) {
-      const p = payload(s);
-      console.log(JSON.stringify({ ...p, image_urls: p.image_urls.map(u => u.slice(0, 60)) }, null, 2));
-    }
+    for (const s of queue) console.log(JSON.stringify(payload(s), null, 2));
   } else {
     const { balance } = await api('GET', '/account');
-    if (balance < queue.length * POINTS_PER_JOB) {
+    if (balance < queue.length * pointsPerJob) {
       console.error(`balance ${balance} points is not enough`);
       process.exit(1);
     }

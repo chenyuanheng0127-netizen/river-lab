@@ -9,3 +9,5 @@ desktop/bin/
 desktop/releases/*.zip
 desktop/releases/*.dmg
 work/
+tools/prologue-previz/node_modules/
+web/assets/cg/prologue/previz/frames/
